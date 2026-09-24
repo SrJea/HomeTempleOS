@@ -26,11 +26,15 @@ bootable ISO, just an unbranded one.
 2. For a clean look, open [`../templates/boot-logo.svg`](../templates/boot-logo.svg),
    drop the photo into the logo slot, mask it to the circle, export `boot-logo.png`.
 
-### CasaOS dashboard background (server editions)
+### Wallpaper (desktop + server)
 
-`casaos-wallpaper.jpg` (or `.png`) here is the CasaOS background; without it the
-first photo in `photos/` is used. Big 16:9 photos are cropped to fill; small or
-square ones are placed sharp in the bottom-right corner (the part the dashboard
-leaves free) over a blurred copy of themselves. The next two photos in
-`photos/` become the other choices in CasaOS' wallpaper picker.
-Hand-made override: `../dist/casaos-wallpaper.png`.
+`wallpaper.png` (or `.jpg`) here is **the** background: the XFCE desktop on the
+desktop edition and the CasaOS dashboard on the server editions. Artwork is used
+as-is (cropped to 16:9, no darkening). Without it, the first photo in `photos/`
+is used. The desktop slideshow over `photos/` is off by default so this one stays.
+
+`casaos-wallpaper.png` optionally overrides it for CasaOS only. Big 16:9 images
+fill the screen; small or square ones are placed sharp in the bottom-right corner
+over a blurred copy of themselves. The next two photos in `photos/` become the
+other choices in CasaOS' wallpaper picker. Hand-made overrides:
+`../dist/wallpaper.png`, `../dist/casaos-wallpaper.png`.

@@ -24,12 +24,13 @@
 - Rebrand: `.svg` logos stay valid SVGs (PNG bytes under an `.svg` name rendered
   as a broken image), UI texts and footer wordmark now say meimeios, and the
   step can be re-run.
-- CasaOS background is Mei Mei (`branding/src/casaos-wallpaper.jpg`); the
-  wallpaper picker's alternatives are other photos from the pool.
+- New wallpaper (`branding/src/wallpaper.png`) on both the XFCE desktop and the
+  CasaOS dashboard; CasaOS' wallpaper picker offers Mei Mei photos as alternatives.
 - The meimeios app store is merged into CasaOS' built-in offline store, and its
   apps replace upstream apps with the same name.
 
 ### Other
+- Desktop wallpaper slideshow is off by default (`MEIMEIOS_WALL_CYCLE=1` re-enables it).
 - Version 2.0.0, codename `birthday-girl`.
 - `qbittorrent-nox` dropped from the server package list (the media stack runs qBittorrent).
 - Optional `MEIMEIOS_PREBAKE_IMAGES=1` bakes the edition's container images into the ISO.

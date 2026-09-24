@@ -9,7 +9,8 @@ Sans MS look-alike; the real font isn't redistributable).
 
 | Where | Which photo |
 |---|---|
-| Desktop wallpapers (`wall-01.jpg` … up to 12) + XFCE slideshow | **all** photos here, alphabetical |
+| Default desktop / CasaOS wallpaper | `../wallpaper.png` if present, else the first photo |
+| Extra desktop wallpapers (`wall-01.jpg` … up to 12), XFCE slideshow (off by default) | **all** photos here, alphabetical |
 | Default wallpaper | `wall-01.jpg` (first alphabetically — name your favourite `00-*.jpg`) |
 | LightDM login background | first photo whose filename contains `costume`, `disfraz`, `pirate`, `santa`, `hat`, `wizard`, `cowboy`, `bee`, `shark` … otherwise the first photo |
 | GRUB / Plymouth / isolinux | first photo |

@@ -8,9 +8,11 @@
 #   branding/src/photos/*.jpg|*.png        -> wallpapers, greeter, grub, plymouth
 #       filenames containing costume/disfraz/pirate/santa/hat/wizard/cowboy
 #       are preferred for the greeter.
-#   branding/src/casaos-wallpaper.jpg|.png -> CasaOS dashboard background (server);
-#       default: the first photo. Small / square images are framed on a
-#       blurred copy of themselves instead of being stretched.
+#   branding/src/wallpaper.png|.jpg        -> THE background: XFCE desktop (desktop)
+#       and CasaOS dashboard (server). Default: the first photo.
+#   branding/src/casaos-wallpaper.png|.jpg -> optional, CasaOS-only override.
+#       Small / square images are framed on a blurred copy of themselves
+#       instead of being stretched.
 #   branding/dist/<asset>.png              -> hand-made override, wins over generated
 #
 # Text is set in Comic Neue (free Comic Sans MS metric-compatible face).
@@ -58,6 +60,12 @@ for p in "${PHOTOS[@]}"; do
     esac
 done
 [ -n "$GREETER_SRC" ] || GREETER_SRC="${PHOTOS[0]:-}"
+
+# ---------- master wallpaper (desktop + CasaOS) ---------------------------------
+WALL_SRC=""
+for e in png jpg jpeg webp; do
+    [ -f "$SRC_DIR/wallpaper.$e" ] && { WALL_SRC="$SRC_DIR/wallpaper.$e"; break; }
+done
 
 # ---------- master logo ----------------------------------------------------
 LOGO_SRC=""
@@ -185,6 +193,8 @@ if [ "${#PHOTOS[@]}" -gt 0 ]; then
 else
     cover "" 3840 2160 "$C/usr/share/backgrounds/meimeios/wallpaper.jpg" "mei mei"
 fi
+# an artwork wallpaper is used as-is (no darkening gradient like the photos)
+[ -n "$WALL_SRC" ] && frame "$WALL_SRC" 1920 1080 "$C/usr/share/backgrounds/meimeios/wallpaper.jpg"
 
 # ---------- greeter (prefer a costume photo) --------------------------------
 im \( "$( [ -n "$GREETER_SRC" ] && echo "$GREETER_SRC" || echo "xc:$INK" )" \) 2>/dev/null \
@@ -211,6 +221,7 @@ if [ "$FLAVOR" = server ]; then
     for e in jpg jpeg png webp; do
         [ -f "$SRC_DIR/casaos-wallpaper.$e" ] && { CASA_BG="$SRC_DIR/casaos-wallpaper.$e"; break; }
     done
+    [ -n "$CASA_BG" ] || CASA_BG="$WALL_SRC"
     [ -n "$CASA_BG" ] || CASA_BG="${PHOTOS[0]:-}"
     if [ -n "$CASA_BG" ]; then
         # bottom-right: the part of the CasaOS dashboard that widgets/apps leave free
