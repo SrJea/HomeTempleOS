@@ -25,3 +25,12 @@ bootable ISO, just an unbranded one.
 1. Save it here as `boot-logo.jpg` (or cut it out to transparent PNG → `boot-logo.png`).
 2. For a clean look, open [`../templates/boot-logo.svg`](../templates/boot-logo.svg),
    drop the photo into the logo slot, mask it to the circle, export `boot-logo.png`.
+
+### CasaOS dashboard background (server editions)
+
+`casaos-wallpaper.jpg` (or `.png`) here is the CasaOS background; without it the
+first photo in `photos/` is used. Big 16:9 photos are cropped to fill; small or
+square ones are placed sharp in the bottom-right corner (the part the dashboard
+leaves free) over a blurred copy of themselves. The next two photos in
+`photos/` become the other choices in CasaOS' wallpaper picker.
+Hand-made override: `../dist/casaos-wallpaper.png`.

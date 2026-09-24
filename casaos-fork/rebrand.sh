@@ -7,6 +7,9 @@ BRAND_LOGO=/opt/meimeios/casaos-brand/logo.png
 BRAND_ICON=/opt/meimeios/casaos-brand/favicon.png
 [ -f "$BRAND_LOGO" ] || BRAND_LOGO=/usr/share/meimeios/logo.png
 [ -f "$BRAND_ICON" ] || BRAND_ICON=/usr/share/meimeios/favicon.png
+# Mei Mei backgrounds (branding/build-assets.sh): the default + 2 alternatives
+BRAND_BG=/opt/meimeios/casaos-brand/wallpaper.jpg
+[ -f "$BRAND_BG" ] || BRAND_BG=/usr/share/backgrounds/meimeios/wallpaper.jpg
 
 # PNG -> standalone SVG document (for asset paths that must stay .svg)
 svg_wrap() {
@@ -35,6 +38,16 @@ for WWW in /var/lib/casaos/www /usr/share/casaos/www /var/lib/casaos/ui; do
         -exec cp -f "$BRAND_ICON" {} \; 2>/dev/null || true
     find "$WWW" -maxdepth 3 -type f -iname 'favicon*.svg' -print0 2>/dev/null \
         | while IFS= read -r -d '' f; do svg_wrap "$BRAND_ICON" > "$f"; done
+    # wallpapers: default_wallpaper.<hash>.jpg is the dashboard background;
+    # wallpaper01/02 (hashed and plain copies) are the picker's other choices
+    if [ -f "$BRAND_BG" ]; then
+        find "$WWW" -maxdepth 3 -type f -iname 'default_wallpaper*.jpg' -exec cp -f "$BRAND_BG" {} \;
+        for n in 1 2; do
+            alt=/opt/meimeios/casaos-brand/wallpaper-$((n + 1)).jpg
+            [ -f "$alt" ] || alt=$BRAND_BG
+            find "$WWW" -maxdepth 3 -type f -iname "wallpaper0$n*.jpg" -exec cp -f "$alt" {} \;
+        done
+    fi
     # page <title> and visible "CasaOS" strings in the entry html
     for html in "$WWW"/index.html "$WWW"/*.html; do
         [ -f "$html" ] || continue

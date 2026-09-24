@@ -24,6 +24,8 @@
 - Rebrand: `.svg` logos stay valid SVGs (PNG bytes under an `.svg` name rendered
   as a broken image), UI texts and footer wordmark now say meimeios, and the
   step can be re-run.
+- CasaOS background is Mei Mei (`branding/src/casaos-wallpaper.jpg`); the
+  wallpaper picker's alternatives are other photos from the pool.
 - The meimeios app store is merged into CasaOS' built-in offline store, and its
   apps replace upstream apps with the same name.
 
