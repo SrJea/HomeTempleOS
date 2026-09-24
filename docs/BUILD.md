@@ -40,6 +40,14 @@ Output: `out/meimeios-<version>-<edition>-amd64.iso` (+ `.sha256`).
 | `MEIMEIOS_PREBAKE_IMAGES` | `0` | `1` = also bake the edition's container images (skopeo, `docker-archive`). Fully offline deploys, but +3–6 GB of ISO |
 | `MEIMEIOS_CACHE` | `$MEIMEIOS_WORK/cache` | download cache kept between builds (CasaOS tarballs) |
 
+### On GitHub Actions
+
+`.github/workflows/build-iso.yml` builds `nas`, `media` and `desktop` on GitHub
+runners and puts the ISOs in a **draft release**. Start it from the Actions tab
+("Run workflow", optionally with a subset of editions) or push a commit whose
+message contains `[build-iso]`. ISOs over 2 GiB are split into `.partNN` files:
+`cat meimeios-*-desktop-xfce-amd64.iso.part* > meimeios.iso`, then check the `.sha256`.
+
 ### Windows / WSL notes
 
 - Run from Git Bash: `./build.sh server`. It re-invokes `wsl -d Debian`.
