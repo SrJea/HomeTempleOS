@@ -1,0 +1,15 @@
+# CasaOS release tarballs baked into the server ISO (fetch-casaos.sh) and
+# installed offline on first boot (install-casaos.sh).
+#
+# Same component set/versions as the official installer
+# (get.casaos.io, "CasaOS Installer Script v0.4.15"). {ARCH} -> amd64.
+# Format: <repo> <tag> <asset>
+IceWhaleTech/CasaOS-Gateway        v0.4.9-alpha4    linux-{ARCH}-casaos-gateway-v0.4.9-alpha4.tar.gz
+IceWhaleTech/CasaOS-MessageBus     v0.4.4-3-alpha2  linux-{ARCH}-casaos-message-bus-v0.4.4-3-alpha2.tar.gz
+IceWhaleTech/CasaOS-UserService    v0.4.8           linux-{ARCH}-casaos-user-service-v0.4.8.tar.gz
+IceWhaleTech/CasaOS-LocalStorage   v0.4.4           linux-{ARCH}-casaos-local-storage-v0.4.4.tar.gz
+IceWhaleTech/CasaOS-AppManagement  v0.4.10-alpha2   linux-{ARCH}-casaos-app-management-v0.4.10-alpha2.tar.gz
+IceWhaleTech/CasaOS                v0.4.15          linux-{ARCH}-casaos-v0.4.15.tar.gz
+IceWhaleTech/CasaOS-CLI            v0.4.4-3-alpha1  linux-{ARCH}-casaos-cli-v0.4.4-3-alpha1.tar.gz
+IceWhaleTech/CasaOS-UI             v0.4.20          linux-all-casaos-v0.4.20.tar.gz
+IceWhaleTech/CasaOS-AppStore       v0.4.5           linux-all-appstore-v0.4.5.tar.gz

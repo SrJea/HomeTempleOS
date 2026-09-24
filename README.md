@@ -1,12 +1,18 @@
 # meimeios
 
+**2.0.0 “Birthday girl”** · [changelog](CHANGELOG.md)
+
 A Debian 13 (**trixie**) based OS for **ripping and long‑term preservation of media**,
-built in two editions from one source tree:
+built in three editions from one source tree:
 
 | Edition | Target | UX | Extras |
 |---|---|---|---|
-| **`server`** (shell / headless) | rip stations, NAS, unattended disc towers | no desktop, web UI | a re‑branded **CasaOS** fork + Docker + a curated *preservation* app store |
+| **`nas`** (server, headless) | home NAS, photo backup | web UI | CasaOS dashboard + **Immich**, File Browser, Syncthing, Duplicati, Scrutiny, Samba |
+| **`media`** (server, headless) | media server, disc towers | web UI | CasaOS dashboard + **Jellyfin**, Sonarr/Radarr/Lidarr/Prowlarr/Bazarr, qBittorrent, Jellyseerr, **Dispatcharr** |
 | **`desktop`** | archivist workstation | **XFCE** | GUI suite for AV capture, disc imaging, tagging, QC, fixity |
+
+Both server editions ship the same system. They differ only in which container
+stack the setup page turns on by default; either one can enable the other's apps.
 
 Architecture: **amd64 only**. Output: a hybrid BIOS+UEFI ISO you can `dd` to USB or install.
 
@@ -18,8 +24,13 @@ Both editions share a **common preservation core** (CLI): `ddrescue`, `dvdisaste
 `libcdio`/`cd-paranoia`, `whipper`, `HandBrakeCLI`, `ffmpeg`, `flac`, `mediainfo`,
 `mediaconch`, `rawcooked`, `bagit`, `hashdeep`, `exiftool`, `mkvtoolnix`, `ccextractor`.
 
-- **`server`** adds: CasaOS fork (`meimeios-dashboard`), Docker + compose, Samba/NFS,
-  Cockpit, and the **Automatic Ripping Machine** app for unattended disc towers.
+- **server (`nas` / `media`)** adds: the CasaOS dashboard (**installed offline** from
+  packages baked into the ISO), Docker + compose, Samba/NFS, Cockpit, the curated
+  app store (Automatic Ripping Machine for disc towers, …) and **meimeios setup**:
+  a web page on `:8731` for turning apps on/off, setting paths, deploying, creating
+  Samba shares, and wiring the *arr stack automatically
+  (Prowlarr → Sonarr/Radarr/Lidarr, qBittorrent, FlareSolverr, Bazarr).
+  See [`stacks/README.md`](stacks/README.md).
 - **`desktop`** adds: HandBrake, Audacity, MusicBrainz Picard, beets, tinyMediaManager,
   Calibre, gscan2pdf + tesseract, QCTools, Avidemux, mpv/VLC, OBS Studio (tape capture),
   Asunder, GNOME Disks, Guymager, Calamares installer.
@@ -46,7 +57,9 @@ Needs a Linux builder — either **Docker** (any host) or a **native Debian/WSL 
 `build.sh` auto‑detects.
 
 ```bash
-./build.sh server      # build the headless edition
+./build.sh nas         # server edition: NAS stack
+./build.sh media       # server edition: media stack
+./build.sh server      # both server editions
 ./build.sh desktop     # build the XFCE edition
 ./build.sh both        # both, sequentially
 ```
@@ -86,7 +99,9 @@ meimeios/
 │   ├── src/                 put boot-logo.png here
 │   ├── build-assets.sh      image → plymouth/grub/wallpaper/favicon pipeline
 │   └── templates/           editable .svg design templates + 00-SPEC.md
-├── casaos-fork/             pinned installer + rebrand + curated app store
+├── casaos-fork/             offline CasaOS installer + rebrand + curated app store
+├── stacks/                  docker compose stacks: nas/ and media/
+├── setup-app/               meimeios setup (:8731), Python stdlib only
 ├── first-boot/              libdvdcss / MakeMKV / optical-drive checks
 ├── fmhy-offline/            clone + build the offline fmhy.net mirror
 └── docs/                    DESIGN / APPS / LEGAL / BUILD

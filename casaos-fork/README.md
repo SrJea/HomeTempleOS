@@ -1,29 +1,68 @@
-# meimeios-dashboard — the CasaOS fork (server edition)
+# meimeios-dashboard — the CasaOS fork (server editions)
 
-CasaOS (IceWhale, Apache-2.0) is now in **maintenance mode** — upstream effort has
-moved to ZimaOS. It still installs cleanly on Debian 13, so `meimeios` uses it as
-the headless web dashboard, with a thin fork layer instead of a hard source fork:
+CasaOS (IceWhale, Apache-2.0) is in **maintenance mode** — upstream effort has moved
+to ZimaOS. It still runs fine on Debian 13, so `meimeios` uses it as the headless web
+dashboard, with a thin fork layer instead of a hard source fork:
 
 | Layer | What we do | File |
 |---|---|---|
-| **pin** | install a known-good CasaOS release, not `latest` | `install-casaos.sh` (`MEIMEIOS_CASAOS_VERSION` in `settings/common.env`) |
-| **rebrand** | swap logo / wordmark / favicon / page title / dashboard name to *meimeios* | `rebrand.sh` |
-| **curate** | ship a **preservation app store** (Automatic Ripping Machine, Jellyfin, MeTube, Filebrowser, …) and make it the default | `app-store/` |
+| **pin** | the exact component set of the official installer (v0.4.15) | `casaos-packages.list` |
+| **bake** | download those release tarballs **at build time** into the ISO | `fetch-casaos.sh` (called by `scripts/build-core.sh`) |
+| **install offline** | first boot installs from the baked tarballs — no network, no upstream script | `install-casaos.sh` |
+| **rebrand** | logo, favicon, footer wordmark, page title, UI texts → *meimeios* | `rebrand.sh` |
+| **curate** | preservation apps merged into the built-in (offline) app store | `app-store/` |
 
-Everything runs at **first boot** (needs systemd + Docker + network), driven by
-`meimeios-casaos-firstboot.service`. On the live ISO nothing is installed until
-you actually boot it on hardware / a VM.
+`meimeios-casaos-firstboot.service` runs `install-casaos.sh` once (it waits for
+Docker, not for the network). Log: `/var/log/meimeios-casaos.log`.
+
+## Why not the upstream installer (the 2 install errors)
+
+Up to 0.1.0 the first boot ran `IceWhaleTech/get@main/casaos.sh`. It failed on
+meimeios in two ways:
+
+1. **`Dependency samba installation failed`**: that script checks for a `samba`
+   *command* after `apt-get install samba`. On Debian 13 `/usr/sbin/samba` is in
+   `samba-ad-dc`; the `samba` package ships `smbd`. So the check fails and the
+   installer exits.
+2. **`Download failed`**: `get@main/casaos.sh` is the 2022 single-package
+   installer. It asks for `linux-amd64-casaos.tar.gz`, but CasaOS 0.4.x releases
+   are 9 versioned packages (`linux-amd64-casaos-v0.4.15.tar.gz`, `-gateway-`,
+   `-message-bus-`, `-user-service-`, `-local-storage-`, `-app-management-`,
+   `-cli-`, UI, app store).
+
+It also needed internet on first boot. `install-casaos.sh` now does what the
+current official installer does (extract, migration scripts, copy `sysroot`,
+per-module setup scripts, start the services in order), from local files. Its
+runtime dependencies (`udevil`, `mergerfs`, `smartmontools`, `ntfs-3g`,
+`net-tools`, `samba`, `cifs-utils`, `unzip`) are in the server package list,
+so nothing is installed with apt at first boot.
+
+## Bumping CasaOS
+
+Edit `casaos-packages.list` (repo, tag and asset for each component; the
+official installer at get.casaos.io is the reference for which versions go
+together), then rebuild. Tarballs are cached in `$MEIMEIOS_CACHE/casaos`.
+
+## Stacks on the dashboard
+
+The `nas` / `media` stacks (`../stacks/`) carry an `x-casaos` block, so each
+shows up as one tile ("meimeios Media", "meimeios NAS") that opens the setup
+page (`:8731`). Change them from there, not from CasaOS' app settings.
 
 ## Going further (a real source fork)
 
-When upstream stops being enough, fork these repos and point the installer at your
-builds: `IceWhaleTech/CasaOS`, `CasaOS-UI`, `CasaOS-AppStore`, `CasaOS-Gateway`,
-`CasaOS-AppManagement`, `CasaOS-LocalStorage`, `CasaOS-MessageBus`,
-`CasaOS-UserService`, `CasaOS-CLI`. The rebrand/app-store layer here stays valid.
+When upstream stops being enough, fork `IceWhaleTech/CasaOS`, `CasaOS-UI`,
+`CasaOS-AppStore`, `CasaOS-Gateway`, `CasaOS-AppManagement`, `CasaOS-LocalStorage`,
+`CasaOS-MessageBus`, `CasaOS-UserService` and `CasaOS-CLI`, and point
+`MEIMEIOS_CASAOS_MIRROR` / `casaos-packages.list` at your releases. Each repo
+builds with `go generate ./... && go build` (UI: `pnpm install && pnpm build`;
+the dead `@icewhale/icewhale-files-openapi` dependency has to be dropped from
+`package.json`). The rebrand/app-store layer here stays valid.
 
 ## Manual (re)run
 
 ```bash
-sudo /opt/meimeios/casaos/install-casaos.sh          # install + rebrand + app store
-sudo /opt/meimeios/casaos/rebrand.sh                 # just re-apply branding
+sudo rm /var/lib/meimeios/.casaos-done
+sudo /opt/meimeios/casaos/install-casaos.sh   # offline reinstall + rebrand + store
+sudo /opt/meimeios/casaos/rebrand.sh          # just re-apply branding
 ```

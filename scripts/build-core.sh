@@ -10,12 +10,24 @@ FLAVOR="${MEIMEIOS_FLAVOR:-server}"
 case "$FLAVOR" in server|desktop) ;; *) echo "bad MEIMEIOS_FLAVOR=$FLAVOR" >&2; exit 2;; esac
 . "$REPO_DIR/settings/${FLAVOR}.env"
 
+# server editions differ only in which container stack is preconfigured
+MEIMEIOS_STACK="${MEIMEIOS_STACK:-}"
+if [ "$FLAVOR" = server ]; then
+    MEIMEIOS_STACK="${MEIMEIOS_STACK:-media}"
+    case "$MEIMEIOS_STACK" in nas|media) ;; *) echo "bad MEIMEIOS_STACK=$MEIMEIOS_STACK (nas|media)" >&2; exit 2;; esac
+    MEIMEIOS_ISO_SUFFIX="server-$MEIMEIOS_STACK"
+else
+    MEIMEIOS_STACK=""
+fi
+EDITION="$FLAVOR${MEIMEIOS_STACK:+-$MEIMEIOS_STACK}"
+
 export MEIMEIOS_NAME MEIMEIOS_PRETTY MEIMEIOS_VERSION MEIMEIOS_CODENAME \
        MEIMEIOS_SUITE MEIMEIOS_MIRROR MEIMEIOS_MIRROR_SECURITY \
        MEIMEIOS_FLAVOR MEIMEIOS_APT_RECOMMENDS MEIMEIOS_BOOTAPPEND \
-       MEIMEIOS_DI="${MEIMEIOS_DI:-live}" MEIMEIOS_FMHY_PORT
+       MEIMEIOS_DI="${MEIMEIOS_DI:-live}" MEIMEIOS_FMHY_PORT MEIMEIOS_STACK EDITION
 
-WORK="${MEIMEIOS_WORK:-/var/tmp/meimeios-build}/$FLAVOR"
+WORK="${MEIMEIOS_WORK:-/var/tmp/meimeios-build}/$EDITION"
+export MEIMEIOS_CACHE="${MEIMEIOS_CACHE:-${MEIMEIOS_WORK:-/var/tmp/meimeios-build}/cache}"
 OUT="$REPO_DIR/out"
 LOG="$WORK/meimeios-build.log"
 
@@ -24,7 +36,7 @@ find "$REPO_DIR" -type f \( -name '*.sh' -o -path '*/hooks/*' -o -path '*/first-
      -o -path '*/auto/*' \) -exec sed -i 's/\r$//' {} + 2>/dev/null || true
 
 echo "############################################################"
-echo "# meimeios  edition=$FLAVOR  version=$MEIMEIOS_VERSION  suite=$MEIMEIOS_SUITE"
+echo "# meimeios  edition=$EDITION  version=$MEIMEIOS_VERSION  suite=$MEIMEIOS_SUITE"
 echo "# work=$WORK"
 echo "############################################################"
 
@@ -43,6 +55,7 @@ need_pkgs=(live-build debootstrap squashfs-tools xorriso isolinux syslinux-commo
           syslinux-utils grub-pc-bin grub-efi-amd64-bin grub-common mtools
           dosfstools ca-certificates curl wget git rsync imagemagick jq
           apt-transport-https gnupg fonts-comic-neue sox)
+[ "${MEIMEIOS_PREBAKE_IMAGES:-0}" = 1 ] && need_pkgs+=(skopeo)
 missing=()
 for p in "${need_pkgs[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
 if ((${#missing[@]})); then
@@ -78,9 +91,32 @@ mkdir -p "$WORK/config/includes.chroot/opt/meimeios/first-boot" \
          "$WORK/config/includes.chroot/usr/share/meimeios/docs"
 [ -d "$REPO_DIR/first-boot" ] && rsync -a "$REPO_DIR/first-boot/" "$WORK/config/includes.chroot/opt/meimeios/first-boot/"
 [ -d "$REPO_DIR/docs" ]       && rsync -a "$REPO_DIR/docs/"       "$WORK/config/includes.chroot/usr/share/meimeios/docs/"
-if [ "$FLAVOR" = server ] && [ -d "$REPO_DIR/casaos-fork" ]; then
-    mkdir -p "$WORK/config/includes.chroot/opt/meimeios/casaos"
-    rsync -a "$REPO_DIR/casaos-fork/" "$WORK/config/includes.chroot/opt/meimeios/casaos/"
+if [ "$FLAVOR" = server ]; then
+    OPT="$WORK/config/includes.chroot/opt/meimeios"
+    mkdir -p "$OPT/casaos" "$OPT/stacks" "$OPT/setup"
+    rsync -a "$REPO_DIR/casaos-fork/" "$OPT/casaos/"
+    rsync -a "$REPO_DIR/stacks/"      "$OPT/stacks/"
+    rsync -a "$REPO_DIR/setup-app/"   "$OPT/setup/"
+
+    # CasaOS is installed on first boot from these files - no network needed
+    if [ "${MEIMEIOS_CASAOS_OFFLINE:-1}" = 1 ]; then
+        echo "==> casaos: staging release packages for offline install"
+        "$REPO_DIR/casaos-fork/fetch-casaos.sh" "$OPT/casaos/pkg" \
+            || { echo "FATAL: could not fetch CasaOS packages (MEIMEIOS_CASAOS_OFFLINE=0 to install online at first boot instead)" >&2; exit 1; }
+    fi
+
+    # optional: bake the edition's container images into the ISO (big!)
+    if [ "${MEIMEIOS_PREBAKE_IMAGES:-0}" = 1 ]; then
+        echo "==> images: prebaking $MEIMEIOS_STACK stack images"
+        mkdir -p "$OPT/images"
+        sed -n 's/^[[:space:]]*image:[[:space:]]*//p' "$REPO_DIR/stacks/$MEIMEIOS_STACK/compose.yml" \
+            | sed 's/\${IMMICH_VERSION:-\([^}]*\)}/\1/' | sort -u | while read -r img; do
+            f="$OPT/images/$(echo "$img" | tr '/:@' '___').tar"
+            echo "   $img"
+            skopeo copy --quiet "docker://$img" "docker-archive:$f:$img" \
+                || echo "!! could not prebake $img (it will be pulled on first deploy)"
+        done
+    fi
 fi
 
 # make build-host values available to chroot hooks (env does not cross chroot)
@@ -90,9 +126,10 @@ cat > "$WORK/config/hooks/normal/0000-meimeios-env.hook.chroot" <<EOF
 mkdir -p /etc/meimeios
 cat > /etc/meimeios/build.env <<'ENV'
 MEIMEIOS_FLAVOR=$FLAVOR
-MEIMEIOS_EDITION=$FLAVOR
-MEIMEIOS_VERSION=${MEIMEIOS_VERSION:-0.1.0}
-MEIMEIOS_CODENAME=${MEIMEIOS_CODENAME:-bunny}
+MEIMEIOS_EDITION=$EDITION
+MEIMEIOS_STACK=$MEIMEIOS_STACK
+MEIMEIOS_VERSION=${MEIMEIOS_VERSION:-2.0.0}
+MEIMEIOS_CODENAME=${MEIMEIOS_CODENAME:-birthday-girl}
 MEIMEIOS_FMHY_PORT=${MEIMEIOS_FMHY_PORT:-8730}
 ENV
 EOF

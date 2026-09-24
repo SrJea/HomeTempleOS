@@ -1,0 +1,164 @@
+# meimeios media stack - *arr + Jellyfin + Dispatcharr.
+# Managed by meimeios-setup (http://<host>:8731). Every app is a compose
+# profile; the setup app writes COMPOSE_PROFILES + paths into
+# /etc/meimeios/stacks/media.env and runs:
+#   docker compose -p meimeios-media --env-file /etc/meimeios/stacks/media.env \
+#       -f /opt/meimeios/stacks/media/compose.yml up -d
+#
+# Layout (TRaSH-guides style, single /data mount so hardlinks work; the Media
+# folder names are the ones CasaOS creates under /DATA):
+#   ${DATA_ROOT}/Downloads/<category>               <- qBittorrent
+#   ${DATA_ROOT}/Media/{Movies,TV Shows,Music}      <- *arr imports, Jellyfin reads
+name: meimeios-media
+
+x-lsio: &lsio
+  restart: unless-stopped
+  environment:
+    PUID: ${PUID:-1000}
+    PGID: ${PGID:-1000}
+    TZ: ${TZ:-Etc/UTC}
+    UMASK: "002"
+
+services:
+  jellyfin:
+    profiles: [jellyfin]
+    image: docker.io/jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    user: ${PUID:-1000}:${PGID:-1000}
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    ports: ["${JELLYFIN_PORT:-8096}:8096"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/jellyfin/config:/config
+      - ${APPDATA:-/DATA/AppData}/jellyfin/cache:/cache
+      - ${DATA_ROOT:-/DATA}/Media:/data/Media:ro
+    # /dev/dri (VAAPI/QSV transcoding) is added by meimeios-setup only when the
+    # host has it - a hard-coded device makes the container fail on VMs
+
+  sonarr:
+    <<: *lsio
+    profiles: [sonarr]
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    ports: ["${SONARR_PORT:-8989}:8989"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/sonarr:/config
+      - ${DATA_ROOT:-/DATA}:/data
+
+  radarr:
+    <<: *lsio
+    profiles: [radarr]
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    ports: ["${RADARR_PORT:-7878}:7878"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/radarr:/config
+      - ${DATA_ROOT:-/DATA}:/data
+
+  lidarr:
+    <<: *lsio
+    profiles: [lidarr]
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: lidarr
+    ports: ["${LIDARR_PORT:-8686}:8686"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/lidarr:/config
+      - ${DATA_ROOT:-/DATA}:/data
+
+  bazarr:
+    <<: *lsio
+    profiles: [bazarr]
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    ports: ["${BAZARR_PORT:-6767}:6767"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/bazarr:/config
+      - ${DATA_ROOT:-/DATA}/Media:/data/Media
+
+  prowlarr:
+    <<: *lsio
+    profiles: [prowlarr]
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    ports: ["${PROWLARR_PORT:-9696}:9696"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/prowlarr:/config
+
+  flaresolverr:
+    profiles: [flaresolverr]
+    image: docker.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      LOG_LEVEL: info
+    ports: ["${FLARESOLVERR_PORT:-8191}:8191"]
+
+  qbittorrent:
+    <<: *lsio
+    profiles: [qbittorrent]
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Etc/UTC}
+      UMASK: "002"
+      WEBUI_PORT: ${QBITTORRENT_PORT:-8080}
+      TORRENTING_PORT: "6881"
+    ports:
+      - "${QBITTORRENT_PORT:-8080}:${QBITTORRENT_PORT:-8080}"
+      - "6881:6881"
+      - "6881:6881/udp"
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/qbittorrent:/config
+      - ${DATA_ROOT:-/DATA}:/data
+
+  jellyseerr:
+    profiles: [jellyseerr]
+    image: docker.io/fallenbagel/jellyseerr:latest
+    container_name: jellyseerr
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      LOG_LEVEL: info
+    ports: ["${JELLYSEERR_PORT:-5055}:5055"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/jellyseerr:/app/config
+
+  dispatcharr:
+    profiles: [dispatcharr]
+    image: ghcr.io/dispatcharr/dispatcharr:latest
+    container_name: dispatcharr
+    restart: unless-stopped
+    ports: ["${DISPATCHARR_PORT:-9191}:9191"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/dispatcharr:/data
+    environment:
+      DISPATCHARR_ENV: aio
+      REDIS_HOST: localhost
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      DISPATCHARR_LOG_LEVEL: info
+      TZ: ${TZ:-Etc/UTC}
+
+# CasaOS reads this block to show the stack as one app on the dashboard; the
+# tile opens the setup page (meimeios-setup, :8731) where the stack is managed.
+# Edit it from there, not from CasaOS' app settings (CasaOS doesn't know about
+# the env file / profiles and would re-create it without them).
+x-casaos:
+  author: meimeios
+  developer: meimeios
+  category: meimeios
+  architectures: [amd64]
+  main: jellyfin
+  icon: /meimeios-logo.png
+  scheme: http
+  port_map: "8731"
+  index: /
+  title:
+    en_us: meimeios Media
+  tagline:
+    en_us: "*arr, Jellyfin y Dispatcharr - se configura desde meimeios setup."
+  description:
+    en_us: "Stack multimedia de meimeios. Apps, rutas y auto-conexión del stack *arr en http://<host>:8731."

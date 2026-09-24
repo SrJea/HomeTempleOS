@@ -49,7 +49,7 @@ echo "branding: ${#PHOTOS[@]} Mei Mei photo(s) in src/photos/"
 GREETER_SRC=""
 for p in "${PHOTOS[@]}"; do
     case "${p,,}" in
-        *costume*|*disfraz*|*bunny*|*conejo*|*rabbit*|*pirate*|*pirata*|*santa*|*hat*|*gorro*|*wizard*|*mago*|*cowboy*|*vaquero*|*bee*|*abeja*|*shark*|*tiburon*|*dino*|*frog*|*rana*)
+        *costume*|*disfraz*|*birthday*|*cumple*|*bunny*|*conejo*|*rabbit*|*pirate*|*pirata*|*santa*|*hat*|*gorro*|*wizard*|*mago*|*cowboy*|*vaquero*|*bee*|*abeja*|*shark*|*tiburon*|*dino*|*frog*|*rana*)
             GREETER_SRC="$p"; break;;
     esac
 done

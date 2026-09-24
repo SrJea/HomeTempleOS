@@ -1,0 +1,36 @@
+# Changelog
+
+## 2.0.0 — “Birthday girl”
+
+### Server: two editions
+- `./build.sh nas` and `./build.sh media` replace the single `server` target
+  (`./build.sh server` now builds both). ISOs: `meimeios-2.0.0-server-{nas,media}-amd64.iso`.
+- New docker compose stacks in `stacks/`:
+  - **media**: Jellyfin, Sonarr, Radarr, Lidarr, Prowlarr, Bazarr, qBittorrent,
+    FlareSolverr, Jellyseerr, Dispatcharr.
+  - **nas**: Immich, File Browser, Syncthing, Duplicati, Scrutiny, plus Samba on the host.
+
+### meimeios setup (`:8731`)
+- New web page to turn apps on/off, set paths/ports/time zone, deploy and stop
+  stacks, create Samba shares and auto-connect the *arr stack. Python stdlib only.
+
+### CasaOS: offline install, fixes for the 2 install errors
+- CasaOS release tarballs are downloaded at build time and installed at first
+  boot without network (`casaos-fork/fetch-casaos.sh`, `install-casaos.sh`).
+- Fixed: `Dependency samba installation failed` (upstream checks for a `samba`
+  command, which is in `samba-ad-dc` on Debian 13).
+- Fixed: `Download failed` (the `get@main` installer is the old single-package
+  one; CasaOS 0.4.x ships 9 versioned packages).
+- Rebrand: `.svg` logos stay valid SVGs (PNG bytes under an `.svg` name rendered
+  as a broken image), UI texts and footer wordmark now say meimeios, and the
+  step can be re-run.
+- The meimeios app store is merged into CasaOS' built-in offline store, and its
+  apps replace upstream apps with the same name.
+
+### Other
+- Version 2.0.0, codename `birthday-girl`.
+- `qbittorrent-nox` dropped from the server package list (the media stack runs qBittorrent).
+- Optional `MEIMEIOS_PREBAKE_IMAGES=1` bakes the edition's container images into the ISO.
+
+## 0.1.0 — “bunny”
+- First release: Debian 13 live-build tree, server (CasaOS) and desktop (XFCE) editions.
