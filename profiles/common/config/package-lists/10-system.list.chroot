@@ -1,0 +1,72 @@
+# meimeios - base system (both editions)
+# base
+sudo
+locales
+console-setup
+keyboard-configuration
+firmware-linux
+firmware-misc-nonfree
+firmware-sof-signed
+firmware-iwlwifi
+firmware-realtek
+intel-media-va-driver-non-free
+va-driver-all
+network-manager
+openssh-server
+avahi-daemon
+libnss-mdns
+chrony
+zram-tools
+whiptail
+# fonts (Comic Neue = free Comic Sans MS metric match, used across the branding)
+fonts-comic-neue
+fonts-dejavu-core
+# shell / ops
+curl
+wget
+ca-certificates
+gnupg
+htop
+btop
+tmux
+screen
+vim
+nano
+less
+bash-completion
+rsync
+git
+jq
+tree
+ncdu
+file
+hexedit
+pv
+# hardware / disks
+pciutils
+usbutils
+lsscsi
+sg3-utils
+smartmontools
+hdparm
+nvme-cli
+lm-sensors
+eject
+# filesystems
+parted
+gdisk
+dosfstools
+exfatprogs
+ntfs-3g
+udftools
+e2fsprogs
+btrfs-progs
+xfsprogs
+f2fs-tools
+# archive / compression
+zstd
+xz-utils
+p7zip-full
+unar
+cabextract
+unrar

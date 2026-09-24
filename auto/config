@@ -1,0 +1,50 @@
+#!/bin/sh
+# live-build auto/config - reads MEIMEIOS_* from the environment (exported by
+# scripts/build-core.sh). Safe defaults let `lb config` run standalone too.
+set -e
+
+SUITE="${MEIMEIOS_SUITE:-trixie}"
+VER="${MEIMEIOS_VERSION:-0.1.0}"
+FLAVOR="${MEIMEIOS_FLAVOR:-server}"
+MIRROR="${MEIMEIOS_MIRROR:-http://deb.debian.org/debian/}"
+MIRROR_SEC="${MEIMEIOS_MIRROR_SECURITY:-http://security.debian.org/debian-security/}"
+DI="${MEIMEIOS_DI:-live}"
+RECOMMENDS="${MEIMEIOS_APT_RECOMMENDS:-false}"
+
+if [ "$FLAVOR" = desktop ]; then
+    BOOTAPPEND="${MEIMEIOS_BOOTAPPEND:-boot=live components quiet splash}"
+else
+    BOOTAPPEND="${MEIMEIOS_BOOTAPPEND:-boot=live components quiet}"
+fi
+# live-config sets hostname / live user (there is no lb config --hostname option)
+LIVE_APPEND="$BOOTAPPEND live-config.hostname=meimeios live-config.username=archivist live-config.user-fullname=archivist live-config.locales=en_US.UTF-8 live-config.keyboard-layouts=us"
+
+lb config noauto \
+    --mode debian \
+    --distribution "$SUITE" \
+    --architectures amd64 \
+    --linux-flavours amd64 \
+    --archive-areas "main contrib non-free non-free-firmware" \
+    --parent-archive-areas "main contrib non-free non-free-firmware" \
+    --mirror-bootstrap "$MIRROR" \
+    --mirror-chroot "$MIRROR" \
+    --mirror-binary "$MIRROR" \
+    --mirror-chroot-security "$MIRROR_SEC" \
+    --mirror-binary-security "$MIRROR_SEC" \
+    --security true \
+    --updates true \
+    --backports true \
+    --apt-recommends "$RECOMMENDS" \
+    --apt-indices false \
+    --binary-images iso-hybrid \
+    --compression xz \
+    --debian-installer "$DI" \
+    --debian-installer-gui true \
+    --bootappend-live "$LIVE_APPEND" \
+    --bootappend-install "$BOOTAPPEND" \
+    --memtest none \
+    --iso-application "meimeios" \
+    --iso-volume "meimeios $VER $FLAVOR" \
+    --iso-publisher "meimeios project" \
+    --iso-preparer "live-build meimeios" \
+    "$@"

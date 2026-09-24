@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# Runs INSIDE a Linux root shell (native / docker / wsl). Assembles the
+# live-build tree for one edition and produces an ISO in <repo>/out/.
+set -euo pipefail
+
+REPO_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+. "$REPO_DIR/settings/common.env"
+
+FLAVOR="${MEIMEIOS_FLAVOR:-server}"
+case "$FLAVOR" in server|desktop) ;; *) echo "bad MEIMEIOS_FLAVOR=$FLAVOR" >&2; exit 2;; esac
+. "$REPO_DIR/settings/${FLAVOR}.env"
+
+export MEIMEIOS_NAME MEIMEIOS_PRETTY MEIMEIOS_VERSION MEIMEIOS_CODENAME \
+       MEIMEIOS_SUITE MEIMEIOS_MIRROR MEIMEIOS_MIRROR_SECURITY \
+       MEIMEIOS_FLAVOR MEIMEIOS_APT_RECOMMENDS MEIMEIOS_BOOTAPPEND \
+       MEIMEIOS_DI="${MEIMEIOS_DI:-live}" MEIMEIOS_FMHY_PORT
+
+WORK="${MEIMEIOS_WORK:-/var/tmp/meimeios-build}/$FLAVOR"
+OUT="$REPO_DIR/out"
+LOG="$WORK/meimeios-build.log"
+
+# defensively strip CRLF from every helper script we will source/exec
+find "$REPO_DIR" -type f \( -name '*.sh' -o -path '*/hooks/*' -o -path '*/first-boot/*' \
+     -o -path '*/auto/*' \) -exec sed -i 's/\r$//' {} + 2>/dev/null || true
+
+echo "############################################################"
+echo "# meimeios  edition=$FLAVOR  version=$MEIMEIOS_VERSION  suite=$MEIMEIOS_SUITE"
+echo "# work=$WORK"
+echo "############################################################"
+
+# --- sanity: WORK must be a real linux fs, not a 9p/drvfs windows mount -------
+mkdir -p "$WORK"
+fstype=$(stat -f -c %T "$WORK" || echo unknown)
+case "$fstype" in
+    9p|drvfs|cifs|v9fs|fuseblk)
+        echo "FATAL: \$MEIMEIOS_WORK is on '$fstype' - a chroot cannot live there." >&2
+        echo "       Set MEIMEIOS_WORK to an ext4/btrfs path inside the Linux fs." >&2
+        exit 1 ;;
+esac
+
+# --- 1. builder dependencies ------------------------------------------------
+need_pkgs=(live-build debootstrap squashfs-tools xorriso isolinux syslinux-common
+          syslinux-utils grub-pc-bin grub-efi-amd64-bin grub-common mtools
+          dosfstools ca-certificates curl wget git rsync imagemagick jq
+          apt-transport-https gnupg fonts-comic-neue sox)
+missing=()
+for p in "${need_pkgs[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
+if ((${#missing[@]})); then
+    echo "==> installing builder deps: ${missing[*]}"
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    apt-get install -y --no-install-recommends "${missing[@]}"
+fi
+
+# --- 2. fresh config tree -------------------------------------------------------
+rm -rf "$WORK/config" "$WORK/auto" "$WORK/.build" "$WORK/chroot" "$WORK/binary" \
+       "$WORK/binary.modified" "$WORK"/live-image-* "$WORK"/*.iso
+# stale locks from a killed run block 'lb bootstrap_cache' / 'lb build'
+rm -f "$WORK/.lock" "$WORK"/chroot/.lock "$WORK"/cache/*.lock 2>/dev/null || true
+find "$WORK" -maxdepth 2 -name '.lock' -delete 2>/dev/null || true
+mkdir -p "$WORK/cache"                       # keep the pkg cache between runs
+cp -a "$REPO_DIR/auto" "$WORK/auto"
+sed -i 's/\r$//' "$WORK/auto/"* 2>/dev/null || true
+chmod +x "$WORK/auto/"*
+
+cd "$WORK"
+echo "==> lb config"
+lb config || { echo "FATAL: lb config failed" >&2; exit 1; }
+[ -d "$WORK/config" ] || { echo "FATAL: lb config produced no config/ tree" >&2; exit 1; }
+
+# --- 3. overlay our profiles onto config/ ------------------------------------
+echo "==> overlay profiles: common + $FLAVOR"
+rsync -a "$REPO_DIR/profiles/common/config/"   "$WORK/config/"
+rsync -a "$REPO_DIR/profiles/$FLAVOR/config/"  "$WORK/config/"
+
+# authored-at-top-level content that belongs in the image rootfs
+mkdir -p "$WORK/config/includes.chroot/opt/meimeios/first-boot" \
+         "$WORK/config/includes.chroot/usr/share/meimeios/docs"
+[ -d "$REPO_DIR/first-boot" ] && rsync -a "$REPO_DIR/first-boot/" "$WORK/config/includes.chroot/opt/meimeios/first-boot/"
+[ -d "$REPO_DIR/docs" ]       && rsync -a "$REPO_DIR/docs/"       "$WORK/config/includes.chroot/usr/share/meimeios/docs/"
+if [ "$FLAVOR" = server ] && [ -d "$REPO_DIR/casaos-fork" ]; then
+    mkdir -p "$WORK/config/includes.chroot/opt/meimeios/casaos"
+    rsync -a "$REPO_DIR/casaos-fork/" "$WORK/config/includes.chroot/opt/meimeios/casaos/"
+fi
+
+# make build-host values available to chroot hooks (env does not cross chroot)
+mkdir -p "$WORK/config/hooks/normal"
+cat > "$WORK/config/hooks/normal/0000-meimeios-env.hook.chroot" <<EOF
+#!/bin/sh
+mkdir -p /etc/meimeios
+cat > /etc/meimeios/build.env <<'ENV'
+MEIMEIOS_FLAVOR=$FLAVOR
+MEIMEIOS_EDITION=$FLAVOR
+MEIMEIOS_VERSION=${MEIMEIOS_VERSION:-0.1.0}
+MEIMEIOS_CODENAME=${MEIMEIOS_CODENAME:-bunny}
+MEIMEIOS_FMHY_PORT=${MEIMEIOS_FMHY_PORT:-8730}
+ENV
+EOF
+chmod +x "$WORK/config/hooks/normal/0000-meimeios-env.hook.chroot"
+
+# normalise line endings on TEXT files only - includes.chroot is rsync'd from
+# F:\ (drvfs), which reports every file as rwxrwxrwx and has no real line-
+# ending info either way; running sed over binaries (png/jpg/wav/...) risks
+# silently corrupting a stray 0x0D,0x0A byte pair inside compressed/PCM data.
+find "$WORK/config/hooks" "$WORK/config/includes.chroot" -type f \
+    \( -name '*.sh' -o -name '*.hook.*' -o -name '*.service' -o -name '*.socket' \
+       -o -name '*.timer' -o -name '*.conf' -o -name '*.desktop' -o -name '*.directory' \
+       -o -name '*.xml' -o -name '*.ini' -o -name '*.menu' -o -name '*.env' \
+       -o -path '*/bin/*' -o -path '*/sbin/*' -o -path '*/first-boot/*' \) \
+    -exec sed -i 's/\r$//' {} + 2>/dev/null || true
+
+find "$WORK/config/hooks" -type f -name '*.hook.*' -exec chmod +x {} + 2>/dev/null || true
+find "$WORK/config/includes.chroot" -type f \
+    \( -name '*.sh' -o -path '*/bin/*' -o -path '*/sbin/*' -o -path '*/first-boot/*' \) \
+    -exec chmod +x {} + 2>/dev/null || true
+
+# ...and strip the bogus drvfs +x bit from everything that must NOT be
+# executable (systemd loudly warns - and will eventually refuse - unit/config
+# files that are marked +x).
+find "$WORK/config/includes.chroot" -type f \
+    \( -name '*.service' -o -name '*.socket' -o -name '*.timer' -o -name '*.target' \
+       -o -name '*.conf' -o -name '*.desktop' -o -name '*.directory' -o -name '*.xml' \
+       -o -name '*.ini' -o -name '*.menu' -o -name '*.env' -o -name '*.json' \
+       -o -name '*.md' -o -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \
+       -o -name '*.svg' -o -name '*.wav' -o -name '*.ogg' \) \
+    -exec chmod 644 {} + 2>/dev/null || true
+
+# --- 4. branding: one source image -> every boot/desktop asset ---------------
+echo "==> branding"
+"$REPO_DIR/branding/build-assets.sh" "$WORK/config" "$FLAVOR"
+
+if [ "$FLAVOR" = desktop ]; then
+    echo "==> startup chime"
+    "$REPO_DIR/branding/build-sound.sh" "$WORK/config" || echo "!! sound step failed (non-fatal)"
+fi
+
+# --- 5. offline fmhy.net mirror -------------------------------------------------
+if [ "${MEIMEIOS_SKIP_FMHY:-0}" = 1 ]; then
+    echo "==> fmhy: skipped (MEIMEIOS_SKIP_FMHY=1)"
+    "$REPO_DIR/fmhy-offline/build-fmhy.sh" --placeholder-only "$WORK/config" || true
+else
+    echo "==> fmhy: building offline mirror (this is slow the first time)"
+    "$REPO_DIR/fmhy-offline/build-fmhy.sh" "$WORK/config" \
+        || { echo "!! fmhy build failed - shipping placeholder"; \
+             "$REPO_DIR/fmhy-offline/build-fmhy.sh" --placeholder-only "$WORK/config"; }
+fi
+
+# --- 6. build ----------------------------------------------------------------
+# bound mksquashfs RAM/threads - the default (all cores, big xz dict) can OOM a
+# memory-capped VM (e.g. WSL2) and take the whole VM down mid-squashfs.
+export MKSQUASHFS_OPTIONS="-processors ${MEIMEIOS_SQUASHFS_PROCS:-4} -mem ${MEIMEIOS_SQUASHFS_MEM:-3G} ${MKSQUASHFS_OPTIONS:-}"
+echo "==> lb build  (log: $LOG)  [MKSQUASHFS_OPTIONS=$MKSQUASHFS_OPTIONS]"
+set +e
+lb build 2>&1 | tee "$LOG"
+rc=${PIPESTATUS[0]}
+set -e
+if [ "$rc" -ne 0 ]; then
+    echo "!! lb build failed (rc=$rc). Tail of log:" >&2
+    tail -n 40 "$LOG" >&2
+    exit "$rc"
+fi
+
+# --- 7. collect ------------------------------------------------------------------
+mkdir -p "$OUT"
+src=$(ls -1 "$WORK"/live-image-amd64.hybrid.iso "$WORK"/*.iso 2>/dev/null | head -n1 || true)
+[ -n "$src" ] || { echo "no ISO produced" >&2; exit 1; }
+dst="$OUT/meimeios-${MEIMEIOS_VERSION}-${MEIMEIOS_ISO_SUFFIX}-amd64.iso"
+cp -f "$src" "$dst"
+( cd "$OUT" && sha256sum "$(basename "$dst")" > "$(basename "$dst").sha256" )
+echo "==> OK: $dst"
+ls -lh "$dst"

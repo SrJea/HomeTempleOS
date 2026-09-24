@@ -1,0 +1,25 @@
+name: filebrowser
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: filebrowser
+    restart: unless-stopped
+    ports:
+      - "8582:80"
+    volumes:
+      - /DATA:/srv
+      - /DATA/AppData/filebrowser/database.db:/database.db
+      - /DATA/AppData/filebrowser/.filebrowser.json:/.filebrowser.json
+x-casaos:
+  architectures: [amd64, arm64]
+  main: filebrowser
+  author: meimeios
+  category: meimeios
+  developer: filebrowser
+  icon: https://raw.githubusercontent.com/filebrowser/logo/master/icon_raw.png
+  port_map: "8582"
+  scheme: http
+  title: { en_us: "File Browser" }
+  tagline: { en_us: "Browse and manage the whole archive." }
+  description:
+    en_us: "Lightweight web file manager rooted at /DATA — move rips, tidy folders, share links."

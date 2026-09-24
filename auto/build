@@ -1,0 +1,5 @@
+#!/bin/sh
+# Keep this thin: build-core.sh already tees the output and checks the exit
+# status. Piping here would mask lb build failures.
+set -e
+lb build noauto "$@"

@@ -1,0 +1,14 @@
+[Unit]
+Description=meimeios - install & rebrand CasaOS dashboard on first boot
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+ConditionPathExists=!/var/lib/meimeios/.casaos-done
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/meimeios/casaos/install-casaos.sh
+TimeoutStartSec=3600
+
+[Install]
+WantedBy=multi-user.target

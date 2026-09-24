@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <title>meimeios boot splash (Plymouth) — reference mock, 1920×1080</title>
+  <defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#20222B"/><stop offset="1" stop-color="#14151A"/>
+    </linearGradient>
+  </defs>
+
+  <g id="ARTWORK">
+    <rect width="1920" height="1080" fill="url(#ink)"/>
+    <circle cx="960" cy="500" r="150" fill="none" stroke="#E8A33D" stroke-width="12"/>
+    <text x="960" y="556" text-anchor="middle" font-family="'Comic Sans MS', 'Comic Neue', 'Comic Relief', cursive"
+          font-size="150" font-weight="700" fill="#F4F1EA">m</text>
+    <text x="960" y="720" text-anchor="middle" font-family="'Comic Sans MS', 'Comic Neue', 'Comic Relief', cursive"
+          font-size="40" letter-spacing="10" fill="#F4F1EA" opacity="0.85">MEIMEIOS</text>
+    <text x="20" y="1050" font-family="monospace" font-size="22" fill="#9aa0ad">Starting media preservation environment…</text>
+  </g>
+
+  <g id="GUIDES" fill="none" stroke="#E8A33D" stroke-opacity="0.5" stroke-width="2">
+    <circle cx="960" cy="500" r="220" stroke-dasharray="8 8"/>
+    <line x1="960" y1="0" x2="960" y2="1080"/>
+    <line x1="0" y1="540" x2="1920" y2="540"/>
+    <text x="20" y="34" fill="#E8A33D" stroke="none" font-family="monospace" font-size="20">tune build-assets.sh (gradient + logo scale) to match this — generated, not exported</text>
+  </g>
+</svg>

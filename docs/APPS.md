@@ -1,0 +1,163 @@
+# meimeios — application catalogue
+
+Legend for **Source**:
+
+| tag | meaning |
+|---|---|
+| `deb` | Debian 13 package, baked into the ISO (`profiles/*/package-lists/`) |
+| `deb!` | Debian package, best-effort (`profiles/common/.../0300-extra-tools`) |
+| `flatpak` | Flathub, installed on **first login** by `meimeios-install-apps` |
+| `first-boot` | fetched/built on first boot, usually **opt-in** (`first-boot/`) |
+| `repo` | vendor apt repo added on first boot |
+| `casaos` | container in the server dashboard app store (`casaos-fork/app-store/`) |
+| `n/a` | not shipped — see note |
+
+## Core preservation CLI — both editions (`deb`)
+
+ddrescue (`gddrescue`), dvdisaster, cdparanoia, `libcdio-utils`, abcde, whipper,
+cd-discid, dvdbackup, vobcopy, `dvd+rw-tools`, cdrdao, cdrskin, wodim, genisoimage,
+bchunk, flac, wavpack, shntool, cuetools, sox, lame, vorbis-tools, opus-tools,
+ffmpeg, HandBrakeCLI, mkvtoolnix, **MediaInfo**, **MediaConch**, exiftool,
+hashdeep, rhash, **The Sleuth Kit** (`sleuthkit`), `ewf-tools`, testdisk/photorec,
+safecopy, foremost, yt-dlp, streamlink, atomicparsley, `libdvd-pkg` (helper only).
+
+`first-boot` / `deb!` add-ons: **rawcooked**, **dvrescue** (MediaArea repo),
+**bagit** + **internetarchive** (pipx), `gpac`/MP4Box, x264, x265, par2, qpdf.
+
+## Ripping & disc — desktop (`deb`)
+
+| App | Source | Notes |
+|---|---|---|
+| HandBrake (GUI) | `deb` | “handshake” on the wishlist = HandBrake |
+| MakeMKV | `first-boot` (opt-in) | proprietary, free beta key; `meimeios-enable-drm` builds it |
+| Audex (KDE CD ripper) | `flatpak` `org.kde.audex` | the app you linked |
+| Asunder, Sound Juicer | `deb` | GTK CD rippers |
+| K3b, Brasero, Xfburn | `deb` | **DVD/BD burners** |
+| dvdisaster, ddrescueview | `deb` | disc error-correction / recovery map viewer |
+| **HDDSuperClone** → **OpenSuperClone** | `first-boot` (experimental) | `50-supclone.sh`; builds a kernel module — may not load on every kernel. `ddrescue` covers most cases. |
+
+## Transcode / edit / capture (`deb` unless noted)
+
+FFmpeg, HandBrake, **yt-dlp GUI → Parabolic** (`flatpak org.nickvision.tubeconverter`),
+**LosslessCut** (`flatpak no.mifi.losslesscut`), Shotcut, Flowblade, Kdenlive,
+Audacity, OBS Studio (tape/VHS capture), `v4l-utils`, dvgrab, **vrecord**
+(`first-boot`, AMIA analog-capture tool), MediaInfo GUI, mkvtoolnix GUI.
+
+## Players
+
+mpv, VLC, Celluloid, SMPlayer *(all `deb`)*; **FreeTube** local YouTube client
+(`flatpak io.freetubeapp.FreeTube`); Kodi *(`deb`, media library + scrapers)*.
+
+## Tagging, subtitles, lyrics
+
+| Need | App | Source |
+|---|---|---|
+| MP3/FLAC tagger (OSS “Mp3tag”) | **puddletag**, kid3, EasyTAG | `deb` |
+| MusicBrainz tagging | **Picard**, beets | `deb` |
+| Music library + tag edit | Strawberry, Quod Libet | `deb` |
+| Subtitle editors | **Gaupol**, Subtitle Editor, **Aegisub** | `deb` |
+| Subtitle editor (KDE) | Subtitle Composer | `flatpak org.kde.subtitlecomposer` |
+| Lyrics (.lrc) | Picard plugin + `nuclear` | `flatpak org.js.nuclear.Nuclear` |
+
+## Library / media managers
+
+- **tinyMediaManager alternative, OSS, unlimited scrapers:** **Kodi** (`deb`) and
+  **MediaElch** (`first-boot` AppImage, `70-mediaelch.sh`). MediaElch is not on
+  Flathub. Real tinyMediaManager (proprietary Java) via `60-tinymediamanager.sh`
+  if you insist.
+- **Jellyfin / Navidrome / Calibre-Web / Komga** — server edition, `casaos`.
+
+## Download / torrent / IPTV
+
+| App | Source |
+|---|---|
+| **qBittorrent** (GUI) / `qbittorrent-nox` (server) | `deb` / `deb` |
+| **JDownloader 2** | `flatpak org.jdownloader.JDownloader` |
+| yt-dlp + **Parabolic** GUI | `deb` + `flatpak` |
+| **MeTube** (yt-dlp web UI) | `casaos` |
+| **IPTVnator** — IPTV player **and M3U playlist maker/editor** | `flatpak dev.4gray.IPTVnator` |
+| VLC (plays any M3U/HLS) | `deb` |
+| EPG / XMLTV grabbers (`xmltv`) | `deb!` |
+
+## Music streaming clients (local)
+
+**Nuclear** (`flatpak org.js.nuclear.Nuclear`) — OSS, multi-source (YouTube,
+Jamendo, SoundCloud…). **YouTube Music desktop** (`flatpak com.github.th_ch.youtube_music`).
+Spotify (`flatpak com.spotify.Client`, proprietary) — `meimeios-install-apps --proprietary`.
+
+## Browser (telemetry-free, media-download ready)
+
+- **LibreWolf** (`flatpak io.gitlab.librewolf-community`) — Firefox fork, no telemetry.
+- System **Firefox ESR** hardened by `/etc/firefox/policies.json`
+  (`0540-firefox-policies` hook): telemetry/Pocket/studies off, tracking protection
+  on, and force-installed:
+  **uBlock Origin** (adblock), **The Stream Detector** (HLS/m3u8 sniffer),
+  **ClearURLs** (ad/tracking link cleaner), **SponsorBlock**, **Video DownloadHelper**.
+  Bookmarks: `fetchv.net/es`, offline FMHY, MusicBrainz, Redump, archive.org.
+- Chromium (`deb`) as a secondary engine.
+
+> **Ad-gateway (adf.ly / linkvertise) bypass:** the dedicated extensions
+> (Universal Bypass, FastForward) are discontinued. ClearURLs + uBlock cover most
+> of it; nothing reliable remains to bundle beyond that.
+
+## Renaming / file ops
+
+- **`meimeios-scene-rename`** — `--scene` → `Title.Words.2026.WEB-DL.1080p.x264.mkv`,
+  `--clean` → `Title Words (2026) [1080p WEB-DL].mkv`. Uses `python3-guessit`.
+- **KRename**, GPRename, `mmv` — `deb`.
+- All wired into the **Thunar right-click menu** (`/etc/xdg/Thunar/uca.xml`):
+  Scene rename · Clean name · KRename · SHA-256 sidecar · Verify · MediaInfo report
+  · Make BagIt bag · Rip to MKV.
+
+## Forensics / disk health / recovery
+
+The Sleuth Kit, Autopsy, `ewf-tools`, Guymager, GSmartControl, `smartmontools`,
+testdisk/photorec, safecopy, ddrescue, ddrescueview *(`deb`)*; OpenSuperClone
+*(`first-boot`)*.
+
+## Dedup / sync / backup / offsite
+
+rmlint, jdupes, fdupes *(`deb`)*, **Czkawka** GUI (`flatpak com.github.qarmin.czkawka`),
+**git-annex**, rclone, Syncthing, BorgBackup + **Vorta**, restic *(`deb`)*.
+
+## DCP / digital cinema
+
+**OpenDCP** is unmaintained and not packaged. `dcp-o-matic` isn’t in trixie either.
+Shipped: `first-boot/80-dcp.sh` builds **DCP-o-matic** from the vendor `.deb` on
+request. Raw DCP asset work: `asdcplib`/`asdcp-info` via `deb!`.
+
+## Privacy / metadata / secrets
+
+`mat2` + **Metadata Cleaner**, **KeePassXC** *(`deb`)*.
+
+## Antivirus
+
+**Avira has no current, freely-distributable Linux desktop client** (discontinued
+years ago; only an enterprise “Server Security” product remains). meimeios ships
+**ClamAV** + **ClamTk** GUI instead — on-demand scanning of downloads and discs
+before they enter the archive. If you want a commercial engine, ESET / Bitdefender
+publish Linux GUIs installable from their own repos.
+
+## VPN
+
+- **DIY:** `wireguard-tools`, `openvpn`, `network-manager-openvpn-gnome` — `deb`.
+- **Proton VPN** & **Mullvad** — `first-boot/40-vpn.sh` adds the official vendor
+  repos and installs `proton-vpn-gnome-desktop` / `mullvad-vpn` (opt-in; needs an
+  account).
+
+## Messaging
+
+**Telegram Desktop** — `deb`. Discord — `flatpak com.discordapp.Discord` (`--proprietary`).
+
+## Not included — and why
+
+| Requested | Decision |
+|---|---|
+| **`github.com/adityathebe/drm`** (Widevine L3 decrypt → download Netflix/Disney+/etc.) | **Not bundled.** Its purpose is circumventing streaming DRM on commercial copyrighted content (DMCA §1201 / equivalent). The lawful building blocks are present — `yt-dlp`, `ffmpeg`, and Bento4 `mp4decrypt` (`deb!`) for content you already hold keys for — but meimeios won’t ship a turnkey commercial-DRM ripper. |
+| **Avira** | No Linux desktop build exists to ship. ClamAV substituted (see above). |
+| **WinRAR** | Windows-only. `rar`/`unrar` (`deb`, non-free) provide the same formats; Xarchiver/Ark are the GUIs. |
+
+## Server dashboard app store (`casaos`)
+
+Automatic Ripping Machine · Jellyfin · Navidrome · MeTube · File Browser ·
+ArchiveBox. Add more under `casaos-fork/app-store/Apps/`.

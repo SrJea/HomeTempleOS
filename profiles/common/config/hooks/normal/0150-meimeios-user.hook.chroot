@@ -1,0 +1,38 @@
+#!/bin/sh
+set -e
+echo "P: meimeios: create the archivist account at build time"
+
+# live-config's own account-creation component (0030-user-setup) reads a
+# variable (LIVE_CONFIG_CMDLINE) that this live-config release never actually
+# populates anywhere - so it silently ignores our
+# live-config.username=archivist boot parameter and falls back to its
+# hardcoded default username 'user' instead. Meanwhile the CONSOLE AUTOLOGIN
+# generator (live-config-getty-generator) reads /proc/cmdline directly and
+# correctly picks up 'archivist' - so it tries to log in an account that was
+# never created. Symptom: "archivist (automatic login)" / "Authentication
+# failure" on every tty, and SSH archivist/live also rejected.
+#
+# Fix: create the account ourselves at build time, and mark live-config's
+# own user-setup/sudo components as already-done so they don't also create
+# a redundant (and, per the same bug, still-misnamed) second account.
+
+if ! id archivist >/dev/null 2>&1; then
+    useradd -m -s /bin/bash -c "archivist" archivist
+fi
+
+# crypt("live", "8A") - verified with `mkpasswd -m des --salt 8A live` and
+# perl's crypt(). Documented in the MOTD; change it with `passwd`.
+usermod -p '8Ab05sVQ4LLps' archivist
+
+for g in sudo docker; do
+    getent group "$g" >/dev/null 2>&1 && usermod -aG "$g" archivist 2>/dev/null || true
+done
+
+mkdir -p /etc/sudoers.d
+echo "archivist ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/archivist
+chmod 0440 /etc/sudoers.d/archivist
+
+mkdir -p /var/lib/live/config
+touch /var/lib/live/config/user-setup \
+      /var/lib/live/config/live-debconfig_passwd \
+      /var/lib/live/config/sudo

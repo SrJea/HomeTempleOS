@@ -1,0 +1,14 @@
+[Unit]
+Description=meimeios first-boot setup
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/meimeios/.firstboot-done
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/meimeios/first-boot/meimeios-firstboot.sh
+TimeoutStartSec=1200
+
+[Install]
+WantedBy=multi-user.target

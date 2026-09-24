@@ -1,0 +1,160 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+<!--
+  meimeios menu reorganisation.
+
+  The stock "Multimedia" / "Graphics" / "System" menus dump ~30 apps into one
+  flat alphabetical list (Category-based <Include>). Instead of touching each
+  package's own .desktop file, this:
+    1. pulls specific apps OUT of those stock menus by exact filename
+       (<Exclude><Filename>), leaving the rest of each menu untouched
+    2. re-adds them, grouped by workflow, under one new "meimeios" menu
+       (<Include><Filename>) - filename-based, so it doesn't depend on
+       upstream Categories= at all.
+-->
+<Menu>
+  <Name>Xfce</Name>
+
+  <Menu>
+    <Name>Multimedia</Name>
+    <Exclude>
+      <Filename>fr.handbrake.ghb.desktop</Filename>
+      <Filename>asunder.desktop</Filename>
+      <Filename>org.gnome.SoundJuicer.desktop</Filename>
+      <Filename>org.kde.k3b.desktop</Filename>
+      <Filename>brasero.desktop</Filename>
+      <Filename>xfburn.desktop</Filename>
+      <Filename>org.kde.kid3.desktop</Filename>
+      <Filename>easytag.desktop</Filename>
+      <Filename>puddletag.desktop</Filename>
+      <Filename>org.strawberrymusicplayer.strawberry.desktop</Filename>
+      <Filename>io.github.quodlibet.QuodLibet.desktop</Filename>
+      <Filename>io.github.quodlibet.ExFalso.desktop</Filename>
+      <Filename>kodi.desktop</Filename>
+      <Filename>org.shotcut.Shotcut.desktop</Filename>
+      <Filename>io.github.jliljebl.Flowblade.desktop</Filename>
+      <Filename>audacity.desktop</Filename>
+      <Filename>soundconverter.desktop</Filename>
+      <Filename>io.otsaloma.gaupol.desktop</Filename>
+      <Filename>org.kitone.subtitleeditor.desktop</Filename>
+      <Filename>aegisub.desktop</Filename>
+      <Filename>vlc.desktop</Filename>
+      <Filename>mpv.desktop</Filename>
+      <Filename>io.github.celluloid_player.Celluloid.desktop</Filename>
+      <Filename>smplayer.desktop</Filename>
+      <Filename>mediainfo-gui.desktop</Filename>
+      <Filename>org.bunkus.mkvtoolnix-gui.desktop</Filename>
+      <Filename>qctools.desktop</Filename>
+      <Filename>com.obsproject.Studio.desktop</Filename>
+      <Filename>ddrescueview.desktop</Filename>
+    </Exclude>
+  </Menu>
+
+  <Menu>
+    <Name>Graphics</Name>
+    <Exclude>
+      <Filename>net.sourceforge.gscan2pdf.desktop</Filename>
+      <Filename>simple-scan.desktop</Filename>
+    </Exclude>
+  </Menu>
+
+  <Menu>
+    <Name>System</Name>
+    <Exclude>
+      <Filename>guymager.desktop</Filename>
+      <Filename>gsmartcontrol.desktop</Filename>
+    </Exclude>
+  </Menu>
+
+  <Menu>
+    <Name>Accessories</Name>
+    <Exclude>
+      <Filename>org.kde.krename.desktop</Filename>
+      <Filename>gprename.desktop</Filename>
+    </Exclude>
+  </Menu>
+
+  <Menu>
+    <Name>meimeios</Name>
+    <Directory>meimeios.directory</Directory>
+
+    <Menu>
+      <Name>meimeios-rip</Name>
+      <Directory>meimeios-rip.directory</Directory>
+      <Include>
+        <Filename>fr.handbrake.ghb.desktop</Filename>
+        <Filename>asunder.desktop</Filename>
+        <Filename>org.gnome.SoundJuicer.desktop</Filename>
+        <Filename>org.kde.k3b.desktop</Filename>
+        <Filename>brasero.desktop</Filename>
+        <Filename>xfburn.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>meimeios-tag</Name>
+      <Directory>meimeios-tag.directory</Directory>
+      <Include>
+        <Filename>org.kde.kid3.desktop</Filename>
+        <Filename>easytag.desktop</Filename>
+        <Filename>puddletag.desktop</Filename>
+        <Filename>org.strawberrymusicplayer.strawberry.desktop</Filename>
+        <Filename>io.github.quodlibet.QuodLibet.desktop</Filename>
+        <Filename>io.github.quodlibet.ExFalso.desktop</Filename>
+        <Filename>kodi.desktop</Filename>
+        <Filename>org.musicbrainz.Picard.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>meimeios-edit</Name>
+      <Directory>meimeios-edit.directory</Directory>
+      <Include>
+        <Filename>org.shotcut.Shotcut.desktop</Filename>
+        <Filename>io.github.jliljebl.Flowblade.desktop</Filename>
+        <Filename>audacity.desktop</Filename>
+        <Filename>soundconverter.desktop</Filename>
+        <Filename>io.otsaloma.gaupol.desktop</Filename>
+        <Filename>org.kitone.subtitleeditor.desktop</Filename>
+        <Filename>aegisub.desktop</Filename>
+        <Filename>org.kde.krename.desktop</Filename>
+        <Filename>gprename.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>meimeios-play</Name>
+      <Directory>meimeios-play.directory</Directory>
+      <Include>
+        <Filename>vlc.desktop</Filename>
+        <Filename>mpv.desktop</Filename>
+        <Filename>io.github.celluloid_player.Celluloid.desktop</Filename>
+        <Filename>smplayer.desktop</Filename>
+        <Filename>mediainfo-gui.desktop</Filename>
+        <Filename>org.bunkus.mkvtoolnix-gui.desktop</Filename>
+        <Filename>qctools.desktop</Filename>
+        <Filename>com.obsproject.Studio.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>meimeios-forensics</Name>
+      <Directory>meimeios-forensics.directory</Directory>
+      <Include>
+        <Filename>guymager.desktop</Filename>
+        <Filename>gsmartcontrol.desktop</Filename>
+        <Filename>ddrescueview.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>meimeios-scan</Name>
+      <Directory>meimeios-scan.directory</Directory>
+      <Include>
+        <Filename>net.sourceforge.gscan2pdf.desktop</Filename>
+        <Filename>simple-scan.desktop</Filename>
+      </Include>
+    </Menu>
+
+  </Menu>
+</Menu>

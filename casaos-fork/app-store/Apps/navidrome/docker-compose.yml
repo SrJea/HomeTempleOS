@@ -1,0 +1,27 @@
+name: navidrome
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    restart: unless-stopped
+    ports:
+      - "8583:4533"
+    environment:
+      - ND_SCANSCHEDULE=1h
+      - ND_LOGLEVEL=info
+    volumes:
+      - /DATA/AppData/navidrome:/data
+      - /DATA/Media/Music:/music:ro
+x-casaos:
+  architectures: [amd64, arm64]
+  main: navidrome
+  author: meimeios
+  category: meimeios
+  developer: deluan
+  icon: https://raw.githubusercontent.com/navidrome/navidrome/master/resources/logo-192x192.png
+  port_map: "8583"
+  scheme: http
+  title: { en_us: "Navidrome" }
+  tagline: { en_us: "Subsonic-compatible music streaming from your masters." }
+  description:
+    en_us: "Streams /DATA/Media/Music read-only. Works with any Subsonic client."

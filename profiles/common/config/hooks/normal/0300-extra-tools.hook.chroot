@@ -1,0 +1,19 @@
+#!/bin/sh
+# Nice-to-have packages that may or may not exist in the target suite.
+# Every install is best-effort so a rename/removal upstream can't break the build.
+set -e
+echo "P: meimeios: optional extra packages"
+
+for p in \
+    gpac x264 x265 vainfo \
+    cfv par2 \
+    img2pdf ocrmypdf pdftk-java qpdf \
+    xfburn \
+    mp3val \
+    isoimagewriter \
+    exfat-fuse \
+    ; do
+    apt-get install -y --no-install-recommends "$p" 2>/dev/null \
+        && echo "  + $p" \
+        || echo "  - $p (skipped)"
+done

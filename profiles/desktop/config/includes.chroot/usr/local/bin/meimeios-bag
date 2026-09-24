@@ -1,0 +1,13 @@
+#!/bin/sh
+# Wrap a folder as a BagIt bag (Library of Congress spec) with md5+sha256.
+#   meimeios-bag DIR ...
+[ $# -gt 0 ] || { echo "usage: meimeios-bag DIR..."; exit 2; }
+BAGIT=$(command -v bagit || command -v bagit.py)
+[ -n "$BAGIT" ] || { echo "bagit not installed (pipx install bagit)"; exit 1; }
+for d in "$@"; do
+    [ -d "$d" ] || continue
+    "$BAGIT" --md5 --sha256 \
+        --source-organization "meimeios" \
+        --contact-name "$(id -un)" \
+        "$d" && echo "bagged: $d"
+done

@@ -1,0 +1,37 @@
+# meimeios desktop - capture / rip / transcode / burn / play / edit
+# --- disc rip & burn ---
+handbrake
+asunder
+sound-juicer
+k3b
+brasero
+xfburn
+ddrescueview
+# --- analog / tape / screen capture ---
+obs-studio
+v4l-utils
+dvgrab
+# --- audio ---
+audacity
+soundconverter
+# --- video edit / trim ---
+shotcut
+flowblade
+# --- players / inspection ---
+mpv
+vlc
+celluloid
+smplayer
+mediainfo-gui
+mkvtoolnix-gui
+# --- scanning / OCR / documents ---
+gscan2pdf
+simple-scan
+sane-utils
+tesseract-ocr
+tesseract-ocr-eng
+tesseract-ocr-spa
+# --- browser + flatpak runtime ---
+firefox-esr
+chromium
+flatpak

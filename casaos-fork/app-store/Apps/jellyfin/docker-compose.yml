@@ -1,0 +1,27 @@
+name: jellyfin
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+    volumes:
+      - /DATA/AppData/jellyfin/config:/config
+      - /DATA/AppData/jellyfin/cache:/cache
+      - /DATA/Media:/media:ro
+    devices:
+      - /dev/dri:/dev/dri
+x-casaos:
+  architectures: [amd64, arm64]
+  main: jellyfin
+  author: meimeios
+  category: meimeios
+  developer: jellyfin
+  icon: https://raw.githubusercontent.com/jellyfin/jellyfin-ux/master/branding/SVG/icon-transparent.svg
+  port_map: "8096"
+  scheme: http
+  title: { en_us: "Jellyfin" }
+  tagline: { en_us: "Stream your preserved library." }
+  description:
+    en_us: "Free software media server. Mounts /DATA/Media read-only so masters stay untouched."

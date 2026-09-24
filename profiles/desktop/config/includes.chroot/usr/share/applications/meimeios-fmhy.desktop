@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FMHY (offline)
+Comment=Offline mirror of fmhy.net
+Exec=xdg-open http://localhost:8730
+Icon=/usr/share/meimeios/logo-128.png
+Categories=Network;meimeios;
+Keywords=fmhy;links;media;

@@ -1,0 +1,59 @@
+# meimeios - media ripping & preservation core (CLI, both editions)
+# --- optical: read / rip / image ---
+gddrescue
+cdparanoia
+libcdio-utils
+abcde
+whipper
+cd-discid
+dvdisaster
+dvdbackup
+vobcopy
+libdvdnav4
+dvd+rw-tools
+cdrdao
+cdrskin
+wodim
+genisoimage
+bchunk
+libbluray2
+libaacs0
+libbdplus0
+# builds libdvdcss locally on first boot (contrib helper, no CSS code shipped)
+libdvd-pkg
+# --- audio ---
+flac
+wavpack
+shntool
+cuetools
+sox
+lame
+vorbis-tools
+opus-tools
+# --- video / muxing / transcode ---
+ffmpeg
+handbrake-cli
+mkvtoolnix
+mediainfo
+mediaconch
+# --- metadata / fixity / packaging ---
+libimage-exiftool-perl
+hashdeep
+rhash
+pipx
+python3-venv
+python3-pip
+# --- data recovery / forensics (CLI, useful headless too) ---
+testdisk
+safecopy
+foremost
+sleuthkit
+ewf-tools
+# --- download / web-video preservation ---
+yt-dlp
+streamlink
+atomicparsley
+# --- boot splash ---
+plymouth
+plymouth-label
+plymouth-themes

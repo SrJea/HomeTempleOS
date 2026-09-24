@@ -1,0 +1,9 @@
+# Keep LF everywhere - these scripts run inside Linux chroots.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.gz binary
+*.xz binary
+*.iso binary

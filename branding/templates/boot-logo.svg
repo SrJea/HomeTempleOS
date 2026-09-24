@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>meimeios master logo — export to branding/src/boot-logo.png (transparent PNG)</title>
+
+  <!-- ARTWORK: replace this group. Keep the subject inside the safe circle. -->
+  <g id="ARTWORK">
+    <circle cx="512" cy="512" r="360" fill="#14151A"/>
+    <circle cx="512" cy="512" r="360" fill="none" stroke="#E8A33D" stroke-width="14"/>
+    <text x="512" y="500" text-anchor="middle" font-family="'Comic Sans MS', 'Comic Neue', 'Comic Relief', cursive"
+          font-size="150" font-weight="700" fill="#F4F1EA">mei</text>
+    <text x="512" y="650" text-anchor="middle" font-family="'Comic Sans MS', 'Comic Neue', 'Comic Relief', cursive"
+          font-size="150" font-weight="700" fill="#E8A33D">meios</text>
+    <!-- drop the cat photo here, clip to the circle:
+         <clipPath id="c"><circle cx="512" cy="512" r="360"/></clipPath>
+         <image href="cat.jpg" x="132" y="132" width="760" height="760" clip-path="url(#c)"/> -->
+  </g>
+
+  <!-- GUIDES: delete or hide before export -->
+  <g id="GUIDES" fill="none" stroke="#E8A33D" stroke-opacity="0.6" stroke-width="2">
+    <rect x="1" y="1" width="1022" height="1022" stroke-dasharray="4 6"/>
+    <circle cx="512" cy="512" r="420" stroke-dasharray="8 8"/>
+    <circle cx="512" cy="512" r="360" stroke-dasharray="2 6"/>
+    <line x1="512" y1="40" x2="512" y2="984"/>
+    <line x1="40" y1="512" x2="984" y2="512"/>
+    <g fill="#E8A33D" stroke="none" font-family="monospace" font-size="22" fill-opacity="0.9">
+      <text x="16" y="1008">1024 × 1024 · transparent · subject within outer dashed circle (Ø840)</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80" viewBox="0 0 320 80">
+  <title>meimeios dashboard header logo — replaces the CasaOS wordmark, transparent, 320×80</title>
+
+  <g id="ARTWORK">
+    <circle cx="40" cy="40" r="30" fill="none" stroke="#E8A33D" stroke-width="5"/>
+    <text x="40" y="55" text-anchor="middle" font-family="'Comic Sans MS', 'Comic Neue', 'Comic Relief', cursive"
+          font-size="40" font-weight="700" fill="#F4F1EA">m</text>
+    <text x="86" y="52" font-family="'Comic Sans MS', 'Comic Neue', 'Comic Relief', cursive" font-size="38"
+          font-weight="700" fill="#F4F1EA">meimeios</text>
+  </g>
+
+  <g id="GUIDES" fill="none" stroke="#E8A33D" stroke-opacity="0.55" stroke-width="1.5">
+    <rect x="0.75" y="0.75" width="318.5" height="78.5" stroke-dasharray="3 5"/>
+    <line x1="0" y1="40" x2="320" y2="40"/>
+    <text x="6" y="14" fill="#E8A33D" stroke="none" font-family="monospace" font-size="12">320×80 · transparent · light fill (renders on a dark header)</text>
+  </g>
+</svg>

@@ -1,0 +1,56 @@
+# meimeios desktop - tagging, subtitles, renaming, forensics, backup, privacy
+# --- audio/video tagging ---
+kid3
+easytag
+puddletag
+strawberry
+quodlibet
+picard
+# --- subtitle editors ---
+gaupol
+subtitleeditor
+aegisub
+# --- batch / scene file renaming ---
+krename
+gprename
+mmv
+python3-guessit
+# --- torrent ---
+qbittorrent
+# --- messaging ---
+telegram-desktop
+# --- disk forensics / health ---
+sleuthkit
+autopsy
+ewf-tools
+guymager
+gsmartcontrol
+# --- dedupe / sync / backup / offsite ---
+rmlint
+jdupes
+fdupes
+rclone
+syncthing
+git-annex
+borgbackup
+vorta
+restic
+# --- privacy / metadata / secrets ---
+mat2
+metadata-cleaner
+keepassxc
+# --- vpn (DIY; Proton/Mullvad added by first-boot) ---
+wireguard-tools
+openvpn
+network-manager-openvpn-gnome
+# --- archives ---
+rar
+# --- antivirus (scan downloads / discs before archiving) ---
+clamav
+clamav-freshclam
+clamtk
+# --- media library / scrapers ---
+kodi
+# --- helpers used by scripts / vrecord ---
+xmlstarlet
+gnuplot

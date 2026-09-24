@@ -1,0 +1,35 @@
+#!/bin/bash
+# Fixity helper. Writes / verifies .sha256 sidecars.
+#   meimeios-checksums FILE|DIR ...            write sidecars
+#   meimeios-checksums --verify FILE|DIR ...   check against sidecars
+set -u
+verify=0; [ "${1:-}" = "--verify" ] && { verify=1; shift; }
+[ $# -gt 0 ] || { echo "usage: meimeios-checksums [--verify] PATH..."; exit 2; }
+
+note() { command -v notify-send >/dev/null && notify-send "meimeios checksums" "$1"; echo "$1"; }
+
+fail=0
+for p in "$@"; do
+    if [ -d "$p" ]; then
+        cd "$p" || continue
+        if [ "$verify" = 1 ]; then
+            if [ -f SHA256SUMS ] && sha256sum -c --quiet SHA256SUMS; then
+                echo "OK  $p"; else echo "BAD $p"; fail=1; fi
+        else
+            find . -type f ! -name SHA256SUMS -print0 | sort -z \
+              | xargs -0 sha256sum > SHA256SUMS
+            echo "wrote $p/SHA256SUMS"
+        fi
+        cd - >/dev/null
+    elif [ -f "$p" ]; then
+        if [ "$verify" = 1 ]; then
+            if [ -f "$p.sha256" ] && sha256sum -c --quiet "$p.sha256"; then
+                echo "OK  $p"; else echo "BAD $p"; fail=1; fi
+        else
+            ( cd "$(dirname "$p")" && sha256sum "$(basename "$p")" > "$(basename "$p").sha256" )
+            echo "wrote $p.sha256"
+        fi
+    fi
+done
+[ "$fail" = 0 ] && note "fixity OK" || note "FIXITY MISMATCH - see terminal"
+exit $fail

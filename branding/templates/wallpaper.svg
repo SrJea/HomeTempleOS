@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <title>meimeios desktop wallpaper — 3840×2160 (16:9)</title>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="46%" r="60%">
+      <stop offset="0" stop-color="#20222B"/><stop offset="1" stop-color="#111217"/>
+    </radialGradient>
+  </defs>
+
+  <g id="ARTWORK">
+    <rect width="3840" height="2160" fill="url(#glow)"/>
+    <circle cx="1920" cy="1000" r="220" fill="none" stroke="#E8A33D" stroke-width="14" opacity="0.9"/>
+    <text x="1920" y="1075" text-anchor="middle" font-family="'Comic Sans MS', 'Comic Neue', 'Comic Relief', cursive"
+          font-size="230" font-weight="700" fill="#F4F1EA" opacity="0.92">m</text>
+    <text x="1920" y="1320" text-anchor="middle" font-family="monospace" font-size="60"
+          letter-spacing="24" fill="#F4F1EA" opacity="0.30">MEIMEIOS</text>
+  </g>
+
+  <g id="GUIDES" fill="none" stroke="#E8A33D" stroke-opacity="0.45" stroke-width="3">
+    <rect x="2" y="2" width="3836" height="2156" stroke-dasharray="6 10"/>
+    <!-- 1080p / 1440p / laptop-common safe frames -->
+    <rect x="480" y="270" width="2880" height="1620" stroke-dasharray="14 12"/>
+    <line x1="1920" y1="0" x2="1920" y2="2160"/>
+    <line x1="0" y1="1080" x2="3840" y2="1080"/>
+    <text x="40" y="60" fill="#E8A33D" stroke="none" font-family="monospace" font-size="40">3840×2160 · keep it quiet, icons sit on top · focal point centre</text>
+  </g>
+</svg>

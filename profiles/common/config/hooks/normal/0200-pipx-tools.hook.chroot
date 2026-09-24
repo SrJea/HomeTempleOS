@@ -1,0 +1,20 @@
+#!/bin/sh
+# System-wide pipx tools for preservation workflows.
+set -e
+echo "P: meimeios: pipx tools (bagit, internetarchive)"
+
+export PIPX_HOME=/opt/pipx
+export PIPX_BIN_DIR=/usr/local/bin
+mkdir -p "$PIPX_HOME"
+
+for tool in bagit internetarchive; do
+    pipx install --global "$tool" 2>/dev/null \
+        || pipx install "$tool" 2>/dev/null \
+        || pip install --break-system-packages "$tool" 2>/dev/null \
+        || echo "W: meimeios: could not install $tool"
+done
+
+# 'bagit' the module installs a 'bagit.py' console script; expose it as 'bagit'
+if [ -x /usr/local/bin/bagit.py ] && [ ! -e /usr/local/bin/bagit ]; then
+    ln -s bagit.py /usr/local/bin/bagit
+fi

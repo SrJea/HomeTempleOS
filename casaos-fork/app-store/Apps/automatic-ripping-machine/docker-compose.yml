@@ -1,0 +1,40 @@
+name: automatic-ripping-machine
+services:
+  arm:
+    image: automaticrippingmachine/automatic-ripping-machine:latest
+    container_name: arm
+    privileged: true
+    restart: unless-stopped
+    devices:
+      - /dev/sr0:/dev/sr0
+      - /dev/sr1:/dev/sr1
+    environment:
+      - ARM_UID=1000
+      - ARM_GID=1000
+      - TZ=Etc/UTC
+    ports:
+      - "8580:8080"
+    volumes:
+      - /DATA/AppData/arm/config:/etc/arm/config
+      - /DATA/AppData/arm/logs:/home/arm/logs
+      - /DATA/Media/ARM/raw:/home/arm/media/raw
+      - /DATA/Media/ARM/completed:/home/arm/media/completed
+      - /DATA/Media/ARM/transcode:/home/arm/media/transcode
+x-casaos:
+  architectures: [amd64]
+  main: arm
+  author: meimeios
+  category: meimeios
+  developer: automatic-ripping-machine
+  icon: https://raw.githubusercontent.com/automatic-ripping-machine/automatic-ripping-machine/main/docs/images/logo.png
+  port_map: "8580"
+  scheme: http
+  title: { en_us: "Automatic Ripping Machine" }
+  tagline: { en_us: "Insert a disc, it rips itself." }
+  description:
+    en_us: >
+      Detects DVDs, Blu-rays, audio CDs and data discs on insertion and rips them
+      automatically (MakeMKV / HandBrake / abcde). Ideal for disc towers.
+  tips:
+    before_install:
+      en_us: "Needs a real optical drive at /dev/sr0. Configure MakeMKV key in the ARM UI."

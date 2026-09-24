@@ -1,0 +1,26 @@
+#!/bin/sh
+set -e
+echo "P: meimeios: server tuning (4-8 GB targets)"
+
+# zram compressed swap
+systemctl enable zramswap.service 2>/dev/null || systemctl enable zramswap 2>/dev/null || true
+
+# SMB on by default (media sharing is the point); NFS installed but off till configured
+systemctl enable smbd 2>/dev/null || true
+systemctl disable nfs-kernel-server 2>/dev/null || true
+
+# lighter time sync than chrony is fine here; keep chrony but no big deal
+# trim docker logging globally
+mkdir -p /etc/docker
+[ -f /etc/docker/daemon.json ] || cat > /etc/docker/daemon.json <<'EOF'
+{
+  "log-driver": "local",
+  "log-opts": { "max-size": "10m", "max-file": "3" },
+  "storage-driver": "overlay2"
+}
+EOF
+
+# don't let PackageKit sit resident
+systemctl mask packagekit 2>/dev/null || true
+
+echo "P: meimeios: server tuning done"

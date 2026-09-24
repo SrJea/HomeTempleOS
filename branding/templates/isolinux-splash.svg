@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <title>meimeios BIOS (isolinux) splash — 640×480, PNG8, ≤14 significant colors</title>
+
+  <g id="ARTWORK">
+    <rect width="640" height="480" fill="#14151A"/>
+    <circle cx="320" cy="185" r="90" fill="none" stroke="#E8A33D" stroke-width="10"/>
+    <text x="320" y="223" text-anchor="middle" font-family="'Comic Sans MS', 'Comic Neue', 'Comic Relief', cursive"
+          font-size="96" font-weight="700" fill="#F4F1EA">m</text>
+    <text x="320" y="315" text-anchor="middle" font-family="monospace" font-size="28"
+          letter-spacing="8" fill="#F4F1EA">MEIMEIOS</text>
+  </g>
+
+  <g id="GUIDES" fill="none" stroke="#E8A33D" stroke-opacity="0.55" stroke-width="1.5">
+    <rect x="1" y="1" width="638" height="478" stroke-dasharray="3 5"/>
+    <rect x="0" y="360" width="640" height="120" fill="#E8A33D" fill-opacity="0.08" stroke="none"/>
+    <text x="12" y="352" fill="#E8A33D" stroke="none" font-family="monospace" font-size="16">↓ bottom ~120px: boot prompt text overlays here — leave empty</text>
+    <text x="12" y="20" fill="#E8A33D" stroke="none" font-family="monospace" font-size="16">640×480 · big flat blocks only · export PNG8 ≤14 colors</text>
+  </g>
+</svg>

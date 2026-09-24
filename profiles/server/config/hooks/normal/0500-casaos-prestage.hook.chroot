@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+echo "P: meimeios: prestage CasaOS fork"
+
+# scripts land here via build-core.sh (rsync of casaos-fork/)
+if [ -d /opt/meimeios/casaos ]; then
+    chmod +x /opt/meimeios/casaos/*.sh 2>/dev/null || true
+fi
+
+# brand assets for rebrand.sh (also written by build-assets.sh)
+mkdir -p /opt/meimeios/casaos-brand
+[ -f /usr/share/meimeios/logo.png ] && cp -f /usr/share/meimeios/logo.png /opt/meimeios/casaos-brand/logo.png || true
+[ -f /usr/share/meimeios/favicon.png ] && cp -f /usr/share/meimeios/favicon.png /opt/meimeios/casaos-brand/favicon.png || true
+
+systemctl enable meimeios-casaos-firstboot.service 2>/dev/null || true

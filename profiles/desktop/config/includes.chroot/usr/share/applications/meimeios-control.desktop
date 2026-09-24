@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=meimeios setup
+Comment=Enable DVD/BD decryption, VPNs, extra tools
+Exec=x-terminal-emulator -e sudo meimeios-setup
+TryExec=meimeios-setup
+Icon=/usr/share/meimeios/logo-128.png
+Terminal=true
+Categories=System;Settings;meimeios;

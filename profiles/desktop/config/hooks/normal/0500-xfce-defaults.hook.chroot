@@ -1,0 +1,36 @@
+#!/bin/sh
+set -e
+echo "P: meimeios: XFCE / LightDM defaults"
+
+# --- greeter background + theme ------------------------------------------------
+mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+cat > /etc/lightdm/lightdm-gtk-greeter.conf.d/90-meimeios.conf <<'EOF'
+[greeter]
+background = /usr/share/backgrounds/meimeios/greeter.png
+theme-name = Greybird-dark
+icon-theme-name = Papirus-Dark
+font-name = IBM Plex Mono 10
+indicators = ~host;~spacer;~clock;~spacer;~session;~power
+EOF
+
+# --- default XDG dirs for archival work --------------------------------------
+mkdir -p /etc/skel/Rips /etc/skel/Masters /etc/skel/Access /etc/skel/Bags
+cat > /etc/skel/.config/user-dirs.dirs <<'EOF'
+XDG_DESKTOP_DIR="$HOME/Desktop"
+XDG_DOWNLOAD_DIR="$HOME/Downloads"
+XDG_DOCUMENTS_DIR="$HOME/Documents"
+XDG_MUSIC_DIR="$HOME/Masters"
+XDG_VIDEOS_DIR="$HOME/Masters"
+XDG_PICTURES_DIR="$HOME/Masters"
+EOF
+
+# --- make our launchers executable ----------------------------------------
+chmod +x /usr/local/bin/meimeios-* 2>/dev/null || true
+
+# --- enable display manager -------------------------------------------------
+systemctl enable lightdm 2>/dev/null || true
+systemctl set-default graphical.target || true
+
+# menu directories + the meimeios submenu merge are shipped as static
+# includes.chroot files (usr/share/desktop-directories/, etc/xdg/menus/
+# applications-merged/meimeios.menu) - nothing to generate here.

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Register Flathub so the first-run installer (and the user) can pull GUI apps
+# that Debian doesn't package. No apps are downloaded at build time.
+set -e
+echo "P: meimeios: add Flathub remote"
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak remote-add --if-not-exists flathub \
+        https://dl.flathub.org/repo/flathub.flatpakrepo || \
+        echo "W: could not add flathub (offline build?) - first-run will retry"
+fi

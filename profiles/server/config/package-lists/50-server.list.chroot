@@ -1,0 +1,19 @@
+# meimeios server (headless) - containers, shares, web admin
+# container stack (CasaOS fork uses the system Docker)
+# docker-cli is only a Recommends of docker.io, and --apt-recommends is
+# false here - without it there's no `docker` binary on PATH at all.
+docker.io
+docker-cli
+docker-compose
+zip
+# headless torrent (web UI on :8080)
+qbittorrent-nox
+# network shares
+samba
+samba-common-bin
+nfs-kernel-server
+cifs-utils
+# web dashboards / management
+cockpit
+cockpit-storaged
+cockpit-networkmanager

@@ -1,0 +1,25 @@
+#!/bin/sh
+# MediaArea repo -> rawcooked / dvrescue (AV preservation tools not in Debian).
+# Best-effort: a failure here must never abort the image build.
+set -e
+echo "P: meimeios: adding MediaArea repo (rawcooked, dvrescue)"
+
+ok=0
+for v in 1.0-25 1.0-24 1.0-23 1.0-21 1.0-19; do
+    deb="repo-mediaarea_${v}_all.deb"
+    if curl -fsSL "https://mediaarea.net/repo/deb/${deb}" -o "/tmp/${deb}" 2>/dev/null; then
+        if dpkg -i "/tmp/${deb}" 2>/dev/null; then ok=1; rm -f "/tmp/${deb}"; break; fi
+    fi
+done
+
+if [ "$ok" = 1 ]; then
+    apt-get update -qq || true
+    apt-get install -y --no-install-recommends rawcooked dvrescue || \
+        echo "W: meimeios: rawcooked/dvrescue not installed"
+    # qctools only makes sense with a desktop
+    if [ -x /usr/bin/startxfce4 ] || dpkg -s xfce4 >/dev/null 2>&1; then
+        apt-get install -y --no-install-recommends qctools || true
+    fi
+else
+    echo "W: meimeios: MediaArea repo unavailable - skipping rawcooked/dvrescue"
+fi

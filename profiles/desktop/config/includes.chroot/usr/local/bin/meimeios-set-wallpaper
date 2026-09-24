@@ -1,0 +1,48 @@
+#!/bin/bash
+# Point every real XFCE monitor/workspace at the Mei Mei wallpaper and enable
+# the slideshow. The static xfce4-desktop.xml in /etc/skel only covers guessed
+# monitor names (fallback for first paint) - this finds the REAL xrandr output
+# name(s) and is the authoritative source of truth. Idempotent; safe to re-run.
+set -u
+DIR=/usr/share/backgrounds/meimeios
+DEFAULT="$DIR/wallpaper.jpg"
+[ -e "$DEFAULT" ] || DEFAULT="$DIR/wall-01.jpg"
+[ -e "$DEFAULT" ] || exit 0
+command -v xfconf-query >/dev/null || exit 0
+
+# wait for xfconfd (and xfdesktop) to be up - autostart apps race the session
+for _ in $(seq 1 20); do
+    xfconf-query -c xfce4-desktop -l >/dev/null 2>&1 && break
+    sleep 0.5
+done
+
+set_prop() {  # <monitor-name>
+    local base="/backdrop/screen0/monitor$1/workspace0"
+    xfconf-query -c xfce4-desktop -p "$base/last-image" -s "$DEFAULT" --create -t string 2>/dev/null
+    xfconf-query -c xfce4-desktop -p "$base/image-style" -s 5 --create -t int 2>/dev/null
+    xfconf-query -c xfce4-desktop -p "$base/backdrop-cycle-enable" -s true --create -t bool 2>/dev/null
+    xfconf-query -c xfce4-desktop -p "$base/backdrop-cycle-timer" -s 15 --create -t uint 2>/dev/null
+    xfconf-query -c xfce4-desktop -p "$base/backdrop-cycle-random-order" -s true --create -t bool 2>/dev/null
+}
+
+# the real output name(s), from xrandr - authoritative
+if command -v xrandr >/dev/null 2>&1; then
+    while read -r name; do
+        [ -n "$name" ] && set_prop "$name"
+    done < <(xrandr --query 2>/dev/null | awk '/ connected/{print $1}')
+fi
+
+# already-known xfconf monitor keys (covers whatever the skel default or a
+# previous xfdesktop run already created, even if xrandr detection above
+# found nothing e.g. under Xvnc/Xvfb)
+while read -r base; do
+    [ -n "$base" ] && {
+        xfconf-query -c xfce4-desktop -p "$base/last-image" -s "$DEFAULT" 2>/dev/null
+        xfconf-query -c xfce4-desktop -p "$base/image-style" -s 5 2>/dev/null
+    }
+done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/backdrop/screen0/monitor[^/]+/workspace0$')
+
+# generic fallback name, in case nothing above matched
+set_prop "0"
+
+xfdesktop --reload >/dev/null 2>&1

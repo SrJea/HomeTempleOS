@@ -1,0 +1,28 @@
+name: archivebox
+services:
+  archivebox:
+    image: archivebox/archivebox:latest
+    container_name: archivebox
+    restart: unless-stopped
+    command: server --quick-init 0.0.0.0:8000
+    environment:
+      - ALLOWED_HOSTS=*
+      - PUBLIC_INDEX=True
+      - PUBLIC_SNAPSHOTS=True
+    ports:
+      - "8584:8000"
+    volumes:
+      - /DATA/Media/ArchiveBox:/data
+x-casaos:
+  architectures: [amd64, arm64]
+  main: archivebox
+  author: meimeios
+  category: meimeios
+  developer: archivebox
+  icon: https://raw.githubusercontent.com/ArchiveBox/ArchiveBox/dev/docs/logo.png
+  port_map: "8584"
+  scheme: http
+  title: { en_us: "ArchiveBox" }
+  tagline: { en_us: "Self-hosted web page preservation." }
+  description:
+    en_us: "Saves URLs as HTML, PDF, screenshot, WARC and media. Feed it your bookmarks."
