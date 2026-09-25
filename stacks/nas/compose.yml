@@ -1,0 +1,153 @@
+# meimeios NAS stack - photos, files, sync, backups, disk health.
+# Managed by meimeios-setup (http://<host>:8731); see ../media/compose.yml
+# for how profiles/env work. Samba + NFS run on the host (not containers)
+# and are configured from the setup app too.
+name: meimeios-nas
+
+services:
+  # --- Immich (photos) - mirrors upstream docker/docker-compose.yml --------
+  immich-server:
+    profiles: [immich]
+    container_name: immich_server
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    volumes:
+      - ${DATA_ROOT:-/DATA}/Photos:/data
+      - /etc/localtime:/etc/localtime:ro
+    environment: &immich-env
+      TZ: ${TZ:-Etc/UTC}
+      DB_PASSWORD: ${IMMICH_DB_PASSWORD:-postgres}
+      DB_USERNAME: postgres
+      DB_DATABASE_NAME: immich
+    ports: ["${IMMICH_PORT:-2283}:2283"]
+    depends_on: [immich-redis, immich-database]
+    restart: always
+    healthcheck:
+      disable: false
+
+  immich-machine-learning:
+    profiles: [immich]
+    container_name: immich_machine_learning
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/immich/model-cache:/cache
+    environment: *immich-env
+    restart: always
+    healthcheck:
+      disable: false
+
+  immich-redis:
+    profiles: [immich]
+    container_name: immich_redis
+    # the server connects to host "redis" by default
+    hostname: redis
+    networks:
+      default:
+        aliases: [redis]
+    image: docker.io/valkey/valkey:9
+    healthcheck:
+      test: redis-cli ping | grep -q PONG || exit 1
+    restart: always
+
+  immich-database:
+    profiles: [immich]
+    container_name: immich_postgres
+    networks:
+      default:
+        aliases: [database]
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    environment:
+      POSTGRES_PASSWORD: ${IMMICH_DB_PASSWORD:-postgres}
+      POSTGRES_USER: postgres
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      DB_STORAGE_TYPE: ${IMMICH_DB_STORAGE_TYPE:-SSD}
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/immich/postgres:/var/lib/postgresql/data
+    shm_size: 128mb
+    restart: always
+    healthcheck:
+      disable: false
+
+  # --- files / sync / backup ----------------------------------------------
+  filebrowser:
+    profiles: [filebrowser]
+    image: docker.io/filebrowser/filebrowser:latest
+    container_name: filebrowser
+    restart: unless-stopped
+    user: ${PUID:-1000}:${PGID:-1000}
+    ports: ["${FILEBROWSER_PORT:-8085}:80"]
+    volumes:
+      - ${DATA_ROOT:-/DATA}:/srv
+      - ${APPDATA:-/DATA/AppData}/filebrowser/database:/database
+      - ${APPDATA:-/DATA/AppData}/filebrowser/config:/config
+
+  syncthing:
+    profiles: [syncthing]
+    image: docker.io/syncthing/syncthing:latest
+    container_name: syncthing
+    hostname: meimeios
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Etc/UTC}
+    ports:
+      - "${SYNCTHING_PORT:-8384}:8384"
+      - "22000:22000/tcp"
+      - "22000:22000/udp"
+      - "21027:21027/udp"
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/syncthing:/var/syncthing/config
+      - ${DATA_ROOT:-/DATA}:/data
+
+  duplicati:
+    profiles: [duplicati]
+    image: lscr.io/linuxserver/duplicati:latest
+    container_name: duplicati
+    restart: unless-stopped
+    environment:
+      PUID: "0"
+      PGID: "0"
+      TZ: ${TZ:-Etc/UTC}
+      SETTINGS_ENCRYPTION_KEY: ${DUPLICATI_KEY:-change-me}
+      DUPLICATI__WEBSERVICE_PASSWORD: ${DUPLICATI_PASSWORD:-meimeios}
+    ports: ["${DUPLICATI_PORT:-8200}:8200"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/duplicati:/config
+      - ${BACKUP_DIR:-/DATA/Backups}:/backups
+      - ${DATA_ROOT:-/DATA}:/source:ro
+
+  scrutiny:
+    profiles: [scrutiny]
+    image: ghcr.io/analogj/scrutiny:master-omnibus
+    container_name: scrutiny
+    restart: unless-stopped
+    cap_add: [SYS_RAWIO, SYS_ADMIN]
+    privileged: true
+    ports: ["${SCRUTINY_PORT:-8086}:8080"]
+    volumes:
+      - /run/udev:/run/udev:ro
+      - /dev:/dev
+      - ${APPDATA:-/DATA/AppData}/scrutiny/config:/opt/scrutiny/config
+      - ${APPDATA:-/DATA/AppData}/scrutiny/influxdb:/opt/scrutiny/influxdb
+
+# CasaOS reads this block to show the stack as one app on the dashboard; the
+# tile opens the setup page (meimeios-setup, :8731) where the stack is managed.
+# Edit it from there, not from CasaOS' app settings (CasaOS doesn't know about
+# the env file / profiles and would re-create it without them).
+x-casaos:
+  author: meimeios
+  developer: meimeios
+  category: meimeios
+  architectures: [amd64]
+  main: immich-server
+  icon: /meimeios-logo.png
+  scheme: http
+  port_map: "8731"
+  index: /
+  title:
+    en_us: meimeios NAS
+  tagline:
+    en_us: "Immich, archivos, sync y copias - se configura desde meimeios setup."
+  description:
+    en_us: "Stack NAS de meimeios. Apps, rutas y Samba en http://<host>:8731."

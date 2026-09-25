@@ -1,9 +1,13 @@
 #!/bin/sh
 # meimeios image builder - dispatcher.
 #
-#   ./build.sh server      headless / CasaOS-fork edition
+#   ./build.sh nas         server edition: Immich, Samba, files, sync, backups
+#   ./build.sh media       server edition: *arr stack, Jellyfin, Dispatcharr
+#   ./build.sh companion   server edition: light helper box for a Jellyfin on
+#                          another machine (*arr, Dispatcharr, Jellyseerr; no CasaOS)
+#   ./build.sh server      all server editions (nas + media + companion)
 #   ./build.sh desktop     XFCE archivist workstation
-#   ./build.sh both
+#   ./build.sh all         everything
 #
 # Picks a Linux builder automatically:
 #   1. native  - we're already root on Debian with `lb` available
@@ -17,14 +21,17 @@ set -eu
 REPO_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$REPO_DIR/settings/common.env"
 
-usage() { echo "usage: $0 {server|desktop|both}" >&2; exit 2; }
+usage() { echo "usage: $0 {nas|media|companion|server|desktop|all}" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 TARGET=$1
 
+# prints "<flavor>:<stack>" words; stack is empty for desktop
 flavors_for() {
     case "$1" in
-        server|desktop) echo "$1" ;;
-        both) echo "server desktop" ;;
+        nas|media|companion) echo "server:$1" ;;
+        server) echo "server:nas server:media server:companion" ;;
+        desktop) echo "desktop:" ;;
+        all|both) echo "server:nas server:media server:companion desktop:" ;;
         *) usage ;;
     esac
 }
@@ -40,8 +47,8 @@ have_wsl() { command -v wsl.exe >/dev/null 2>&1 && wsl.exe -l -q 2>/dev/null | t
 
 run_native() {
     echo "==> builder: native (root + live-build on this host)"
-    for f in $(flavors_for "$TARGET"); do
-        MEIMEIOS_FLAVOR="$f" "$REPO_DIR/scripts/build-core.sh"
+    for fs in $(flavors_for "$TARGET"); do
+        MEIMEIOS_FLAVOR="${fs%%:*}" MEIMEIOS_STACK="${fs#*:}" "$REPO_DIR/scripts/build-core.sh"
     done
 }
 
@@ -50,9 +57,11 @@ run_docker() {
     IMG="meimeios-builder:$MEIMEIOS_SUITE"
     docker build -t "$IMG" "$REPO_DIR/docker"
     mkdir -p "$REPO_DIR/out"
-    for f in $(flavors_for "$TARGET"); do
+    for fs in $(flavors_for "$TARGET"); do
         docker run --rm --privileged \
-            -e MEIMEIOS_FLAVOR="$f" \
+            -e MEIMEIOS_FLAVOR="${fs%%:*}" \
+            -e MEIMEIOS_STACK="${fs#*:}" \
+            -e MEIMEIOS_PREBAKE_IMAGES="${MEIMEIOS_PREBAKE_IMAGES:-0}" \
             -e MEIMEIOS_VERSION="$MEIMEIOS_VERSION" \
             -e MEIMEIOS_SUITE="$MEIMEIOS_SUITE" \
             -e MEIMEIOS_WORK=/build \
@@ -66,9 +75,11 @@ run_docker() {
 run_wsl() {
     echo "==> builder: wsl (-d Debian)"
     WREPO=$(to_wsl_path "$REPO_DIR")
-    for f in $(flavors_for "$TARGET"); do
+    for fs in $(flavors_for "$TARGET"); do
         wsl.exe -d Debian -u root -- env \
-            MEIMEIOS_FLAVOR="$f" \
+            MEIMEIOS_FLAVOR="${fs%%:*}" \
+            MEIMEIOS_STACK="${fs#*:}" \
+            MEIMEIOS_PREBAKE_IMAGES="${MEIMEIOS_PREBAKE_IMAGES:-0}" \
             MEIMEIOS_VERSION="$MEIMEIOS_VERSION" \
             MEIMEIOS_SUITE="$MEIMEIOS_SUITE" \
             MEIMEIOS_SKIP_FMHY="${MEIMEIOS_SKIP_FMHY:-0}" \

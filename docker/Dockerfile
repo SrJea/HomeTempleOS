@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         grub-pc-bin grub-efi-amd64-bin grub-common \
         mtools dosfstools \
         ca-certificates curl wget git rsync jq gnupg \
-        imagemagick \
+        imagemagick skopeo \
         nodejs npm \
     && npm install -g pnpm@9 \
     && rm -rf /var/lib/apt/lists/*

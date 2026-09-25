@@ -1,0 +1,7 @@
+source: https://github.com/SrJea/iptv-m3u-editor
+commit: 1bb1e4e09897b313e22e0822754dfe45b4fa2d14
+vendored for the meimeios desktop edition. Left out: build/packaging files
+(PyInstaller specs, .bat launchers, web/ site, demo gif) and geo_guard.py +
+blocked_countries.json (the block list is empty, and the check calls three IP
+geolocation services on every start; the app runs normally without it).
+Update: copy the same files from a newer checkout and bump the commit above.

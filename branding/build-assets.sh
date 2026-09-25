@@ -8,6 +8,11 @@
 #   branding/src/photos/*.jpg|*.png        -> wallpapers, greeter, grub, plymouth
 #       filenames containing costume/disfraz/pirate/santa/hat/wizard/cowboy
 #       are preferred for the greeter.
+#   branding/src/wallpaper.png|.jpg        -> THE background: XFCE desktop (desktop)
+#       and CasaOS dashboard (server). Default: the first photo.
+#   branding/src/casaos-wallpaper.png|.jpg -> optional, CasaOS-only override.
+#       Small / square images are framed on a blurred copy of themselves
+#       instead of being stretched.
 #   branding/dist/<asset>.png              -> hand-made override, wins over generated
 #
 # Text is set in Comic Neue (free Comic Sans MS metric-compatible face).
@@ -26,6 +31,7 @@ FONT="Comic Neue"      # falls back to any cursive face if absent
 IM=$(command -v magick || command -v convert || true)
 [ -n "$IM" ] || { echo "branding: ImageMagick not found" >&2; exit 1; }
 im() { "$IM" "$@"; }
+ident() { if command -v magick >/dev/null; then magick identify "$@"; else identify "$@"; fi; }
 
 # resolve an explicit font FILE - ImageMagick's -family/-annotate is unreliable
 # on headless builders with no default font configured
@@ -49,11 +55,17 @@ echo "branding: ${#PHOTOS[@]} Mei Mei photo(s) in src/photos/"
 GREETER_SRC=""
 for p in "${PHOTOS[@]}"; do
     case "${p,,}" in
-        *costume*|*disfraz*|*bunny*|*conejo*|*rabbit*|*pirate*|*pirata*|*santa*|*hat*|*gorro*|*wizard*|*mago*|*cowboy*|*vaquero*|*bee*|*abeja*|*shark*|*tiburon*|*dino*|*frog*|*rana*)
+        *costume*|*disfraz*|*birthday*|*cumple*|*bunny*|*conejo*|*rabbit*|*pirate*|*pirata*|*santa*|*hat*|*gorro*|*wizard*|*mago*|*cowboy*|*vaquero*|*bee*|*abeja*|*shark*|*tiburon*|*dino*|*frog*|*rana*)
             GREETER_SRC="$p"; break;;
     esac
 done
 [ -n "$GREETER_SRC" ] || GREETER_SRC="${PHOTOS[0]:-}"
+
+# ---------- master wallpaper (desktop + CasaOS) ---------------------------------
+WALL_SRC=""
+for e in png jpg jpeg webp; do
+    [ -f "$SRC_DIR/wallpaper.$e" ] && { WALL_SRC="$SRC_DIR/wallpaper.$e"; break; }
+done
 
 # ---------- master logo ----------------------------------------------------
 LOGO_SRC=""
@@ -80,6 +92,26 @@ else
        "$WORK/logo-1024.png"
 fi
 for s in 512 256 128 64; do im "$WORK/logo-1024.png" -resize ${s}x${s} "$WORK/logo-$s.png"; done
+
+# ---------- helper: fit a photo of any size/shape into w x h ------------------
+# big enough and roughly the right shape -> plain cover crop; otherwise (small
+# or square photos) the sharp photo sits centred on a blurred, darker copy
+frame() {  # <src> <w> <h> <out> [gravity]
+    local src=$1 w=$2 h=$3 out=$4 grav=${5:-center} sw sh off=+0+0
+    read -r sw sh < <(ident -format '%w %h\n' "$src[0]")
+    if [ "$sw" -ge $(( w * 8 / 10 )) ] && [ $(( sw * h * 10 / (sh * w) )) -ge 8 ] \
+       && [ $(( sw * h * 10 / (sh * w) )) -le 12 ]; then
+        im "$src" -auto-orient -resize "${w}x${h}^" -gravity center -extent "${w}x${h}" -quality 88 "$out"
+        return
+    fi
+    local fh=$(( h * 3 / 4 )); [ "$fh" -gt $(( sh * 2 )) ] && fh=$(( sh * 2 ))   # upscale at most 2x
+    [ "$grav" = center ] || off="+$(( w / 20 ))+$(( h / 12 ))"
+    im \( "$src" -auto-orient -resize "${w}x${h}^" -gravity center -extent "${w}x${h}" \
+          -blur 0x28 -modulate 62,90,100 \) \
+       \( "$src" -auto-orient -filter Lanczos -resize "x${fh}" \
+          \( +clone -background black -shadow 60x18+0+10 \) +swap -background none -layers merge +repage \) \
+       -gravity "$grav" -geometry "$off" -compose over -composite -quality 88 "$out"
+}
 
 # ---------- helper: cinematic cover of a photo ----------------------------
 cover() {  # <src> <w> <h> <out> [caption]
@@ -161,6 +193,8 @@ if [ "${#PHOTOS[@]}" -gt 0 ]; then
 else
     cover "" 3840 2160 "$C/usr/share/backgrounds/meimeios/wallpaper.jpg" "mei mei"
 fi
+# an artwork wallpaper is used as-is (no darkening gradient like the photos)
+[ -n "$WALL_SRC" ] && frame "$WALL_SRC" 1920 1080 "$C/usr/share/backgrounds/meimeios/wallpaper.jpg"
 
 # ---------- greeter (prefer a costume photo) --------------------------------
 im \( "$( [ -n "$GREETER_SRC" ] && echo "$GREETER_SRC" || echo "xc:$INK" )" \) 2>/dev/null \
@@ -181,6 +215,24 @@ if [ "$FLAVOR" = server ]; then
     mkdir -p "$C/opt/meimeios/casaos-brand"
     cp "$WORK/logo-512.png" "$C/opt/meimeios/casaos-brand/logo.png"
     cp "$WORK/logo-64.png"  "$C/opt/meimeios/casaos-brand/favicon.png"
+
+    # dashboard background + the two alternatives in CasaOS' wallpaper picker
+    CASA_BG=""
+    for e in jpg jpeg png webp; do
+        [ -f "$SRC_DIR/casaos-wallpaper.$e" ] && { CASA_BG="$SRC_DIR/casaos-wallpaper.$e"; break; }
+    done
+    [ -n "$CASA_BG" ] || CASA_BG="$WALL_SRC"
+    [ -n "$CASA_BG" ] || CASA_BG="${PHOTOS[0]:-}"
+    if [ -n "$CASA_BG" ]; then
+        # bottom-right: the part of the CasaOS dashboard that widgets/apps leave free
+        frame "$CASA_BG" 1920 1080 "$C/opt/meimeios/casaos-brand/wallpaper.jpg" southeast
+        n=1
+        for p in "${PHOTOS[@]}"; do
+            [ "$p" = "$CASA_BG" ] && continue
+            n=$((n + 1)); frame "$p" 1920 1080 "$C/opt/meimeios/casaos-brand/wallpaper-$n.jpg"
+            [ "$n" -ge 3 ] && break
+        done
+    fi
 fi
 
 # ---------- hand-made overrides from branding/dist/ ------------------------
@@ -191,5 +243,6 @@ ov wallpaper.png       "$C/usr/share/backgrounds/meimeios/wallpaper.jpg"
 ov greeter.png         "$C/usr/share/backgrounds/meimeios/greeter.png"
 ov icon-512.png        "$C/usr/share/meimeios/logo.png"
 ov plymouth-logo.png   "$C/usr/share/plymouth/themes/meimeios/logo.png"
+[ "$FLAVOR" = server ] && ov casaos-wallpaper.png "$C/opt/meimeios/casaos-brand/wallpaper.jpg"
 
 echo "branding: done ($FLAVOR, font=$FONT, photos=${#PHOTOS[@]})"

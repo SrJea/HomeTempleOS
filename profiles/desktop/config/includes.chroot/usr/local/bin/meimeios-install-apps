@@ -40,7 +40,10 @@ pid=$(progress "Downloading ${#LIST[@]} applications from Flathub…" || true)
 ok=0; fail=0
 for app in "${LIST[@]}"; do
     echo ":: $app"
-    if flatpak install -y --noninteractive flathub "$app" 2>/dev/null; then
+    # --user: flathub exists both system-wide (build hook) and per-user (above);
+    # without an explicit installation flatpak stops to ask which one to use,
+    # which blocks this unattended run. Per-user needs no root password either.
+    if flatpak install --user -y --noninteractive flathub "$app" 2>/dev/null; then
         ok=$((ok+1))
     else
         fail=$((fail+1)); echo "   (skipped: $app)"

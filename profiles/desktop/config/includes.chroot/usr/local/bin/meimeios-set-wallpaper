@@ -1,6 +1,8 @@
 #!/bin/bash
-# Point every real XFCE monitor/workspace at the Mei Mei wallpaper and enable
-# the slideshow. The static xfce4-desktop.xml in /etc/skel only covers guessed
+# Point every real XFCE monitor/workspace at the meimeios wallpaper
+# (branding/src/wallpaper.png). The slideshow over the Mei Mei photos in the
+# same folder is off by default so the wallpaper stays; MEIMEIOS_WALL_CYCLE=1
+# (or XFCE's Desktop settings) turns it on. The static xfce4-desktop.xml in /etc/skel only covers guessed
 # monitor names (fallback for first paint) - this finds the REAL xrandr output
 # name(s) and is the authoritative source of truth. Idempotent; safe to re-run.
 set -u
@@ -9,6 +11,7 @@ DEFAULT="$DIR/wallpaper.jpg"
 [ -e "$DEFAULT" ] || DEFAULT="$DIR/wall-01.jpg"
 [ -e "$DEFAULT" ] || exit 0
 command -v xfconf-query >/dev/null || exit 0
+CYCLE=false; [ "${MEIMEIOS_WALL_CYCLE:-0}" = 1 ] && CYCLE=true
 
 # wait for xfconfd (and xfdesktop) to be up - autostart apps race the session
 for _ in $(seq 1 20); do
@@ -20,7 +23,7 @@ set_prop() {  # <monitor-name>
     local base="/backdrop/screen0/monitor$1/workspace0"
     xfconf-query -c xfce4-desktop -p "$base/last-image" -s "$DEFAULT" --create -t string 2>/dev/null
     xfconf-query -c xfce4-desktop -p "$base/image-style" -s 5 --create -t int 2>/dev/null
-    xfconf-query -c xfce4-desktop -p "$base/backdrop-cycle-enable" -s true --create -t bool 2>/dev/null
+    xfconf-query -c xfce4-desktop -p "$base/backdrop-cycle-enable" -s "$CYCLE" --create -t bool 2>/dev/null
     xfconf-query -c xfce4-desktop -p "$base/backdrop-cycle-timer" -s 15 --create -t uint 2>/dev/null
     xfconf-query -c xfce4-desktop -p "$base/backdrop-cycle-random-order" -s true --create -t bool 2>/dev/null
 }

@@ -2,15 +2,16 @@
 set -e
 # values from the build host don't survive into the chroot - read them back
 [ -r /etc/meimeios/build.env ] && . /etc/meimeios/build.env
-VER="${MEIMEIOS_VERSION:-0.1.0}"
-CODENAME="${MEIMEIOS_CODENAME:-bunny}"
+VER="${MEIMEIOS_VERSION:-2.0.0}"
+CODENAME="${MEIMEIOS_CODENAME:-birthday-girl}"
 FLAVOR="${MEIMEIOS_FLAVOR:-server}"
+EDITION="${MEIMEIOS_EDITION:-$FLAVOR}"
 echo "P: meimeios: identity (v$VER, $FLAVOR)"
 
 # --- os-release ------------------------------------------------------------
 rm -f /etc/os-release
 cat > /etc/os-release <<EOF
-PRETTY_NAME="meimeios ${VER} (${CODENAME}) - ${FLAVOR}"
+PRETTY_NAME="meimeios ${VER} (${CODENAME}) - ${EDITION}"
 NAME="meimeios"
 VERSION="${VER} (${CODENAME})"
 VERSION_ID="${VER}"
@@ -21,7 +22,7 @@ SUPPORT_URL="https://example.invalid/meimeios/docs"
 BUG_REPORT_URL="https://example.invalid/meimeios/issues"
 LOGO=meimeios
 DEBIAN_BASE="trixie"
-MEIMEIOS_EDITION="${FLAVOR}"
+MEIMEIOS_EDITION="${EDITION}"
 EOF
 ln -sf ../etc/os-release /usr/lib/os-release 2>/dev/null || true
 
@@ -42,12 +43,15 @@ mkdir -p /usr/share/meimeios
 if [ "$FLAVOR" = server ]; then
 cat > /usr/share/meimeios/motd <<EOF
   meimeios - media ripping & preservation
-  edition : ${FLAVOR}      version : ${VER}
+  edition : ${EDITION}      version : ${VER} (${CODENAME})
+  setup   : http://<this-host>:8731   (apps, paths, Samba, *arr auto-connect)
+$( [ "${MEIMEIOS_CASAOS:-1}" = 1 ] && echo "  dashboard: http://<this-host>        (CasaOS, installed offline on first boot)" )
   docs    : /usr/share/meimeios/docs     fmhy : http://localhost:${MEIMEIOS_FMHY_PORT:-8730}
-  first-boot setup log : /var/log/meimeios-firstboot.log
+  logs    : /var/log/meimeios-firstboot.log  /var/log/meimeios-casaos.log
 
   console : auto-logs in as 'archivist'
   ssh / cockpit (:9090) : user 'archivist', password 'live' - change it: passwd
+  setup page password   : 'live' - change it from the page itself
 EOF
 else
 cat > /usr/share/meimeios/motd <<EOF

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meimeios setup</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="card login-card">
+    <img src="logo.png" alt="" class="login-logo" onerror="this.remove()">
+    <h1>meimeios</h1>
+    <p class="muted">Contraseña de administración<br><small>(por defecto: <code>live</code>)</small></p>
+    <input type="password" id="loginPw" autocomplete="current-password" autofocus>
+    <button class="btn primary" type="submit">Entrar</button>
+    <p id="loginErr" class="err"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <img src="logo.png" alt="" onerror="this.remove()">
+      <div>
+        <h1>meimeios <span id="ver" class="ver"></span></h1>
+        <p class="muted" id="sub">configuración del servidor</p>
+      </div>
+    </div>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <div class="wrap">
+    <div id="pwWarn" class="banner" hidden>
+      Sigues con la contraseña por defecto.
+      <button class="btn small" data-tab="settings">Cambiarla</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="apps" class="on">Apps</button>
+      <button data-tab="connect">Conectar</button>
+      <button data-tab="settings">Ajustes</button>
+    </nav>
+  </div>
+
+  <main>
+    <section id="tab-apps">
+      <div id="stacks"></div>
+    </section>
+
+    <section id="tab-connect" hidden>
+      <div class="card">
+        <h2>Stack media: auto-conectar</h2>
+        <p class="muted">Enlaza Prowlarr con Sonarr/Radarr/Lidarr, añade qBittorrent como cliente de descargas,
+          crea las carpetas raíz (<code>/data/Media/…</code>), registra FlareSolverr en Prowlarr y conecta Bazarr.
+          Ejecútalo después de desplegar; se puede repetir sin duplicar nada.</p>
+        <button class="btn primary" id="wireBtn">Auto-conectar</button>
+        <p class="muted" id="qbitPw"></p>
+        <p class="muted" id="jfHint"></p>
+      </div>
+      <div class="card" id="iptvCard">
+        <h2>IPTV: listas para Dispatcharr</h2>
+        <p class="muted" id="iptvHint"></p>
+        <form id="listsForm" hidden>
+          <fieldset class="checks" id="iptvLists"><legend>Listas opcionales (marca las que quieras)</legend></fieldset>
+          <div class="grid2">
+            <label>Usuario admin de Dispatcharr<input name="user" required autocomplete="username"></label>
+            <label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
+            <div><button class="btn primary" type="submit">Añadir a Dispatcharr</button></div>
+          </div>
+        </form>
+        <p class="muted" id="meowHint"></p>
+      </div>
+      <div class="card">
+        <h2>Bot de Telegram</h2>
+        <p class="muted">1. Crea un bot con <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> (<code>/newbot</code>) y pega aquí su token.
+          2. Escríbele al bot el comando de vinculación que aparece abajo. Solo los chats vinculados pueden usarlo.</p>
+        <form id="tgForm" class="grid2">
+          <label>Token del bot<input name="token" type="password" autocomplete="off" placeholder="123456789:AA..."></label>
+          <div><button class="btn primary" type="submit">Guardar token</button></div>
+        </form>
+        <p id="tgState" class="muted"></p>
+        <div class="stack-actions" id="tgActions" hidden>
+          <button class="btn small" id="tgTest">Enviar prueba</button>
+          <button class="btn small" id="tgUnlink">Desvincular chats</button>
+          <button class="btn small" id="tgRemove">Quitar bot</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>NAS: carpetas compartidas (Samba)</h2>
+        <p class="muted" id="smbState"></p>
+        <form id="smbForm" class="grid2">
+          <label>Usuario<input name="user" value="archivist" required pattern="[a-z_][a-z0-9_-]{0,31}"></label>
+          <label>Contraseña<input name="password" type="password" minlength="6" required></label>
+          <fieldset class="checks" id="smbShares">
+            <legend>Compartir</legend>
+          </fieldset>
+          <div><button class="btn primary" type="submit">Guardar Samba</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-settings" hidden>
+      <form id="setForm" class="card">
+        <h2>General</h2>
+        <div class="grid2">
+          <label>Carpeta de datos<input name="data_root" required></label>
+          <label>Zona horaria<input name="tz" placeholder="Europe/Madrid"></label>
+          <label>PUID<input name="puid" type="number" min="0"></label>
+          <label>PGID<input name="pgid" type="number" min="0"></label>
+          <label>Contraseña web de Duplicati<input name="duplicati_password"></label>
+        </div>
+        <fieldset class="checks">
+          <legend>Rendimiento</legend>
+          <label><input type="checkbox" name="low_memory"> Modo ligero (equipos de 2-4 GB, DDR3): menos procesos y memoria limitada por app</label>
+          <label><input type="checkbox" name="legacy_cpu"> CPU antigua (anterior a ~2011, sin AVX): Dispatcharr usa NumPy compatible</label>
+        </fieldset>
+        <h2>Jellyfin</h2>
+        <p class="muted">Si Jellyfin corre en otra máquina, pon su dirección y una API key (Jellyfin → Panel → Claves API).
+          Auto-conectar hará que Sonarr, Radarr y Lidarr le pidan refrescar la biblioteca tras cada descarga.</p>
+        <div class="grid2">
+          <label>URL de Jellyfin<input name="jellyfin_url" placeholder="http://192.168.1.20:8096"></label>
+          <label>API key de Jellyfin<input name="jellyfin_api_key" type="password" autocomplete="off" placeholder="(sin cambios)"></label>
+        </div>
+        <p class="muted">Dentro de la carpeta de datos se crean <code>Media/</code>, <code>Downloads/</code>,
+          <code>Photos/</code>, <code>Documents/</code>, <code>Backups/</code> y <code>AppData/</code>.</p>
+        <h2>Puertos</h2>
+        <div class="grid3" id="ports"></div>
+        <button class="btn primary" type="submit">Guardar ajustes</button>
+        <span class="muted" id="setMsg"></span>
+      </form>
+      <form id="pwForm" class="card">
+        <h2>Contraseña de esta página</h2>
+        <div class="grid2">
+          <label>Nueva contraseña<input type="password" name="password" minlength="6" required></label>
+          <div><button class="btn" type="submit">Cambiar</button> <span class="muted" id="pwMsg"></span></div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <aside id="job" class="job" hidden>
+    <div class="job-head"><strong id="jobName"></strong><span id="jobState" class="pill"></span>
+      <button class="btn small" id="jobClose">Cerrar</button></div>
+    <pre id="jobLog"></pre>
+  </aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

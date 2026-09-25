@@ -71,7 +71,8 @@ mpv, VLC, Celluloid, SMPlayer *(all `deb`)*; **FreeTube** local YouTube client
 
 | App | Source |
 |---|---|
-| **qBittorrent** (GUI) / `qbittorrent-nox` (server) | `deb` / `deb` |
+| **qBittorrent** (GUI) / container (server `media` stack) | `deb` / `stack` |
+| **M3U Editor + IPTV Player** ([SrJea/iptv-m3u-editor](https://github.com/SrJea/iptv-m3u-editor), vendored in `apps/`) | `repo` + `deb` deps (PyQt6) |
 | **JDownloader 2** | `flatpak org.jdownloader.JDownloader` |
 | yt-dlp + **Parabolic** GUI | `deb` + `flatpak` |
 | **MeTube** (yt-dlp web UI) | `casaos` |
@@ -157,7 +158,31 @@ publish Linux GUIs installable from their own repos.
 | **Avira** | No Linux desktop build exists to ship. ClamAV substituted (see above). |
 | **WinRAR** | Windows-only. `rar`/`unrar` (`deb`, non-free) provide the same formats; Xarchiver/Ark are the GUIs. |
 
+## Server stacks (`stack`) — managed by meimeios setup (`:8731`)
+
+| stack | app | port | notes |
+|---|---|---|---|
+| media | **Jellyfin** | 8096 | `/dev/dri` passed through only when the host has it |
+| media | **Sonarr / Radarr / Lidarr** | 8989 / 7878 / 8686 | root folders `/data/Media/{TV Shows,Movies,Music}` (created by auto-connect) |
+| media | **Prowlarr** | 9696 | auto-linked to the *arr apps (full sync) |
+| media | **Bazarr** | 6767 | auto-linked to Sonarr + Radarr |
+| media | **qBittorrent** | 8080 | *arr containers get in without a password (docker networks only) |
+| media | **FlareSolverr** | 8191 | registered in Prowlarr as indexer proxy, tag `flaresolverr` |
+| media | **Jellyseerr** | 5055 | requests; link it to Jellyfin in its own wizard |
+| media | **Dispatcharr** | 9191 | IPTV / M3U / EPG proxy (all-in-one image); optional lists: meowtv, iptv-org (Spain / global), Free-TV |
+| media | **meowtv** | 8095 | optional, off by default: meow.camera cat-feeder cams as M3U + XMLTV, built locally from `stacks/media/meowtv` |
+| nas | **Immich** | 2283 | server + ML + valkey + postgres, same layout as upstream compose |
+| nas | **File Browser** | 8085 | whole data folder |
+| nas | **Syncthing** | 8384 | |
+| nas | **Duplicati** | 8200 | backups to `Backups/` or remote |
+| nas | **Scrutiny** | 8086 | SMART disk health (privileged) |
+| nas | **Samba** | 445 | host service; shares + user created from the setup page |
+
+Compose files: [`stacks/`](../stacks/). Each app is a compose profile; data lives under
+`/DATA` (`Media/`, `Downloads/`, `Photos/`, `Documents/`, `Backups/`, `AppData/<app>`).
+
 ## Server dashboard app store (`casaos`)
 
 Automatic Ripping Machine · Jellyfin · Navidrome · MeTube · File Browser ·
-ArchiveBox. Add more under `casaos-fork/app-store/Apps/`.
+ArchiveBox, merged into CasaOS' built-in (offline) store. An app here replaces
+an upstream one with the same name. Add more under `casaos-fork/app-store/Apps/`.

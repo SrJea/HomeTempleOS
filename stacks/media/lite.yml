@@ -1,0 +1,58 @@
+# Low-memory override for the media stack (companion edition default; any
+# edition can switch it on from meimeios setup -> Ajustes -> "Modo ligero").
+# Aimed at 2-4 GB DDR3-era boxes: fewer worker processes, smaller .NET heaps,
+# soft memory caps so one app can't starve the rest (zram absorbs the peaks).
+#
+# mem_reservation is a soft limit (reclaimed first under pressure), not a
+# hard kill threshold; the hard limits are generous on purpose.
+
+x-dotnet-lean: &dotnet-lean
+  # Sonarr / Radarr / Lidarr / Prowlarr are .NET: workstation GC + conserve
+  # memory keeps their idle footprint low
+  DOTNET_gcServer: "0"
+  DOTNET_GCConserveMemory: "7"
+
+services:
+  sonarr:
+    environment: *dotnet-lean
+    mem_reservation: 192m
+    mem_limit: 768m
+  radarr:
+    environment: *dotnet-lean
+    mem_reservation: 192m
+    mem_limit: 768m
+  lidarr:
+    environment: *dotnet-lean
+    mem_reservation: 160m
+    mem_limit: 640m
+  prowlarr:
+    environment: *dotnet-lean
+    mem_reservation: 128m
+    mem_limit: 512m
+  bazarr:
+    mem_reservation: 128m
+    mem_limit: 512m
+  qbittorrent:
+    mem_reservation: 128m
+    mem_limit: 768m
+  jellyseerr:
+    mem_reservation: 160m
+    mem_limit: 640m
+  flaresolverr:
+    # headless Chromium: the heaviest thing here, keep it off unless needed
+    mem_reservation: 256m
+    mem_limit: 1g
+  dispatcharr:
+    environment:
+      UWSGI_WORKERS: "2"
+      CELERY_MAX_WORKERS: "2"
+      CELERY_MIN_WORKERS: "1"
+      CELERY_NICE_LEVEL: "10"
+    mem_reservation: 384m
+    mem_limit: 1536m
+  meowtv:
+    mem_reservation: 48m
+    mem_limit: 192m
+  jellyfin:
+    # only if you also run Jellyfin here; transcoding still needs RAM
+    mem_reservation: 384m

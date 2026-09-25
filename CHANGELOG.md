@@ -1,0 +1,59 @@
+# Changelog
+
+## 2.0.0 — “Birthday girl”
+
+### Server: three editions
+- `./build.sh nas`, `./build.sh media` and `./build.sh companion` replace the single
+  `server` target (`./build.sh server` now builds all three).
+  ISOs: `meimeios-2.0.0-server-{nas,media,companion}-amd64.iso`.
+- New docker compose stacks in `stacks/`:
+  - **media**: Jellyfin, Sonarr, Radarr, Lidarr, Prowlarr, Bazarr, qBittorrent,
+    FlareSolverr, Jellyseerr, Dispatcharr.
+  - **nas**: Immich, File Browser, Syncthing, Duplicati, Scrutiny, plus Samba on the host.
+- **companion** (`./build.sh companion`): light helper box for a Jellyfin on
+  another machine (*arr, qBittorrent, Jellyseerr, Dispatcharr), no CasaOS, low-RAM
+  mode (`stacks/media/lite.yml`), zram lz4 75 %.
+- **meowtv** (optional): meow.camera cat-feeder cams as IPTV channels for Dispatcharr.
+
+### meimeios setup (`:8731`)
+- New web page to turn apps on/off, set paths/ports/time zone, deploy and stop
+  stacks, create Samba shares and auto-connect the *arr stack. Python stdlib only.
+- Optional IPTV lists added to Dispatcharr in one click: meowtv, iptv-org (Spain
+  or global), Free-TV.
+- Telegram bot: token + `/vincular <code>`; `/estado`, `/apps`, `/reiniciar`,
+  `/desplegar`, `/buscar` (Jellyseerr requests), job alerts, and Sonarr/Radarr/
+  Lidarr notifications via auto-connect.
+- Remote Jellyfin: Sonarr/Radarr/Lidarr refresh its library after each import.
+- Fixed: apps switched off kept running after "Guardar y desplegar".
+
+### CasaOS: offline install, fixes for the 2 install errors
+- CasaOS release tarballs are downloaded at build time and installed at first
+  boot without network (`casaos-fork/fetch-casaos.sh`, `install-casaos.sh`).
+- Fixed: `Dependency samba installation failed` (upstream checks for a `samba`
+  command, which is in `samba-ad-dc` on Debian 13).
+- Fixed: `Download failed` (the `get@main` installer is the old single-package
+  one; CasaOS 0.4.x ships 9 versioned packages).
+- Rebrand: `.svg` logos stay valid SVGs (PNG bytes under an `.svg` name rendered
+  as a broken image), UI texts and footer wordmark now say meimeios, and the
+  step can be re-run.
+- New wallpaper (`branding/src/wallpaper.png`) on both the XFCE desktop and the
+  CasaOS dashboard; CasaOS' wallpaper picker offers Mei Mei photos as alternatives.
+- The meimeios app store is merged into CasaOS' built-in offline store, and its
+  apps replace upstream apps with the same name.
+
+### Desktop
+- **M3U Editor + IPTV Player** ([SrJea/iptv-m3u-editor](https://github.com/SrJea/iptv-m3u-editor))
+  in the menu (Play & Inspect); data under `~/.local/share/meimeios/m3u-editor`.
+- Startup sound: Mei Mei's meow (seconds 2-3 of her YouTube Short), fetched at
+  build time; synthesized chime if the download fails.
+- Fixed: first-login app installer stopped at "Remote 'flathub' found in multiple
+  installations" (now installs per-user explicitly).
+
+### Other
+- Desktop wallpaper slideshow is off by default (`MEIMEIOS_WALL_CYCLE=1` re-enables it).
+- Version 2.0.0, codename `birthday-girl`.
+- `qbittorrent-nox` dropped from the server package list (the media stack runs qBittorrent).
+- Optional `MEIMEIOS_PREBAKE_IMAGES=1` bakes the edition's container images into the ISO.
+
+## 0.1.0 — “bunny”
+- First release: Debian 13 live-build tree, server (CasaOS) and desktop (XFCE) editions.

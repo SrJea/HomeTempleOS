@@ -4,7 +4,7 @@
 set -e
 
 SUITE="${MEIMEIOS_SUITE:-trixie}"
-VER="${MEIMEIOS_VERSION:-0.1.0}"
+VER="${MEIMEIOS_VERSION:-2.0.0}"
 FLAVOR="${MEIMEIOS_FLAVOR:-server}"
 MIRROR="${MEIMEIOS_MIRROR:-http://deb.debian.org/debian/}"
 MIRROR_SEC="${MEIMEIOS_MIRROR_SECURITY:-http://security.debian.org/debian-security/}"
@@ -44,7 +44,7 @@ lb config noauto \
     --bootappend-install "$BOOTAPPEND" \
     --memtest none \
     --iso-application "meimeios" \
-    --iso-volume "meimeios $VER $FLAVOR" \
+    --iso-volume "meimeios $VER ${EDITION:-$FLAVOR}" \
     --iso-publisher "meimeios project" \
     --iso-preparer "live-build meimeios" \
     "$@"
