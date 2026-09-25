@@ -142,7 +142,8 @@ $("#pwForm").addEventListener("submit", async (e) => {
 
 function renderConnect() {
   const app = (id) => S.apps.find((a) => a.id === id) || {};
-  const host = location.hostname;
+  // a Jellyfin on another machine can't use "localhost": give it the LAN IP
+  const host = /^(localhost|127\.|\[?::1\]?$)/.test(location.hostname) && S.ip ? S.ip : location.hostname;
   const jf = S.settings.jellyfin_url;
   $("#jfHint").innerHTML = jf
     ? `Jellyfin: <code>${esc(jf)}</code> ${S.jellyfin_api_key_set ? "(con API key)" : "— falta la API key en Ajustes"}.`
