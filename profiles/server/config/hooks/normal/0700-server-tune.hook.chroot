@@ -9,6 +9,25 @@ systemctl enable zramswap.service 2>/dev/null || systemctl enable zramswap 2>/de
 systemctl enable smbd 2>/dev/null || true
 systemctl disable nfs-kernel-server 2>/dev/null || true
 
+# companion edition: 2-4 GB DDR3-era boxes. Bigger zram pool with lz4 (much
+# cheaper than zstd on old CPUs), and let the kernel lean on it earlier -
+# compressed RAM is far faster than evicting the page cache to a slow disk.
+[ -r /etc/meimeios/build.env ] && . /etc/meimeios/build.env
+if [ "${MEIMEIOS_STACK:-}" = companion ]; then
+    cat > /etc/default/zramswap <<'ZRAM'
+# meimeios companion - zram compressed swap tuned for 2-4 GB machines
+ALGO=lz4
+PERCENT=75
+PRIORITY=100
+ZRAM
+    cat > /etc/sysctl.d/91-meimeios-lite.conf <<'SYSCTL'
+# meimeios companion (low RAM): swap to zram before dropping file cache
+vm.swappiness = 100
+vm.page-cluster = 0
+vm.vfs_cache_pressure = 100
+SYSCTL
+fi
+
 # lighter time sync than chrony is fine here; keep chrony but no big deal
 # trim docker logging globally
 mkdir -p /etc/docker

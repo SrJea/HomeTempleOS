@@ -17,7 +17,8 @@ desktop ≈ 35–70 min (first run; the apt cache is reused after).
 ```bash
 ./build.sh nas        # -> out/meimeios-2.0.0-server-nas-amd64.iso
 ./build.sh media      # -> out/meimeios-2.0.0-server-media-amd64.iso
-./build.sh server     # both of the above
+./build.sh companion  # -> out/meimeios-2.0.0-server-companion-amd64.iso
+./build.sh server     # all three of the above
 ./build.sh desktop    # -> out/meimeios-2.0.0-desktop-xfce-amd64.iso
 ./build.sh all
 ```
@@ -34,7 +35,10 @@ Output: `out/meimeios-<version>-<edition>-amd64.iso` (+ `.sha256`).
 | `MEIMEIOS_SKIP_FMHY` | `0` | `1` = skip the offline FMHY mirror |
 | `MEIMEIOS_FMHY_REFRESH` | `0` | `1` = rebuild the FMHY cache |
 | `MEIMEIOS_DI` | `live` | `none` to drop the Debian installer |
-| `MEIMEIOS_STACK` | `media` | server stack when calling `build-core.sh` directly (`nas` / `media`) |
+| `MEIMEIOS_STACK` | `media` | server edition when calling `build-core.sh` directly (`nas` / `media` / `companion`) |
+| `MEIMEIOS_CASAOS` | `1` (`0` for companion) | include the CasaOS dashboard |
+| `MEIMEIOS_STARTUP_SOUND_URL` | Mei Mei's YouTube Short | desktop startup sound source, fetched with yt-dlp at build time; empty = synthesized chime. `branding/src/startup.wav` wins over it |
+| `MEIMEIOS_STARTUP_SOUND_START` / `_LEN` | `2` / `1.2` | seconds cut from that video |
 | `MEIMEIOS_CASAOS_OFFLINE` | `1` | bake the CasaOS release tarballs (`casaos-fork/casaos-packages.list`) into the ISO; `0` = download them on first boot |
 | `MEIMEIOS_CASAOS_MIRROR` | `https://github.com` | base URL for those tarballs |
 | `MEIMEIOS_PREBAKE_IMAGES` | `0` | `1` = also bake the edition's container images (skopeo, `docker-archive`). Fully offline deploys, but +3–6 GB of ISO |

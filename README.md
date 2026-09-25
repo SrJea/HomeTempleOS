@@ -9,10 +9,14 @@ built in three editions from one source tree:
 |---|---|---|---|
 | **`nas`** (server, headless) | home NAS, photo backup | web UI | CasaOS dashboard + **Immich**, File Browser, Syncthing, Duplicati, Scrutiny, Samba |
 | **`media`** (server, headless) | media server, disc towers | web UI | CasaOS dashboard + **Jellyfin**, Sonarr/Radarr/Lidarr/Prowlarr/Bazarr, qBittorrent, Jellyseerr, **Dispatcharr** |
+| **`companion`** (server, headless) | light helper box for a Jellyfin on another machine; 2-4 GB DDR3-era PCs | web UI | *arr stack, qBittorrent, Jellyseerr, Dispatcharr; no CasaOS, low-RAM mode, zram tuned |
 | **`desktop`** | archivist workstation | **XFCE** | GUI suite for AV capture, disc imaging, tagging, QC, fixity |
 
-Both server editions ship the same system. They differ only in which container
-stack the setup page turns on by default; either one can enable the other's apps.
+The server editions ship the same system and differ in what the setup page
+turns on by default (and companion leaves CasaOS out). Any of them can enable
+the others' apps. Optional extras on all of them: **meowtv** (meow.camera
+cat-feeder cams as IPTV channels), public IPTV lists for Dispatcharr (iptv-org,
+Free-TV) and a **Telegram bot** (status, restarts, Jellyseerr requests, alerts).
 
 Architecture: **amd64 only**. Output: a hybrid BIOS+UEFI ISO you can `dd` to USB or install.
 
@@ -31,7 +35,7 @@ Both editions share a **common preservation core** (CLI): `ddrescue`, `dvdisaste
   Samba shares, and wiring the *arr stack automatically
   (Prowlarr → Sonarr/Radarr/Lidarr, qBittorrent, FlareSolverr, Bazarr).
   See [`stacks/README.md`](stacks/README.md).
-- **`desktop`** adds: HandBrake, Audacity, MusicBrainz Picard, beets, tinyMediaManager,
+- **`desktop`** adds: **M3U Editor + IPTV Player** (`apps/iptv-m3u-editor`), HandBrake, Audacity, MusicBrainz Picard, beets, tinyMediaManager,
   Calibre, gscan2pdf + tesseract, QCTools, Avidemux, mpv/VLC, OBS Studio (tape capture),
   Asunder, GNOME Disks, Guymager, Calamares installer.
 
@@ -59,7 +63,8 @@ Needs a Linux builder — either **Docker** (any host) or a **native Debian/WSL 
 ```bash
 ./build.sh nas         # server edition: NAS stack
 ./build.sh media       # server edition: media stack
-./build.sh server      # both server editions
+./build.sh companion   # server edition: light helper for a remote Jellyfin
+./build.sh server      # all three server editions
 ./build.sh desktop     # build the XFCE edition
 ./build.sh both        # both, sequentially
 ```
@@ -101,7 +106,8 @@ meimeios/
 │   └── templates/           editable .svg design templates + 00-SPEC.md
 ├── casaos-fork/             offline CasaOS installer + rebrand + curated app store
 ├── stacks/                  docker compose stacks: nas/ and media/
-├── setup-app/               meimeios setup (:8731), Python stdlib only
+├── setup-app/               meimeios setup (:8731) + Telegram bot, Python stdlib only
+├── apps/                    desktop GUI apps shipped from this repo (M3U Editor + IPTV Player)
 ├── first-boot/              libdvdcss / MakeMKV / optical-drive checks
 ├── fmhy-offline/            clone + build the offline fmhy.net mirror
 └── docs/                    DESIGN / APPS / LEGAL / BUILD

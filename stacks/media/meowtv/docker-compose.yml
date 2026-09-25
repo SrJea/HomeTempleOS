@@ -1,0 +1,41 @@
+services:
+  meowtv:
+    build: .
+    image: meowtv:latest
+    container_name: meowtv
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      TZ: Europe/Madrid
+      # URL con la que Dispatcharr llega a este contenedor. Si la dejas vacía se usa
+      # la dirección desde la que se pide la playlist (normalmente basta).
+      BASE_URL: ""
+      REFRESH_HOURS: "12"
+      # Listas de meow.camera: featured (destacados), top (populares), random (gatos con hambre)
+      SOURCES: "featured,top"
+      # IDs extra que quieras siempre (el número tras el # en https://meow.camera/#<id>)
+      EXTRA_IDS: ""
+      EXCLUDE_IDS: ""
+      # Cámaras por comedero: front, top, rear (cada una es un canal distinto)
+      VIEWS: "front"
+      MAX_CHANNELS: "0"          # 0 = sin límite
+      KEEP_DAYS: "7"             # mantiene canales que salieron de las listas durante N días
+      LANGUAGE: "es"             # es | en (textos del EPG y grupos)
+      NAME_STYLE: "translated"   # translated | english | original
+      GROUP_PREFIX: "Meow Camera"
+      CHANNEL_START: "1000"
+      EPG_HOURS: "48"
+      EPG_BLOCK_HOURS: "6"
+      STREAM_MODE: "proxy"       # proxy (mantiene la cámara despierta) | direct
+      PROXY_SEGMENTS: "false"    # true = también pasa el vídeo por este contenedor
+    # Si Dispatcharr está en otra red de Docker, únete a ella y usa
+    # http://meowtv:8080 como URL (descomenta y ajusta el nombre de la red):
+    # networks:
+    #   - dispatcharr_default
+
+# networks:
+#   dispatcharr_default:
+#     external: true

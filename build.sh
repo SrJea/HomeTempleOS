@@ -3,7 +3,9 @@
 #
 #   ./build.sh nas         server edition: Immich, Samba, files, sync, backups
 #   ./build.sh media       server edition: *arr stack, Jellyfin, Dispatcharr
-#   ./build.sh server      both server editions (nas + media)
+#   ./build.sh companion   server edition: light helper box for a Jellyfin on
+#                          another machine (*arr, Dispatcharr, Jellyseerr; no CasaOS)
+#   ./build.sh server      all server editions (nas + media + companion)
 #   ./build.sh desktop     XFCE archivist workstation
 #   ./build.sh all         everything
 #
@@ -19,17 +21,17 @@ set -eu
 REPO_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$REPO_DIR/settings/common.env"
 
-usage() { echo "usage: $0 {nas|media|server|desktop|all}" >&2; exit 2; }
+usage() { echo "usage: $0 {nas|media|companion|server|desktop|all}" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 TARGET=$1
 
 # prints "<flavor>:<stack>" words; stack is empty for desktop
 flavors_for() {
     case "$1" in
-        nas|media) echo "server:$1" ;;
-        server) echo "server:nas server:media" ;;
+        nas|media|companion) echo "server:$1" ;;
+        server) echo "server:nas server:media server:companion" ;;
         desktop) echo "desktop:" ;;
-        all|both) echo "server:nas server:media desktop:" ;;
+        all|both) echo "server:nas server:media server:companion desktop:" ;;
         *) usage ;;
     esac
 }

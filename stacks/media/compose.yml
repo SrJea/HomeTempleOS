@@ -141,6 +141,30 @@ services:
       CELERY_BROKER_URL: redis://localhost:6379/0
       DISPATCHARR_LOG_LEVEL: info
       TZ: ${TZ:-Etc/UTC}
+      # "true" on pre-2010 CPUs (no AVX etc.): legacy NumPy build
+      USE_LEGACY_NUMPY: ${DISPATCHARR_LEGACY_NUMPY:-false}
+
+  # optional: meow.camera cat-feeder cams as IPTV channels for Dispatcharr.
+  # Built locally from ./meowtv (needs network: it streams from meow.camera).
+  # Dispatcharr reaches it as http://meowtv:8080 on this stack's network.
+  meowtv:
+    profiles: [meowtv]
+    build: ./meowtv
+    image: meimeios/meowtv:latest
+    container_name: meowtv
+    restart: unless-stopped
+    user: ${PUID:-1000}:${PGID:-1000}
+    ports: ["${MEOWTV_PORT:-8095}:8080"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/meowtv:/data
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      REFRESH_HOURS: "12"
+      SOURCES: "featured,top"
+      VIEWS: "front"
+      LANGUAGE: "es"
+      CHANNEL_START: "1000"
+      STREAM_MODE: "proxy"
 
 # CasaOS reads this block to show the stack as one app on the dashboard; the
 # tile opens the setup page (meimeios-setup, :8731) where the stack is managed.

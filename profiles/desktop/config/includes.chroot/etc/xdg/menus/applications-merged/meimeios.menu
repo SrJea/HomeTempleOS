@@ -128,6 +128,8 @@
       <Include>
         <Filename>vlc.desktop</Filename>
         <Filename>mpv.desktop</Filename>
+        <Filename>meimeios-iptv-player.desktop</Filename>
+        <Filename>meimeios-m3u-editor.desktop</Filename>
         <Filename>io.github.celluloid_player.Celluloid.desktop</Filename>
         <Filename>smplayer.desktop</Filename>
         <Filename>mediainfo-gui.desktop</Filename>

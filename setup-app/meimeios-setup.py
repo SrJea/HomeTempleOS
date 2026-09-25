@@ -68,6 +68,8 @@ APPS = [
          desc="Peticiones: pide una peli o serie y se descarga sola."),
     dict(id="dispatcharr", stack="media", name="Dispatcharr", port=("DISPATCHARR_PORT", 9191),
          desc="IPTV: gestiona listas M3U/EPG y las sirve a Jellyfin."),
+    dict(id="meowtv", stack="media", name="meowtv", port=("MEOWTV_PORT", 8095),
+         desc="Cámaras de comederos de gatos (meow.camera) como canales IPTV para Dispatcharr."),
     # nas stack
     dict(id="immich", stack="nas", name="Immich", port=("IMMICH_PORT", 2283),
          desc="Fotos y vídeos del móvil con copia automática, caras y búsqueda."),
@@ -85,12 +87,24 @@ STACKS = {
     "media": dict(name="Media", desc="Stack *arr + Jellyfin + Dispatcharr"),
     "nas": dict(name="NAS", desc="Immich, archivos, sincronización, copias y Samba"),
 }
-# containers belonging to each app (for status)
+# an edition = which stack is preconfigured + its defaults. "companion" is a
+# light helper box for a Jellyfin that runs on another machine.
+EDITIONS = {
+    "media": dict(stack="media", name="Media", low_memory=False),
+    "nas": dict(stack="nas", name="NAS", low_memory=False),
+    "companion": dict(stack="media", name="Companion", low_memory=True),
+}
+# containers belonging to each app (for status) and its compose services
 CONTAINERS = {"immich": ["immich_server", "immich_machine_learning", "immich_redis", "immich_postgres"]}
-DEFAULT_ENABLED = {
+SERVICES = {"immich": ["immich-server", "immich-machine-learning", "immich-redis", "immich-database"]}
+DEFAULT_ENABLED = {   # per edition
     "media": ["jellyfin", "sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
               "flaresolverr", "jellyseerr", "dispatcharr"],
     "nas": ["immich", "filebrowser", "syncthing", "duplicati", "scrutiny"],
+    # no Jellyfin (it lives elsewhere), no FlareSolverr (Chromium is too heavy
+    # for 2-4 GB; switch it on if an indexer needs it)
+    "companion": ["sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
+                  "jellyseerr", "dispatcharr"],
 }
 
 
@@ -109,7 +123,7 @@ def read_build_env():
 
 def edition():
     e = os.environ.get("MEIMEIOS_STACK") or read_build_env().get("MEIMEIOS_STACK", "")
-    return e if e in STACKS else "media"
+    return e if e in EDITIONS else "media"
 
 
 def local_tz():
@@ -132,8 +146,18 @@ def default_settings():
         "tz": local_tz(),
         "puid": 1000,
         "pgid": 1000,
-        "enabled": {s: (DEFAULT_ENABLED[s] if s == ed else []) for s in STACKS},
+        "enabled": {s: (DEFAULT_ENABLED[ed] if s == EDITIONS[ed]["stack"] else []) for s in STACKS},
         "ports": ports,
+        "low_memory": EDITIONS[ed]["low_memory"],
+        "legacy_cpu": False,
+        # Jellyfin on another machine (companion): used to tell Sonarr/Radarr/
+        # Lidarr to refresh its library after each import
+        "jellyfin_url": "",
+        "jellyfin_api_key": "",
+        # Telegram bot: token from @BotFather; chats linked with /vincular <code>
+        "telegram_token": "",
+        "telegram_chats": [],
+        "telegram_pair_code": f"{secrets.randbelow(10**6):06d}",
         "immich_db_password": secrets.token_hex(12),
         "duplicati_key": secrets.token_hex(16),
         "duplicati_password": "meimeios",
@@ -183,6 +207,7 @@ def write_env(stack, s):
         f"IMMICH_DB_PASSWORD={s['immich_db_password']}",
         f"DUPLICATI_KEY={s['duplicati_key']}",
         f"DUPLICATI_PASSWORD={s['duplicati_password']}",
+        f"DISPATCHARR_LEGACY_NUMPY={'true' if s['legacy_cpu'] else 'false'}",
     ]
     for var, port in sorted(s["ports"].items()):
         lines.append(f"{var}={int(port)}")
@@ -209,6 +234,9 @@ def compose_bin():
 def compose_cmd(stack, *args):
     cmd = compose_bin() + ["-p", f"meimeios-{stack}", "--env-file", env_path(stack),
            "-f", os.path.join(STACKS_DIR, stack, "compose.yml")]
+    lite = os.path.join(STACKS_DIR, stack, "lite.yml")
+    if load_settings()["low_memory"] and os.path.exists(lite):
+        cmd += ["-f", lite]
     for extra in (f"{stack}.hw.yml", f"{stack}.override.yml"):
         path = os.path.join(ETC, "stacks", extra)
         if os.path.exists(path):
@@ -262,6 +290,7 @@ def start_job(name, fn, *args):
         finally:
             JOB["running"] = False
             log("-- listo --" if JOB["ok"] else "-- terminado con errores --")
+            BOT.notify(f"{name}: {'hecho' if JOB['ok'] else 'terminado con errores'}")
     threading.Thread(target=runner, daemon=True).start()
     return True
 
@@ -278,7 +307,7 @@ def prepare_dirs(s):
     # if docker creates their bind-mount dirs they end up root-owned
     as_user = ["Media", *MEDIA_DIRS, "Downloads", "Photos", "Documents", "AppData/jellyfin/config",
                "AppData/jellyfin/cache", "AppData/filebrowser/database", "AppData/filebrowser/config",
-               "AppData/syncthing"]
+               "AppData/syncthing", "AppData/meowtv"]
     for d in as_user:
         p = os.path.join(root, d)
         os.makedirs(p, exist_ok=True)
@@ -323,8 +352,18 @@ def job_deploy(stack):
         log(f"No hay apps activadas en {stack}: se paran las que hubiera.")
         return run_logged(compose_cmd(stack, "--profile", "*", "down", "--remove-orphans")) == 0
     preload_images()
-    # `up` pulls whatever image is missing; profiles not listed get removed
-    return run_logged(compose_cmd(stack, "up", "-d", "--remove-orphans")) == 0
+    # `up` only touches the enabled profiles (pulling/building what's missing);
+    # apps switched off keep running unless we stop them explicitly
+    ok = run_logged(compose_cmd(stack, "up", "-d", "--remove-orphans")) == 0
+    st = docker_status() or {}
+    running_off = [svc for a in APPS
+                   if a["stack"] == stack and a["id"] not in s["enabled"][stack]
+                   and any(c in st for c in CONTAINERS.get(a["id"], [a["id"]]))
+                   for svc in SERVICES.get(a["id"], [a["id"]])]
+    if running_off:
+        log("Parando apps desactivadas: " + ", ".join(running_off))
+        ok = run_logged(compose_cmd(stack, "--profile", "*", "rm", "--stop", "--force", *running_off)) == 0 and ok
+    return ok
 
 
 def job_stop(stack):
@@ -382,6 +421,15 @@ def disk_info(path):
         return None
 
 
+def mem_info():
+    try:
+        m = dict(l.split(":", 1) for l in open("/proc/meminfo"))
+        kb = lambda k: int(m[k].split()[0]) * 1024
+        return {"total": kb("MemTotal"), "available": kb("MemAvailable")}
+    except (OSError, KeyError, ValueError):
+        return None
+
+
 def qbit_temp_password():
     try:
         out = subprocess.run(["docker", "logs", "qbittorrent"], capture_output=True,
@@ -412,19 +460,28 @@ def state():
                      "port_var": a["port"][0], "link": not a.get("nolink"),
                      "enabled": a["id"] in s["enabled"].get(a["stack"], []),
                      "status": status})
+    ed = edition()
     return {
-        "edition": edition(),
+        "edition": ed,
+        "edition_name": EDITIONS[ed]["name"],
+        "edition_stack": EDITIONS[ed]["stack"],
+        "memory": mem_info(),
         "version": read_build_env().get("MEIMEIOS_VERSION", ""),
         "codename": read_build_env().get("MEIMEIOS_CODENAME", ""),
         "ip": host_ip(),
         "stacks": STACKS,
-        "settings": {k: s[k] for k in ("data_root", "tz", "puid", "pgid", "duplicati_password")},
+        "settings": {k: s[k] for k in ("data_root", "tz", "puid", "pgid", "duplicati_password",
+                                       "low_memory", "legacy_cpu", "jellyfin_url")},
+        "jellyfin_api_key_set": bool(s["jellyfin_api_key"]),
         "apps": apps,
         "disk": disk_info(s["data_root"]),
         "docker": st is not None,
         "default_password": read_password() == DEFAULT_PASSWORD,
         "qbit_password": qbit_temp_password() if st and "qbittorrent" in st else None,
         "samba": samba_state(),
+        "telegram": {"configured": bool(s["telegram_token"]), "chats": len(s["telegram_chats"]),
+                     "pair_code": s["telegram_pair_code"], **BOT.info},
+        "iptv_lists": {k: {"name": v["name"], "desc": v["desc"], "m3u": v["m3u"]} for k, v in IPTV_LISTS.items()},
         "job": {k: JOB[k] for k in ("running", "name", "ok")},
     }
 
@@ -506,6 +563,23 @@ def post_with_fallback(url, key, obj):
         return api("POST", url + "?forceSave=true", key, obj, timeout=40)
 
 
+def add_notification(base, key, impl, name, fields, events, done):
+    """One *arr "Connect" entry (Telegram, Jellyfin...). Isolated so a failed
+    connection test on one doesn't skip the other steps for that app. The
+    *arr apps refuse to save a connection whose test errors (forceSave only
+    covers warnings), so a wrong token/URL is reported and left out."""
+    try:
+        if any(n["implementation"] == impl for n in api("GET", base + "/notification", key)):
+            log(f"   {name}: ya estaba")
+            return True
+        post_with_fallback(base + "/notification", key, from_schema(base + "/notification", key, impl, name, fields, events))
+        log("   " + done)
+        return True
+    except Exception as e:
+        log(f"!! {name}: no se pudo añadir ({http_detail(e) or e}). Revisa el token/URL en Ajustes y repite.")
+        return False
+
+
 def job_wire():
     s = load_settings()
     appdata = os.path.join(s["data_root"].rstrip("/"), "AppData")
@@ -514,6 +588,14 @@ def job_wire():
     local = lambda app: f"http://127.0.0.1:{port(app)}"
     qport = port("qbittorrent")
     ok = True
+    # Jellyfin to notify after imports: the remote one (companion) or ours
+    jf = None
+    jf_url = s["jellyfin_url"] or ("http://jellyfin:8096" if "jellyfin" in on else "")
+    if jf_url and s["jellyfin_api_key"]:
+        jf = urllib.parse.urlsplit(jf_url)
+    elif jf_url:
+        log(f"Jellyfin ({jf_url}): falta la API key (Jellyfin -> Panel -> Claves API) para "
+            "que Sonarr/Radarr refresquen su biblioteca; se omite ese paso.")
 
     arrs = {"sonarr": ("v3", "/data/Media/TV Shows", "tvCategory", "tv"),
             "radarr": ("v3", "/data/Media/Movies", "movieCategory", "movies"),
@@ -563,6 +645,20 @@ def job_wire():
                                       {"protocol": "torrent", "priority": 1})
                     post_with_fallback(base + "/downloadclient", k, obj)
                     log("   qBittorrent añadido como cliente de descargas")
+            if s["telegram_token"] and s["telegram_chats"]:
+                ok &= add_notification(base, k, "Telegram", "Telegram (meimeios)",
+                                       {"botToken": s["telegram_token"], "chatId": str(s["telegram_chats"][0]),
+                                        "sendSilently": False},
+                                       {"onGrab": True, "onDownload": True, "onUpgrade": True,
+                                        "onHealthIssue": True, "includeHealthWarnings": False},
+                                       "avisos por Telegram activados (captura, descarga, errores)")
+            if jf:
+                ok &= add_notification(base, k, "MediaBrowser", "Jellyfin",
+                                       {"host": jf.hostname, "port": jf.port or (443 if jf.scheme == "https" else 8096),
+                                        "useSsl": jf.scheme == "https", "urlBase": jf.path.rstrip("/"),
+                                        "apiKey": s["jellyfin_api_key"], "notify": False, "updateLibrary": True},
+                                       {"onDownload": True, "onUpgrade": True, "onRename": True},
+                                       f"Jellyfin ({jf.geturl()}) avisado tras cada importación")
         except Exception as e:
             log(f"!! {app}: {e} {http_detail(e)}")
             ok = False
@@ -626,9 +722,86 @@ def job_wire():
                 log(f"!! bazarr: {e} {http_detail(e)}")
                 ok = False
 
-    log("Siguiente paso: en Prowlarr añade tus indexadores; en Jellyfin crea el usuario y "
-        "las bibliotecas (/data/Media/Movies, /data/Media/TV Shows, /data/Media/Music).")
+    if "jellyfin" in on:
+        log("Siguiente paso: en Prowlarr añade tus indexadores; en Jellyfin crea el usuario y "
+            "las bibliotecas (/data/Media/Movies, /data/Media/TV Shows, /data/Media/Music).")
+    else:
+        log("Siguiente paso: en Prowlarr añade tus indexadores. El Jellyfin remoto debe ver la "
+            f"carpeta {s['data_root'].rstrip('/')}/Media (compártela por Samba/NFS desde aquí, "
+            "o monta aquí la carpeta del servidor Jellyfin y úsala como carpeta de datos).")
     return ok
+
+
+# optional playlists for Dispatcharr; none is added unless ticked in the UI
+IPTV_LISTS = {
+    "meowtv": dict(name="Meow Camera", m3u="http://meowtv:8080/playlist.m3u",
+                   epg="http://meowtv:8080/epg.xml", desc="Cámaras de comederos de gatos (necesita la app meowtv)"),
+    "iptv_es": dict(name="iptv-org España", m3u="https://iptv-org.github.io/iptv/countries/es.m3u",
+                    desc="iptv-org: canales de España (300+)"),
+    "iptv_all": dict(name="iptv-org Global", m3u="https://iptv-org.github.io/iptv/index.m3u",
+                     desc="iptv-org: todo el mundo (miles de canales; pesado para equipos pequeños)"),
+    "freetv": dict(name="Free-TV", m3u="https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+                   desc="Free-TV: lista curada, enlaces estables y en HD"),
+}
+
+
+def job_dispatcharr_lists(user, password, wanted):
+    """Register the chosen playlists (and meowtv's guide) in Dispatcharr through
+    its REST API: JWT login with the admin account created in Dispatcharr's
+    first-run page. meowtv shares the stack network, so Dispatcharr reaches it
+    as http://meowtv:8080. Credentials are used once and not stored."""
+    s = load_settings()
+    base = f"http://127.0.0.1:{int(s['ports']['DISPATCHARR_PORT'])}/api"
+    wanted = [w for w in wanted if w in IPTV_LISTS]
+    if not wanted:
+        log("No has marcado ninguna lista.")
+        return False
+    try:
+        tok = api("POST", base + "/accounts/token/", body={"username": user, "password": password})["access"]
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            log("!! Dispatcharr: demasiados intentos de login seguidos; espera un minuto y repite.")
+        else:
+            log(f"!! Dispatcharr rechazó el login ({e.code}). ¿Creaste ya el usuario admin en su web?")
+        return False
+    except (urllib.error.URLError, OSError, KeyError) as e:
+        log(f"!! Dispatcharr no responde: {e}")
+        return False
+
+    def call(method, path, body=None):
+        req = urllib.request.Request(base + path, method=method,
+                                     data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"Authorization": f"Bearer {tok}", "Accept": "application/json",
+                                              "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read()
+            return json.loads(raw) if raw.strip() else None
+
+    def listing(path):
+        data = call("GET", path)
+        return data.get("results", []) if isinstance(data, dict) else (data or [])
+
+    try:
+        accounts = {a.get("server_url") for a in listing("/m3u/accounts/")}
+        sources = {e.get("url") for e in listing("/epg/sources/")}
+        for key in wanted:
+            lst = IPTV_LISTS[key]
+            if lst["m3u"] in accounts:
+                log(f"   {lst['name']}: ya estaba")
+            else:
+                call("POST", "/m3u/accounts/", {"name": lst["name"], "server_url": lst["m3u"], "account_type": "STD",
+                                                "refresh_interval": 12, "is_active": True})
+                log(f"   {lst['name']}: M3U añadida ({lst['m3u']}), se refresca cada 12 h")
+            if lst.get("epg") and lst["epg"] not in sources:
+                call("POST", "/epg/sources/", {"name": lst["name"], "source_type": "xmltv", "url": lst["epg"],
+                                               "refresh_interval": 12, "is_active": True})
+                log(f"   {lst['name']}: EPG añadido ({lst['epg']})")
+    except urllib.error.HTTPError as e:
+        log(f"!! Dispatcharr: {e.code} {e.read().decode(errors='replace')[:300]}")
+        return False
+    log("Siguiente paso: en Dispatcharr crea los canales desde los grupos de cada lista "
+        "(los de meowtv se emparejan solos con su EPG).")
+    return True
 
 
 def _bazarr_post(base, key, form):
@@ -697,6 +870,258 @@ def job_samba(user, password, shares):
     log(f"Compartidas: {', '.join(shares) or '(ninguna)'} -> \\\\{host_ip()}\\<nombre>")
     rc = run_logged(["systemctl", "reload-or-restart", "smbd"])
     return rc == 0
+
+
+# --------------------------------------------------------------------------
+# Telegram bot (long polling, stdlib only; runs inside this service)
+# --------------------------------------------------------------------------
+TG_API = os.environ.get("MEIMEIOS_TELEGRAM_API", "https://api.telegram.org")
+BOT_HELP = ("Comandos:\n"
+            "/estado - memoria, disco y apps\n"
+            "/apps - apps activadas y su estado\n"
+            "/reiniciar <app> - reinicia una app (p. ej. /reiniciar sonarr)\n"
+            "/desplegar <media|nas> - aplica la configuración de un stack\n"
+            "/buscar <título> - busca en Jellyseerr y pide una peli o serie\n"
+            "/ayuda - esta ayuda")
+
+
+TG_OFFSET_FILE = os.path.join(ETC, "telegram-offset")
+
+
+class TelegramBot:
+    def __init__(self):
+        self.info = {"running": False, "username": None, "error": None}
+        self._offset = self._load_offset()
+        self._token = None
+
+    # Telegram only forgets an update once getUpdates is called with a later
+    # offset; keep ours on disk so a restart doesn't replay the last batch
+    # (a replayed /reiniciar or /desplegar would run twice)
+    @staticmethod
+    def _load_offset():
+        try:
+            return int(open(TG_OFFSET_FILE).read().strip())
+        except (OSError, ValueError):
+            return 0
+
+    def _save_offset(self):
+        try:
+            with open(TG_OFFSET_FILE, "w") as f:
+                f.write(str(self._offset))
+        except OSError:
+            pass
+
+    # --- low level ---
+    def call(self, method, token=None, timeout=35, **params):
+        token = token or load_settings()["telegram_token"]
+        data = json.dumps(params).encode()
+        req = urllib.request.Request(f"{TG_API}/bot{token}/{method}", data=data, method="POST",
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            res = json.loads(r.read())
+        if not res.get("ok"):
+            raise RuntimeError(res.get("description", "Telegram error"))
+        return res["result"]
+
+    def send(self, chat, text, **extra):
+        try:
+            self.call("sendMessage", chat_id=chat, text=text[:4000], timeout=15, **extra)
+        except Exception as e:
+            self.info["error"] = f"sendMessage: {e}"
+
+    def notify(self, text):
+        s = load_settings()
+        if not s["telegram_token"]:
+            return
+        for chat in s["telegram_chats"]:
+            threading.Thread(target=self.send, args=(chat, f"meimeios: {text}"), daemon=True).start()
+
+    # --- loop ---
+    def run(self):
+        while True:
+            token = load_settings()["telegram_token"]
+            if not token:
+                self.info.update(running=False, username=None, error=None)
+                time.sleep(5)
+                continue
+            try:
+                if token != self._token:
+                    me = self.call("getMe", token=token, timeout=15)
+                    if self._token is not None:   # a different bot: its update ids start over
+                        self._offset = 0
+                        self._save_offset()
+                    self._token = token
+                    self.info.update(username=me.get("username"), error=None)
+                self.info["running"] = True
+                updates = self.call("getUpdates", token=token, offset=self._offset, timeout=35,
+                                    allowed_updates=["message", "callback_query"])
+                for u in updates:
+                    self._offset = u["update_id"] + 1
+                    self._save_offset()   # before handling: never run a command twice
+                    try:
+                        self.handle(u)
+                    except Exception as e:   # one bad update must not stop the bot
+                        self.info["error"] = f"update: {e}"
+            except Exception as e:
+                self.info.update(running=False, error=str(e))
+                self._token = None if "Unauthorized" in str(e) or "Not Found" in str(e) else self._token
+                time.sleep(15)
+
+    # --- handlers ---
+    def handle(self, u):
+        s = load_settings()
+        if "callback_query" in u:
+            q = u["callback_query"]
+            chat = q["message"]["chat"]["id"]
+            try:
+                self.call("answerCallbackQuery", callback_query_id=q["id"], timeout=10)
+            except Exception:
+                pass
+            if chat in s["telegram_chats"] and q.get("data", "").startswith("req:"):
+                _, kind, mid = q["data"].split(":", 2)
+                self.send(chat, seerr_request(kind, int(mid)))
+            return
+        msg = u.get("message") or {}
+        chat, text = msg.get("chat", {}).get("id"), (msg.get("text") or "").strip()
+        if not chat or not text.startswith("/"):
+            return
+        cmd, _, arg = text.partition(" ")
+        cmd, arg = cmd.split("@")[0].lower(), arg.strip()
+        linked = chat in s["telegram_chats"]
+        if cmd == "/vincular":
+            if linked:
+                self.send(chat, "Este chat ya está vinculado.\n\n" + BOT_HELP)
+            elif arg and hmac.compare_digest(arg, s["telegram_pair_code"]):
+                with _lock:
+                    s = load_settings()
+                    s["telegram_chats"] = sorted(set(s["telegram_chats"]) | {chat})
+                    s["telegram_pair_code"] = f"{secrets.randbelow(10**6):06d}"   # one use
+                    save_settings(s)
+                self.send(chat, "Vinculado. Recibirás los avisos del servidor aquí.\n\n" + BOT_HELP)
+            else:
+                time.sleep(1)
+                self.send(chat, "Código incorrecto. Míralo en meimeios setup -> Conectar -> Telegram.")
+            return
+        if not linked:
+            self.send(chat, "Hola. Para usar este bot, vincúlalo con /vincular <código> "
+                            "(el código está en meimeios setup -> Conectar -> Telegram).")
+            return
+        if cmd in ("/start", "/ayuda", "/help"):
+            self.send(chat, BOT_HELP)
+        elif cmd == "/estado":
+            self.send(chat, bot_status_text())
+        elif cmd == "/apps":
+            self.send(chat, bot_apps_text())
+        elif cmd == "/reiniciar":
+            self.send(chat, bot_restart(arg.lower()))
+        elif cmd == "/desplegar":
+            if arg not in STACKS:
+                self.send(chat, "Uso: /desplegar media  o  /desplegar nas")
+            elif start_job(f"Desplegar {arg}", job_deploy, arg):
+                self.send(chat, f"Desplegando {arg}; te aviso al terminar.")
+            else:
+                self.send(chat, "Ya hay una tarea en marcha.")
+        elif cmd == "/buscar":
+            if not arg:
+                self.send(chat, "Uso: /buscar <título>")
+                return
+            text, buttons = seerr_search(arg)
+            extra = {"reply_markup": {"inline_keyboard": buttons}} if buttons else {}
+            self.send(chat, text, **extra)
+        else:
+            self.send(chat, "No conozco ese comando.\n\n" + BOT_HELP)
+
+
+def bot_status_text():
+    st = state()
+    lines = [f"meimeios {st['version']} ({st['edition_name']}) - {st['ip']}"]
+    if st["memory"]:
+        lines.append(f"RAM: {st['memory']['available'] / 2**30:.1f} GB libres de {st['memory']['total'] / 2**30:.1f} GB")
+    if st["disk"]:
+        lines.append(f"{st['disk']['path']}: {st['disk']['free'] / 2**30:.0f} GB libres de {st['disk']['total'] / 2**30:.0f} GB")
+    on = [a for a in st["apps"] if a["enabled"]]
+    up = sum(a["status"] == "running" for a in on)
+    lines.append(f"Apps: {up}/{len(on)} en marcha" + ("" if st["docker"] else " (Docker parado)"))
+    down = [a["name"] for a in on if a["status"] != "running"]
+    if down:
+        lines.append("Paradas: " + ", ".join(down))
+    return "\n".join(lines)
+
+
+def bot_apps_text():
+    st = state()
+    mark = {"running": "OK", "partial": "a medias", "stopped": "PARADA", "absent": "sin desplegar"}
+    on = [a for a in st["apps"] if a["enabled"]]
+    if not on:
+        return "No hay apps activadas."
+    return "\n".join(f"{a['name']}: {mark.get(a['status'], a['status'])} (:{a['port']})" for a in on)
+
+
+def bot_restart(app):
+    if app not in APP_BY_ID:
+        return "Uso: /reiniciar <app>. Apps: " + ", ".join(APP_BY_ID)
+    names = CONTAINERS.get(app, [app])
+    p = subprocess.run(["docker", "restart", *names], capture_output=True, text=True, timeout=120)
+    return f"{APP_BY_ID[app]['name']} reiniciada." if p.returncode == 0 else f"No se pudo: {p.stderr.strip()[:300]}"
+
+
+# --- Jellyseerr (search + request) -------------------------------------------
+def seerr_base_key():
+    s = load_settings()
+    try:
+        cfg = json.load(open(os.path.join(s["data_root"].rstrip("/"), "AppData/jellyseerr/settings.json")))
+        key = cfg["main"]["apiKey"]
+    except (OSError, ValueError, KeyError):
+        return None, None
+    return f"http://127.0.0.1:{int(s['ports']['JELLYSEERR_PORT'])}/api/v1", key
+
+
+def seerr_search(query):
+    base, key = seerr_base_key()
+    if not key:
+        return "Jellyseerr no está listo (actívalo y completa su asistente inicial).", None
+    try:
+        res = api("GET", f"{base}/search?query={urllib.parse.quote(query)}&page=1&language=es", key)
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            return ("Jellyseerr aún no está configurado: abre su web, completa el asistente "
+                    "(conéctalo a Jellyfin, Sonarr y Radarr) y vuelve a probar."), None
+        return f"Jellyseerr devolvió {e.code}.", None
+    except Exception as e:
+        return f"Jellyseerr no responde: {e}", None
+    items = [r for r in res.get("results", []) if r.get("mediaType") in ("movie", "tv")][:5]
+    if not items:
+        return f"Nada encontrado para «{query}».", None
+    status = {2: "pendiente", 3: "descargando", 4: "parcial", 5: "disponible"}
+    lines, buttons = [], []
+    for r in items:
+        title = r.get("title") or r.get("name") or "?"
+        year = (r.get("releaseDate") or r.get("firstAirDate") or "")[:4]
+        kind = "Peli" if r["mediaType"] == "movie" else "Serie"
+        st = status.get((r.get("mediaInfo") or {}).get("status"))
+        lines.append(f"{kind}: {title} ({year or '?'})" + (f" - {st}" if st else ""))
+        if not st:
+            buttons.append([{"text": f"Pedir {title[:40]} ({year})", "callback_data": f"req:{r['mediaType']}:{r['id']}"}])
+    return "\n".join(lines), buttons
+
+
+def seerr_request(kind, media_id):
+    base, key = seerr_base_key()
+    if not key:
+        return "Jellyseerr no está listo."
+    body = {"mediaType": kind, "mediaId": media_id}
+    if kind == "tv":
+        body["seasons"] = "all"
+    try:
+        api("POST", f"{base}/request", key, body)
+        return "Pedido. Sonarr/Radarr se encargan; te avisarán al descargarlo."
+    except urllib.error.HTTPError as e:
+        return f"Jellyseerr no aceptó la petición ({e.code}): {e.read().decode(errors='replace')[:200]}"
+    except Exception as e:
+        return f"Jellyseerr no responde: {e}"
+
+
+BOT = TelegramBot()
 
 
 # --------------------------------------------------------------------------
@@ -814,6 +1239,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": False, "error": "Mínimo 6 caracteres"}, 400)
             write_password(pw)
             return self.send_json({"ok": True})
+        if path == "/api/telegram":
+            with _lock:
+                s = load_settings()
+                if b.get("unlink"):
+                    s["telegram_chats"] = []
+                if "token" in b:
+                    tok = str(b["token"]).strip()
+                    if tok and not re.fullmatch(r"\d{5,}:[A-Za-z0-9_-]{30,}", tok):
+                        return self.send_json({"ok": False, "error": "Ese no parece un token de @BotFather (123456:ABC...)"}, 400)
+                    if tok != s["telegram_token"]:
+                        s["telegram_token"] = tok
+                        s["telegram_chats"] = []   # new bot, link again
+                save_settings(s)
+            return self.send_json({"ok": True})
+        if path == "/api/telegram/test":
+            s = load_settings()
+            if not s["telegram_chats"]:
+                return self.send_json({"ok": False, "error": "Aún no hay ningún chat vinculado"}, 400)
+            BOT.notify("mensaje de prueba desde meimeios setup")
+            return self.send_json({"ok": True})
         if path == "/api/settings":
             with _lock:
                 s = load_settings()
@@ -823,6 +1268,16 @@ class Handler(BaseHTTPRequestHandler):
                 for k in ("puid", "pgid"):
                     if k in b:
                         s[k] = int(b[k])
+                for k in ("low_memory", "legacy_cpu"):
+                    if k in b:
+                        s[k] = bool(b[k])
+                if "jellyfin_url" in b:
+                    url = str(b["jellyfin_url"]).strip().rstrip("/")
+                    if url and not re.match(r"^https?://[^/\s]+", url):
+                        return self.send_json({"ok": False, "error": "URL de Jellyfin no válida (http://ip:8096)"}, 400)
+                    s["jellyfin_url"] = url
+                if str(b.get("jellyfin_api_key", "")).strip():   # empty = keep the stored key
+                    s["jellyfin_api_key"] = str(b["jellyfin_api_key"]).strip()
                 if "enabled" in b:
                     s["enabled"] = {st: [a for a in b["enabled"].get(st, []) if a in APP_BY_ID]
                                     for st in STACKS}
@@ -839,6 +1294,9 @@ class Handler(BaseHTTPRequestHandler):
             "/api/deploy": lambda: (f"Desplegar {b.get('stack')}", job_deploy, b.get("stack")),
             "/api/stop": lambda: (f"Parar {b.get('stack')}", job_stop, b.get("stack")),
             "/api/wire": lambda: ("Auto-conectar stack media", job_wire),
+            "/api/dispatcharr-lists": lambda: ("Añadir listas a Dispatcharr", job_dispatcharr_lists,
+                                               str(b.get("user", "")), str(b.get("password", "")),
+                                               [str(x) for x in b.get("lists", [])]),
             "/api/samba": lambda: ("Configurar Samba", job_samba, str(b.get("user", "")),
                                    str(b.get("password", "")), list(b.get("shares", []))),
         }
@@ -858,6 +1316,7 @@ def main():
     load_settings()
     for st in STACKS:
         write_env(st, load_settings())
+    threading.Thread(target=BOT.run, daemon=True).start()
     srv = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     print(f"meimeios-setup on :{PORT} (edition={edition()}, etc={ETC}, stacks={STACKS_DIR})", flush=True)
     srv.serve_forever()

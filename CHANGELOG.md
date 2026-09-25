@@ -10,9 +10,21 @@
     FlareSolverr, Jellyseerr, Dispatcharr.
   - **nas**: Immich, File Browser, Syncthing, Duplicati, Scrutiny, plus Samba on the host.
 
+- **companion** (`./build.sh companion`): light helper box for a Jellyfin on
+  another machine (*arr, qBittorrent, Jellyseerr, Dispatcharr), no CasaOS, low-RAM
+  mode (`stacks/media/lite.yml`), zram lz4 75 %.
+- **meowtv** (optional): meow.camera cat-feeder cams as IPTV channels for Dispatcharr.
+
 ### meimeios setup (`:8731`)
 - New web page to turn apps on/off, set paths/ports/time zone, deploy and stop
   stacks, create Samba shares and auto-connect the *arr stack. Python stdlib only.
+- Optional IPTV lists added to Dispatcharr in one click: meowtv, iptv-org (Spain
+  or global), Free-TV.
+- Telegram bot: token + `/vincular <code>`; `/estado`, `/apps`, `/reiniciar`,
+  `/desplegar`, `/buscar` (Jellyseerr requests), job alerts, and Sonarr/Radarr/
+  Lidarr notifications via auto-connect.
+- Remote Jellyfin: Sonarr/Radarr/Lidarr refresh its library after each import.
+- Fixed: apps switched off kept running after "Guardar y desplegar".
 
 ### CasaOS: offline install, fixes for the 2 install errors
 - CasaOS release tarballs are downloaded at build time and installed at first
@@ -28,6 +40,14 @@
   CasaOS dashboard; CasaOS' wallpaper picker offers Mei Mei photos as alternatives.
 - The meimeios app store is merged into CasaOS' built-in offline store, and its
   apps replace upstream apps with the same name.
+
+### Desktop
+- **M3U Editor + IPTV Player** ([SrJea/iptv-m3u-editor](https://github.com/SrJea/iptv-m3u-editor))
+  in the menu (Play & Inspect); data under `~/.local/share/meimeios/m3u-editor`.
+- Startup sound: Mei Mei's meow (seconds 2-3 of her YouTube Short), fetched at
+  build time; synthesized chime if the download fails.
+- Fixed: first-login app installer stopped at "Remote 'flathub' found in multiple
+  installations" (now installs per-user explicitly).
 
 ### Other
 - Desktop wallpaper slideshow is off by default (`MEIMEIOS_WALL_CYCLE=1` re-enables it).

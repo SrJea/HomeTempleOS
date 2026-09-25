@@ -14,12 +14,18 @@ case "$FLAVOR" in server|desktop) ;; *) echo "bad MEIMEIOS_FLAVOR=$FLAVOR" >&2; 
 MEIMEIOS_STACK="${MEIMEIOS_STACK:-}"
 if [ "$FLAVOR" = server ]; then
     MEIMEIOS_STACK="${MEIMEIOS_STACK:-media}"
-    case "$MEIMEIOS_STACK" in nas|media) ;; *) echo "bad MEIMEIOS_STACK=$MEIMEIOS_STACK (nas|media)" >&2; exit 2;; esac
+    case "$MEIMEIOS_STACK" in nas|media|companion) ;; *) echo "bad MEIMEIOS_STACK=$MEIMEIOS_STACK (nas|media|companion)" >&2; exit 2;; esac
     MEIMEIOS_ISO_SUFFIX="server-$MEIMEIOS_STACK"
+    # companion = light helper box: no CasaOS (its 6 Go services cost RAM a
+    # 2-4 GB machine needs); the setup page is the UI. MEIMEIOS_CASAOS=1 forces it.
+    if [ "$MEIMEIOS_STACK" = companion ]; then MEIMEIOS_CASAOS="${MEIMEIOS_CASAOS:-0}"; fi
 else
     MEIMEIOS_STACK=""
 fi
 EDITION="$FLAVOR${MEIMEIOS_STACK:+-$MEIMEIOS_STACK}"
+MEIMEIOS_CASAOS="${MEIMEIOS_CASAOS:-1}"
+# companion runs the media compose stack (lite settings are the setup page's job)
+STACK_DIR="$MEIMEIOS_STACK"; [ "$STACK_DIR" = companion ] && STACK_DIR=media
 
 export MEIMEIOS_NAME MEIMEIOS_PRETTY MEIMEIOS_VERSION MEIMEIOS_CODENAME \
        MEIMEIOS_SUITE MEIMEIOS_MIRROR MEIMEIOS_MIRROR_SECURITY \
@@ -56,6 +62,8 @@ need_pkgs=(live-build debootstrap squashfs-tools xorriso isolinux syslinux-commo
           dosfstools ca-certificates curl wget git rsync imagemagick jq
           apt-transport-https gnupg fonts-comic-neue sox)
 [ "${MEIMEIOS_PREBAKE_IMAGES:-0}" = 1 ] && need_pkgs+=(skopeo)
+# desktop startup sound: clip fetched with yt-dlp (python3) and cut with ffmpeg
+[ "$FLAVOR" = desktop ] && need_pkgs+=(ffmpeg python3)
 missing=()
 for p in "${need_pkgs[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
 if ((${#missing[@]})); then
@@ -91,15 +99,27 @@ mkdir -p "$WORK/config/includes.chroot/opt/meimeios/first-boot" \
          "$WORK/config/includes.chroot/usr/share/meimeios/docs"
 [ -d "$REPO_DIR/first-boot" ] && rsync -a "$REPO_DIR/first-boot/" "$WORK/config/includes.chroot/opt/meimeios/first-boot/"
 [ -d "$REPO_DIR/docs" ]       && rsync -a "$REPO_DIR/docs/"       "$WORK/config/includes.chroot/usr/share/meimeios/docs/"
+if [ "$FLAVOR" = desktop ] && [ -d "$REPO_DIR/apps" ]; then
+    # desktop GUI apps shipped from this repo (M3U Editor + IPTV Player)
+    mkdir -p "$WORK/config/includes.chroot/opt/meimeios/apps"
+    rsync -a --exclude __pycache__ "$REPO_DIR/apps/" "$WORK/config/includes.chroot/opt/meimeios/apps/"
+fi
 if [ "$FLAVOR" = server ]; then
     OPT="$WORK/config/includes.chroot/opt/meimeios"
-    mkdir -p "$OPT/casaos" "$OPT/stacks" "$OPT/setup"
-    rsync -a "$REPO_DIR/casaos-fork/" "$OPT/casaos/"
-    rsync -a "$REPO_DIR/stacks/"      "$OPT/stacks/"
-    rsync -a "$REPO_DIR/setup-app/"   "$OPT/setup/"
+    mkdir -p "$OPT/stacks" "$OPT/setup"
+    rsync -a --exclude __pycache__ "$REPO_DIR/stacks/"    "$OPT/stacks/"
+    rsync -a --exclude __pycache__ "$REPO_DIR/setup-app/" "$OPT/setup/"
+
+    if [ "$MEIMEIOS_CASAOS" != 1 ]; then
+        echo "==> casaos: not included in this edition"
+        rm -f "$WORK/config/includes.chroot/etc/systemd/system/meimeios-casaos-firstboot.service"
+    else
+        mkdir -p "$OPT/casaos"
+        rsync -a "$REPO_DIR/casaos-fork/" "$OPT/casaos/"
+    fi
 
     # CasaOS is installed on first boot from these files - no network needed
-    if [ "${MEIMEIOS_CASAOS_OFFLINE:-1}" = 1 ]; then
+    if [ "$MEIMEIOS_CASAOS" = 1 ] && [ "${MEIMEIOS_CASAOS_OFFLINE:-1}" = 1 ]; then
         echo "==> casaos: staging release packages for offline install"
         "$REPO_DIR/casaos-fork/fetch-casaos.sh" "$OPT/casaos/pkg" \
             || { echo "FATAL: could not fetch CasaOS packages (MEIMEIOS_CASAOS_OFFLINE=0 to install online at first boot instead)" >&2; exit 1; }
@@ -109,8 +129,9 @@ if [ "$FLAVOR" = server ]; then
     if [ "${MEIMEIOS_PREBAKE_IMAGES:-0}" = 1 ]; then
         echo "==> images: prebaking $MEIMEIOS_STACK stack images"
         mkdir -p "$OPT/images"
-        sed -n 's/^[[:space:]]*image:[[:space:]]*//p' "$REPO_DIR/stacks/$MEIMEIOS_STACK/compose.yml" \
-            | sed 's/\${IMMICH_VERSION:-\([^}]*\)}/\1/' | sort -u | while read -r img; do
+        # meimeios/* images are built locally (meowtv), not pulled
+        sed -n 's/^[[:space:]]*image:[[:space:]]*//p' "$REPO_DIR/stacks/$STACK_DIR/compose.yml" \
+            | sed 's/\${IMMICH_VERSION:-\([^}]*\)}/\1/' | grep -v '^meimeios/' | sort -u | while read -r img; do
             f="$OPT/images/$(echo "$img" | tr '/:@' '___').tar"
             echo "   $img"
             skopeo copy --quiet "docker://$img" "docker-archive:$f:$img" \
@@ -128,6 +149,7 @@ cat > /etc/meimeios/build.env <<'ENV'
 MEIMEIOS_FLAVOR=$FLAVOR
 MEIMEIOS_EDITION=$EDITION
 MEIMEIOS_STACK=$MEIMEIOS_STACK
+MEIMEIOS_CASAOS=$MEIMEIOS_CASAOS
 MEIMEIOS_VERSION=${MEIMEIOS_VERSION:-2.0.0}
 MEIMEIOS_CODENAME=${MEIMEIOS_CODENAME:-birthday-girl}
 MEIMEIOS_FMHY_PORT=${MEIMEIOS_FMHY_PORT:-8730}

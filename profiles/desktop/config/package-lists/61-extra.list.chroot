@@ -54,3 +54,13 @@ kodi
 # --- helpers used by scripts / vrecord ---
 xmlstarlet
 gnuplot
+# M3U Editor + IPTV Player (apps/iptv-m3u-editor): PyQt6 + QtMultimedia
+# (FFmpeg backend), casting, QR codes; ffmpeg/ffprobe are already in the core
+python3-pyqt6
+python3-pyqt6.qtmultimedia
+libqt6multimedia6
+python3-pychromecast
+python3-qrcode
+python3-pil
+python3-psutil
+python3-requests

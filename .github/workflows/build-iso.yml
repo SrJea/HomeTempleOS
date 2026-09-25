@@ -11,8 +11,8 @@ on:
   workflow_dispatch:
     inputs:
       editions:
-        description: "editions to build (JSON list of nas / media / desktop)"
-        default: '["nas", "media", "desktop"]'
+        description: "editions to build (JSON list of nas / media / companion / desktop)"
+        default: '["nas", "media", "companion", "desktop"]'
   push:
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON(github.event.inputs.editions || '["nas", "media", "desktop"]') }}
+        edition: ${{ fromJSON(github.event.inputs.editions || '["nas", "media", "companion", "desktop"]') }}
     steps:
       - name: free disk space
         run: |

@@ -45,7 +45,7 @@ cat > /usr/share/meimeios/motd <<EOF
   meimeios - media ripping & preservation
   edition : ${EDITION}      version : ${VER} (${CODENAME})
   setup   : http://<this-host>:8731   (apps, paths, Samba, *arr auto-connect)
-  dashboard: http://<this-host>        (CasaOS, installed offline on first boot)
+$( [ "${MEIMEIOS_CASAOS:-1}" = 1 ] && echo "  dashboard: http://<this-host>        (CasaOS, installed offline on first boot)" )
   docs    : /usr/share/meimeios/docs     fmhy : http://localhost:${MEIMEIOS_FMHY_PORT:-8730}
   logs    : /var/log/meimeios-firstboot.log  /var/log/meimeios-casaos.log
 

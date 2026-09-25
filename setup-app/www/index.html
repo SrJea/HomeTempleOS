@@ -56,6 +56,35 @@
           Ejecútalo después de desplegar; se puede repetir sin duplicar nada.</p>
         <button class="btn primary" id="wireBtn">Auto-conectar</button>
         <p class="muted" id="qbitPw"></p>
+        <p class="muted" id="jfHint"></p>
+      </div>
+      <div class="card" id="iptvCard">
+        <h2>IPTV: listas para Dispatcharr</h2>
+        <p class="muted" id="iptvHint"></p>
+        <form id="listsForm" hidden>
+          <fieldset class="checks" id="iptvLists"><legend>Listas opcionales (marca las que quieras)</legend></fieldset>
+          <div class="grid2">
+            <label>Usuario admin de Dispatcharr<input name="user" required autocomplete="username"></label>
+            <label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
+            <div><button class="btn primary" type="submit">Añadir a Dispatcharr</button></div>
+          </div>
+        </form>
+        <p class="muted" id="meowHint"></p>
+      </div>
+      <div class="card">
+        <h2>Bot de Telegram</h2>
+        <p class="muted">1. Crea un bot con <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> (<code>/newbot</code>) y pega aquí su token.
+          2. Escríbele al bot el comando de vinculación que aparece abajo. Solo los chats vinculados pueden usarlo.</p>
+        <form id="tgForm" class="grid2">
+          <label>Token del bot<input name="token" type="password" autocomplete="off" placeholder="123456789:AA..."></label>
+          <div><button class="btn primary" type="submit">Guardar token</button></div>
+        </form>
+        <p id="tgState" class="muted"></p>
+        <div class="stack-actions" id="tgActions" hidden>
+          <button class="btn small" id="tgTest">Enviar prueba</button>
+          <button class="btn small" id="tgUnlink">Desvincular chats</button>
+          <button class="btn small" id="tgRemove">Quitar bot</button>
+        </div>
       </div>
       <div class="card">
         <h2>NAS: carpetas compartidas (Samba)</h2>
@@ -80,6 +109,18 @@
           <label>PUID<input name="puid" type="number" min="0"></label>
           <label>PGID<input name="pgid" type="number" min="0"></label>
           <label>Contraseña web de Duplicati<input name="duplicati_password"></label>
+        </div>
+        <fieldset class="checks">
+          <legend>Rendimiento</legend>
+          <label><input type="checkbox" name="low_memory"> Modo ligero (equipos de 2-4 GB, DDR3): menos procesos y memoria limitada por app</label>
+          <label><input type="checkbox" name="legacy_cpu"> CPU antigua (anterior a ~2011, sin AVX): Dispatcharr usa NumPy compatible</label>
+        </fieldset>
+        <h2>Jellyfin</h2>
+        <p class="muted">Si Jellyfin corre en otra máquina, pon su dirección y una API key (Jellyfin → Panel → Claves API).
+          Auto-conectar hará que Sonarr, Radarr y Lidarr le pidan refrescar la biblioteca tras cada descarga.</p>
+        <div class="grid2">
+          <label>URL de Jellyfin<input name="jellyfin_url" placeholder="http://192.168.1.20:8096"></label>
+          <label>API key de Jellyfin<input name="jellyfin_api_key" type="password" autocomplete="off" placeholder="(sin cambios)"></label>
         </div>
         <p class="muted">Dentro de la carpeta de datos se crean <code>Media/</code>, <code>Downloads/</code>,
           <code>Photos/</code>, <code>Documents/</code>, <code>Backups/</code> y <code>AppData/</code>.</p>

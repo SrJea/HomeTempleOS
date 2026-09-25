@@ -36,8 +36,9 @@ async function load() {
   try { S = await call("/api/state"); } catch { return; }
   $("#app").hidden = false;
   $("#ver").textContent = [S.version, S.codename && `“${S.codename.replace(/-/g, " ")}”`].filter(Boolean).join(" ");
-  $("#sub").textContent = `edición ${S.stacks[S.edition].name} · configuración del servidor`;
+  $("#sub").textContent = `edición ${S.edition_name} · configuración del servidor`;
   const facts = [`IP <b>${esc(S.ip)}</b>`];
+  if (S.memory) facts.push(`RAM: <b>${fmtBytes(S.memory.available)}</b> libres de ${fmtBytes(S.memory.total)}`);
   if (S.disk) facts.push(`${esc(S.disk.path)}: <b>${fmtBytes(S.disk.free)}</b> libres de ${fmtBytes(S.disk.total)}`);
   facts.push(S.docker ? "Docker <b>OK</b>" : "Docker <b>parado</b>");
   $("#facts").innerHTML = facts.map((f) => `<span class="fact">${f}</span>`).join("");
@@ -50,12 +51,12 @@ async function load() {
 
 function renderStacks() {
   // edition's own stack first
-  const order = Object.keys(S.stacks).sort((a, b) => (a === S.edition ? -1 : b === S.edition ? 1 : 0));
+  const order = Object.keys(S.stacks).sort((a, b) => (a === S.edition_stack ? -1 : b === S.edition_stack ? 1 : 0));
   $("#stacks").innerHTML = order.map((st) => {
     const apps = S.apps.filter((a) => a.stack === st);
     return `<div class="card" data-stack="${st}">
       <div class="stack-head">
-        <div><h2>${esc(S.stacks[st].name)}${st === S.edition ? "" : ' <span class="muted" style="font-size:.8em">(opcional)</span>'}</h2>
+        <div><h2>${esc(S.stacks[st].name)}${st === S.edition_stack ? "" : ' <span class="muted" style="font-size:.8em">(opcional)</span>'}</h2>
           <p class="muted">${esc(S.stacks[st].desc)}</p></div>
         <div class="stack-actions">
           <button class="btn primary" data-deploy="${st}">Guardar y desplegar</button>
@@ -110,7 +111,12 @@ $("#stacks").addEventListener("click", async (e) => {
 function renderSettings() {
   const f = $("#setForm");
   if (f.contains(document.activeElement)) return;
-  for (const [k, v] of Object.entries(S.settings)) if (f.elements[k]) f.elements[k].value = v;
+  for (const [k, v] of Object.entries(S.settings)) {
+    const el = f.elements[k];
+    if (!el) continue;
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v;
+  }
+  f.elements.jellyfin_api_key.placeholder = S.jellyfin_api_key_set ? "(guardada, sin cambios)" : "sin configurar";
   $("#ports").innerHTML = S.apps.map((a) =>
     `<label>${esc(a.name)}<input type="number" min="1" max="65535" name="port:${a.port_var}" value="${a.port}"></label>`).join("");
 }
@@ -121,6 +127,7 @@ $("#setForm").addEventListener("submit", async (e) => {
   for (const el of f.elements) {
     if (!el.name) continue;
     if (el.name.startsWith("port:")) body.ports[el.name.slice(5)] = Number(el.value);
+    else if (el.type === "checkbox") body[el.name] = el.checked;
     else body[el.name] = el.value;
   }
   try { await call("/api/settings", body); $("#setMsg").textContent = "Guardado. Vuelve a desplegar para aplicarlo."; load(); }
@@ -134,6 +141,43 @@ $("#pwForm").addEventListener("submit", async (e) => {
 });
 
 function renderConnect() {
+  const app = (id) => S.apps.find((a) => a.id === id) || {};
+  const host = location.hostname;
+  const jf = S.settings.jellyfin_url;
+  $("#jfHint").innerHTML = jf
+    ? `Jellyfin: <code>${esc(jf)}</code> ${S.jellyfin_api_key_set ? "(con API key)" : "— falta la API key en Ajustes"}.`
+    : (app("jellyfin").enabled ? "" : "Sin Jellyfin configurado: ponlo en Ajustes para que se refresque solo tras cada descarga.");
+  const d = app("dispatcharr"), m = app("meowtv");
+  $("#iptvCard").hidden = !d.enabled && !m.enabled;
+  $("#iptvHint").innerHTML = d.enabled
+    ? `En Jellyfin → Panel → TV en directo añade un sintonizador <b>M3U</b> con
+       <code>http://${esc(host)}:${d.port}/output/m3u</code> y una guía <b>XMLTV</b> con
+       <code>http://${esc(host)}:${d.port}/output/epg</code> (o un sintonizador HDHomeRun en
+       <code>http://${esc(host)}:${d.port}/hdhr/</code>).`
+    : "";
+  const dReady = d.enabled && d.status === "running";
+  $("#listsForm").hidden = !dReady;
+  const lbox = $("#iptvLists");
+  if (!lbox.querySelector("input")) {
+    lbox.insertAdjacentHTML("beforeend", Object.entries(S.iptv_lists).map(([k, l]) =>
+      `<label title="${esc(l.m3u)}"><input type="checkbox" name="list" value="${k}"> ${esc(l.desc)}</label>`).join(""));
+  }
+  const meowBox = lbox.querySelector('input[value="meowtv"]');
+  if (meowBox) { meowBox.disabled = !(m.enabled && m.status === "running"); if (meowBox.disabled) meowBox.checked = false; }
+  $("#meowHint").innerHTML = !dReady
+    ? "Despliega Dispatcharr para añadirle listas desde aquí."
+    : `Usa el usuario admin que creaste en la web de Dispatcharr (no se guarda).` +
+      (m.enabled ? ` Estado de meowtv: <a href="http://${esc(host)}:${m.port}/" target="_blank" rel="noopener">:${m.port}</a>`
+                 : " La lista de gatos necesita la app meowtv (desactivada; actívala en Apps).");
+  const tg = S.telegram;
+  $("#tgActions").hidden = !tg.configured;
+  $("#tgForm").elements.token.placeholder = tg.configured ? "(guardado; pega otro para cambiarlo)" : "123456789:AA...";
+  $("#tgState").innerHTML = !tg.configured ? "Sin bot configurado."
+    : `Bot ${tg.username ? `<b>@${esc(tg.username)}</b>` : ""} ${tg.running ? "conectado" : "sin conexión"}` +
+      (tg.error ? ` <span class="err">(${esc(tg.error)})</span>` : "") +
+      `. Chats vinculados: <b>${tg.chats}</b>. Para vincular otro, envíale:
+       <code>/vincular ${esc(tg.pair_code)}</code>` +
+      (tg.chats ? ". Pulsa Auto-conectar para que Sonarr/Radarr/Lidarr avisen por aquí." : "");
   $("#qbitPw").innerHTML = S.qbit_password
     ? `Contraseña temporal de qBittorrent (usuario <code>admin</code>): <code>${esc(S.qbit_password)}</code> — cámbiala en su web.`
     : "";
@@ -158,6 +202,35 @@ $("#smbForm").addEventListener("submit", async (e) => {
       shares: $$("input[name=share]:checked", f).map((i) => i.value) });
     f.elements.password.value = "";
   } catch (err) { if (err.message !== "auth") alert(err.message); }
+});
+
+$("#listsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const lists = $$("input[name=list]:checked", f).map((i) => i.value);
+  if (!lists.length) { alert("Marca al menos una lista."); return; }
+  try {
+    await startJob("/api/dispatcharr-lists", { user: f.elements.user.value, password: f.elements.password.value, lists });
+    f.elements.password.value = "";
+  } catch (err) { if (err.message !== "auth") alert(err.message); }
+});
+
+$("#tgForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const t = e.target.elements.token.value.trim();
+  if (!t) return;
+  try { await call("/api/telegram", { token: t }); e.target.reset(); load(); } catch (err) { if (err.message !== "auth") alert(err.message); }
+});
+$("#tgTest").addEventListener("click", async () => {
+  try { await call("/api/telegram/test", {}); alert("Enviado."); } catch (err) { if (err.message !== "auth") alert(err.message); }
+});
+$("#tgUnlink").addEventListener("click", async () => {
+  if (!confirm("¿Desvincular todos los chats? Tendrán que volver a enviar /vincular.")) return;
+  try { await call("/api/telegram", { unlink: true }); load(); } catch (err) { if (err.message !== "auth") alert(err.message); }
+});
+$("#tgRemove").addEventListener("click", async () => {
+  if (!confirm("¿Quitar el bot? Se borra el token.")) return;
+  try { await call("/api/telegram", { token: "" }); load(); } catch (err) { if (err.message !== "auth") alert(err.message); }
 });
 
 $("#wireBtn").addEventListener("click", async () => {
