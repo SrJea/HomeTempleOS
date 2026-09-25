@@ -2,14 +2,14 @@
 
 ## 2.0.0 — “Birthday girl”
 
-### Server: two editions
-- `./build.sh nas` and `./build.sh media` replace the single `server` target
-  (`./build.sh server` now builds both). ISOs: `meimeios-2.0.0-server-{nas,media}-amd64.iso`.
+### Server: three editions
+- `./build.sh nas`, `./build.sh media` and `./build.sh companion` replace the single
+  `server` target (`./build.sh server` now builds all three).
+  ISOs: `meimeios-2.0.0-server-{nas,media,companion}-amd64.iso`.
 - New docker compose stacks in `stacks/`:
   - **media**: Jellyfin, Sonarr, Radarr, Lidarr, Prowlarr, Bazarr, qBittorrent,
     FlareSolverr, Jellyseerr, Dispatcharr.
   - **nas**: Immich, File Browser, Syncthing, Duplicati, Scrutiny, plus Samba on the host.
-
 - **companion** (`./build.sh companion`): light helper box for a Jellyfin on
   another machine (*arr, qBittorrent, Jellyseerr, Dispatcharr), no CasaOS, low-RAM
   mode (`stacks/media/lite.yml`), zram lz4 75 %.

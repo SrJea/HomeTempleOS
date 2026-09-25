@@ -20,16 +20,34 @@ Free-TV) and a **Telegram bot** (status, restarts, Jellyseerr requests, alerts).
 
 Architecture: **amd64 only**. Output: a hybrid BIOS+UEFI ISO you can `dd` to USB or install.
 
+## What's new in 2.0 (from 0.1.0 “bunny”)
+
+- **Three server editions** instead of one: `nas`, `media` and the new
+  lightweight `companion` for old DDR3 PCs that feed a Jellyfin elsewhere.
+- **CasaOS installs offline** (baked into the ISO at build time); both first-boot
+  install errors (`Download failed`, `Dependency samba installation failed`) fixed.
+- **meimeios setup** web page (`:8731`): apps on/off, deploy, Samba shares,
+  one-click *arr auto-connect, remote Jellyfin refresh, low-RAM mode.
+- **IPTV**: optional meowtv (cat-feeder cams) and public lists (iptv-org, Free-TV)
+  added to Dispatcharr in one click.
+- **Telegram bot**: paste the token, link your chat, then check status, restart
+  apps, deploy and request movies/series from the phone; *arr alerts.
+- **Desktop**: M3U Editor + IPTV Player, Mei Mei's meow as startup sound, fixed
+  flatpak installer prompt.
+- New logo and wallpaper on desktop and CasaOS.
+
+Full list in the [changelog](CHANGELOG.md).
+
 ---
 
 ## What's in the box
 
-Both editions share a **common preservation core** (CLI): `ddrescue`, `dvdisaster`,
+All editions share a **common preservation core** (CLI): `ddrescue`, `dvdisaster`,
 `libcdio`/`cd-paranoia`, `whipper`, `HandBrakeCLI`, `ffmpeg`, `flac`, `mediainfo`,
 `mediaconch`, `rawcooked`, `bagit`, `hashdeep`, `exiftool`, `mkvtoolnix`, `ccextractor`.
 
-- **server (`nas` / `media`)** adds: the CasaOS dashboard (**installed offline** from
-  packages baked into the ISO), Docker + compose, Samba/NFS, Cockpit, the curated
+- **server (`nas` / `media` / `companion`)** adds: the CasaOS dashboard (**installed offline** from
+  packages baked into the ISO; not on `companion`), Docker + compose, Samba/NFS, Cockpit, the curated
   app store (Automatic Ripping Machine for disc towers, …) and **meimeios setup**:
   a web page on `:8731` for turning apps on/off, setting paths, deploying, creating
   Samba shares, and wiring the *arr stack automatically
