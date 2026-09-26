@@ -226,7 +226,7 @@ function renderTracker(host, t, app) {
   $("#tsLocal").innerHTML = t.enabled
     ? `En este equipo: <a href="http://${esc(host)}:${t.port}/" target="_blank" rel="noopener">http://${esc(host)}:${t.port}</a>
        · usuario: cualquiera · contraseña: <code>${esc(ts.password)}</code> (cámbiala en Ajustes).` +
-      (t.status === "running" ? "" : " Aún no está en marcha: despliega el stack NAS (la primera vez se construye, unos minutos).") +
+      (t.status === "running" ? "" : " Aún no está en marcha: despliega el stack media (la primera vez se construye, unos minutos).") +
       `<br>Biblioteca para Jellyfin: en Tracker Studio → Exportar → <i>Biblioteca para Jellyfin</i>. Se copia a
        <code>${esc(S.settings.data_root)}/Media/Tracker-Studio</code> y ` +
       (S.jellyfin_api_key_set && (S.settings.jellyfin_url || app("jellyfin").enabled)

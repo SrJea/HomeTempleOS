@@ -35,8 +35,8 @@ Architecture: **amd64 only**. Output: a hybrid BIOS+UEFI ISO you can `dd` to USB
 - **Tracker Studio** ([SrJea/tracker-studio](https://github.com/SrJea/tracker-studio)):
   catalogue unreleased music (Ye Tracker style) with Whisper lyrics, XLSX, a
   one-click website and a **Jellyfin library in one click** (tagged copies, lyrics,
-  covers; creates and refreshes the library). Built into `desktop` and the `nas`
-  stack; `companion` connects to one.
+  covers; creates and refreshes the library). Built into `desktop` and `media`;
+  optional on `companion` (by default it connects to one); not on `nas`.
 - **Desktop**: M3U Editor + IPTV Player, Mei Mei's meow as startup sound, fixed
   flatpak installer prompt.
 - New logo and wallpaper on desktop and CasaOS.

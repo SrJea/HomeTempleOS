@@ -130,9 +130,9 @@ if [ "$FLAVOR" = server ]; then
     mkdir -p "$OPT/stacks" "$OPT/setup"
     rsync -a --exclude __pycache__ "$REPO_DIR/stacks/"    "$OPT/stacks/"
     rsync -a --exclude __pycache__ "$REPO_DIR/setup-app/" "$OPT/setup/"
-    # Tracker Studio: built as a container by the NAS stack (source only; the
-    # image runs npm ci)
-    if [ -d "$REPO_DIR/apps/tracker-studio" ]; then
+    # Tracker Studio: built as a container by the media stack (source only; the
+    # image runs npm ci). Not on the NAS edition.
+    if [ "$MEIMEIOS_STACK" != nas ] && [ -d "$REPO_DIR/apps/tracker-studio" ]; then
         mkdir -p "$OPT/apps/tracker-studio"
         rsync -a --exclude node_modules --exclude data --exclude sites --exclude .whisper-env \
             "$REPO_DIR/apps/tracker-studio/" "$OPT/apps/tracker-studio/"

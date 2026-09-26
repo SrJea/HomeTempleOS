@@ -313,7 +313,7 @@ Reglas de distribución por ediciones del producto (obligatorias):
 |---|---|
 | **Desktop** | **Sí, obligatorio.** Debe venir incluido sí o sí. |
 | **Server** | **Sí**, pero **solo** la edición Server (además de Desktop). |
-| **NAS** | **Sí** (servidor NAS de meimeios; la versión anterior de esta tabla decía "No" por error). |
+| **NAS** | **No.** No se incluye. |
 | **Companion** | **No por defecto.** Ver abajo. |
 
 Companion:

@@ -70,6 +70,9 @@ APPS = [
          desc="IPTV: gestiona listas M3U/EPG y las sirve a Jellyfin."),
     dict(id="meowtv", stack="media", name="meowtv", port=("MEOWTV_PORT", 8095),
          desc="Cámaras de comederos de gatos (meow.camera) como canales IPTV para Dispatcharr."),
+    dict(id="tracker-studio", stack="media", name="Tracker Studio", port=("TRACKER_PORT", 4747),
+         desc="Catálogo de música no lanzada: fichas, audios, letras con Whisper y biblioteca para Jellyfin.",
+         needs="tracker-studio"),
     # nas stack
     dict(id="immich", stack="nas", name="Immich", port=("IMMICH_PORT", 2283),
          desc="Fotos y vídeos del móvil con copia automática, caras y búsqueda."),
@@ -81,18 +84,15 @@ APPS = [
          desc="Copias de seguridad cifradas a disco externo o nube."),
     dict(id="scrutiny", stack="nas", name="Scrutiny", port=("SCRUTINY_PORT", 8086),
          desc="Salud de los discos (SMART) con avisos."),
-    dict(id="tracker-studio", stack="nas", name="Tracker Studio", port=("TRACKER_PORT", 4747),
-         desc="Catálogo de música no lanzada: fichas, audios, letras con Whisper y biblioteca para Jellyfin.",
-         needs="tracker-studio"),
 ]
 # apps built from source shipped under /opt/meimeios/apps (not on every ISO:
-# an ISO built without apps/tracker-studio simply hides it)
+# the NAS edition ships without Tracker Studio, so it is hidden there)
 APPS_SRC = os.environ.get("MEIMEIOS_APPS_DIR", os.path.join(os.path.dirname(STACKS_DIR.rstrip("/")), "apps"))
 APPS = [a for a in APPS if not a.get("needs") or os.path.isdir(os.path.join(APPS_SRC, a["needs"]))]
 APP_BY_ID = {a["id"]: a for a in APPS}
 STACKS = {
     "media": dict(name="Media", desc="Stack *arr + Jellyfin + Dispatcharr"),
-    "nas": dict(name="NAS", desc="Immich, archivos, sincronización, copias, Samba y Tracker Studio"),
+    "nas": dict(name="NAS", desc="Immich, archivos, sincronización, copias y Samba"),
 }
 # an edition = which stack is preconfigured + its defaults. "companion" is a
 # light helper box for a Jellyfin that runs on another machine.
@@ -107,7 +107,7 @@ SERVICES = {"immich": ["immich-server", "immich-machine-learning", "immich-redis
 DEFAULT_ENABLED = {   # per edition; an app may belong to the other stack
     "media": ["jellyfin", "sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
               "flaresolverr", "jellyseerr", "dispatcharr", "tracker-studio"],
-    "nas": ["immich", "filebrowser", "syncthing", "duplicati", "scrutiny", "tracker-studio"],
+    "nas": ["immich", "filebrowser", "syncthing", "duplicati", "scrutiny"],
     # no Jellyfin (it lives elsewhere), no FlareSolverr (Chromium is too heavy
     # for 2-4 GB; switch it on if an indexer needs it). Tracker Studio only if
     # the user switches it on: by default the companion connects to the one on

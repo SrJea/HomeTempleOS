@@ -53,6 +53,10 @@ services:
   meowtv:
     mem_reservation: 48m
     mem_limit: 192m
+  tracker-studio:
+    # Node + ffmpeg; transcribing with local Whisper needs more (use the API here)
+    mem_reservation: 96m
+    mem_limit: 768m
   jellyfin:
     # only if you also run Jellyfin here; transcoding still needs RAM
     mem_reservation: 384m

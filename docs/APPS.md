@@ -171,11 +171,11 @@ publish Linux GUIs installable from their own repos.
 | media | **FlareSolverr** | 8191 | registered in Prowlarr as indexer proxy, tag `flaresolverr` |
 | media | **Jellyseerr** | 5055 | requests; link it to Jellyfin in its own wizard |
 | media | **Dispatcharr** | 9191 | IPTV / M3U / EPG proxy (all-in-one image); optional lists: meowtv, iptv-org (Spain / global), Free-TV |
+| media | **Tracker Studio** | 4747 | on in `media`, optional (off) in `companion`, which by default connects to a remote one; not on `nas`. Built locally from `apps/tracker-studio`; Jellyfin library in `/DATA/Media/Tracker-Studio` |
 | media | **meowtv** | 8095 | optional, off by default: meow.camera cat-feeder cams as M3U + XMLTV, built locally from `stacks/media/meowtv` |
 | nas | **Immich** | 2283 | server + ML + valkey + postgres, same layout as upstream compose |
 | nas | **File Browser** | 8085 | whole data folder |
 | nas | **Syncthing** | 8384 | |
-| nas | **Tracker Studio** | 4747 | on in `nas` and `media`, off in `companion` (it connects to a remote one); built locally from `apps/tracker-studio`; Jellyfin library in `/DATA/Media/Tracker-Studio` |
 | nas | **Duplicati** | 8200 | backups to `Backups/` or remote |
 | nas | **Scrutiny** | 8086 | SMART disk health (privileged) |
 | nas | **Samba** | 445 | host service; shares + user created from the setup page |
