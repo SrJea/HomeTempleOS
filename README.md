@@ -32,6 +32,9 @@ Architecture: **amd64 only**. Output: a hybrid BIOS+UEFI ISO you can `dd` to USB
   added to Dispatcharr in one click.
 - **Telegram bot**: paste the token, link your chat, then check status, restart
   apps, deploy and request movies/series from the phone; *arr alerts.
+- **Tracker Studio** ([SrJea/tracker-studio](https://github.com/SrJea/tracker-studio)):
+  catalogue unreleased music (Ye Tracker style) with Whisper lyrics, XLSX and a
+  one-click website. Built into `desktop` and `media`; `companion` connects to one.
 - **Desktop**: M3U Editor + IPTV Player, Mei Mei's meow as startup sound, fixed
   flatpak installer prompt.
 - New logo and wallpaper on desktop and CasaOS.
@@ -53,7 +56,8 @@ All editions share a **common preservation core** (CLI): `ddrescue`, `dvdisaster
   Samba shares, and wiring the *arr stack automatically
   (Prowlarr → Sonarr/Radarr/Lidarr, qBittorrent, FlareSolverr, Bazarr).
   See [`stacks/README.md`](stacks/README.md).
-- **`desktop`** adds: **M3U Editor + IPTV Player** (`apps/iptv-m3u-editor`), HandBrake, Audacity, MusicBrainz Picard, beets, tinyMediaManager,
+- **`desktop`** adds: **Tracker Studio** (`apps/tracker-studio`, runs offline; can be opened
+  to the network with a password), **M3U Editor + IPTV Player** (`apps/iptv-m3u-editor`), HandBrake, Audacity, MusicBrainz Picard, beets, tinyMediaManager,
   Calibre, gscan2pdf + tesseract, QCTools, Avidemux, mpv/VLC, OBS Studio (tape capture),
   Asunder, GNOME Disks, Guymager, Calamares installer.
 
@@ -125,7 +129,7 @@ meimeios/
 ├── casaos-fork/             offline CasaOS installer + rebrand + curated app store
 ├── stacks/                  docker compose stacks: nas/ and media/
 ├── setup-app/               meimeios setup (:8731) + Telegram bot, Python stdlib only
-├── apps/                    desktop GUI apps shipped from this repo (M3U Editor + IPTV Player)
+├── apps/                    apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio)
 ├── first-boot/              libdvdcss / MakeMKV / optical-drive checks
 ├── fmhy-offline/            clone + build the offline fmhy.net mirror
 └── docs/                    DESIGN / APPS / LEGAL / BUILD

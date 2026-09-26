@@ -103,6 +103,9 @@
         <Filename>io.github.quodlibet.ExFalso.desktop</Filename>
         <Filename>kodi.desktop</Filename>
         <Filename>org.musicbrainz.Picard.desktop</Filename>
+        <Filename>meimeios-tracker-studio.desktop</Filename>
+        <Filename>meimeios-tracker-studio-red.desktop</Filename>
+        <Filename>meimeios-tracker-studio-local.desktop</Filename>
       </Include>
     </Menu>
 

@@ -73,6 +73,7 @@ mpv, VLC, Celluloid, SMPlayer *(all `deb`)*; **FreeTube** local YouTube client
 |---|---|
 | **qBittorrent** (GUI) / container (server `media` stack) | `deb` / `stack` |
 | **M3U Editor + IPTV Player** ([SrJea/iptv-m3u-editor](https://github.com/SrJea/iptv-m3u-editor), vendored in `apps/`) | `repo` + `deb` deps (PyQt6) |
+| **Tracker Studio** ([SrJea/tracker-studio](https://github.com/SrJea/tracker-studio), vendored in `apps/`): catalogue of unreleased music, Whisper lyrics, XLSX, static site / Vercel | `repo` + `nodejs` (npm deps baked at build time) |
 | **JDownloader 2** | `flatpak org.jdownloader.JDownloader` |
 | yt-dlp + **Parabolic** GUI | `deb` + `flatpak` |
 | **MeTube** (yt-dlp web UI) | `casaos` |
@@ -171,6 +172,7 @@ publish Linux GUIs installable from their own repos.
 | media | **Jellyseerr** | 5055 | requests; link it to Jellyfin in its own wizard |
 | media | **Dispatcharr** | 9191 | IPTV / M3U / EPG proxy (all-in-one image); optional lists: meowtv, iptv-org (Spain / global), Free-TV |
 | media | **meowtv** | 8095 | optional, off by default: meow.camera cat-feeder cams as M3U + XMLTV, built locally from `stacks/media/meowtv` |
+| media | **Tracker Studio** | 4747 | on in `media`, off in `companion` (it connects to a remote one), absent in `nas`; built locally from `apps/tracker-studio` |
 | nas | **Immich** | 2283 | server + ML + valkey + postgres, same layout as upstream compose |
 | nas | **File Browser** | 8085 | whole data folder |
 | nas | **Syncthing** | 8384 | |

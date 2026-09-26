@@ -64,6 +64,8 @@ need_pkgs=(live-build debootstrap squashfs-tools xorriso isolinux syslinux-commo
 [ "${MEIMEIOS_PREBAKE_IMAGES:-0}" = 1 ] && need_pkgs+=(skopeo)
 # desktop startup sound: clip fetched with yt-dlp (python3) and cut with ffmpeg
 [ "$FLAVOR" = desktop ] && need_pkgs+=(ffmpeg python3)
+# desktop: Tracker Studio's npm dependencies are installed at build time
+[ "$FLAVOR" = desktop ] && need_pkgs+=(nodejs npm)
 missing=()
 for p in "${need_pkgs[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
 if ((${#missing[@]})); then
@@ -100,15 +102,41 @@ mkdir -p "$WORK/config/includes.chroot/opt/meimeios/first-boot" \
 [ -d "$REPO_DIR/first-boot" ] && rsync -a "$REPO_DIR/first-boot/" "$WORK/config/includes.chroot/opt/meimeios/first-boot/"
 [ -d "$REPO_DIR/docs" ]       && rsync -a "$REPO_DIR/docs/"       "$WORK/config/includes.chroot/usr/share/meimeios/docs/"
 if [ "$FLAVOR" = desktop ] && [ -d "$REPO_DIR/apps" ]; then
-    # desktop GUI apps shipped from this repo (M3U Editor + IPTV Player)
-    mkdir -p "$WORK/config/includes.chroot/opt/meimeios/apps"
-    rsync -a --exclude __pycache__ "$REPO_DIR/apps/" "$WORK/config/includes.chroot/opt/meimeios/apps/"
+    # desktop apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio)
+    APPS_DIR="$WORK/config/includes.chroot/opt/meimeios/apps"
+    mkdir -p "$APPS_DIR"
+    rsync -a --exclude __pycache__ --exclude node_modules --exclude data --exclude sites \
+        --exclude .whisper-env "$REPO_DIR/apps/" "$APPS_DIR/"
+    # Tracker Studio's npm dependencies go on the ISO so it runs offline;
+    # cached per package-lock so rebuilds don't hit the registry
+    TS="$REPO_DIR/apps/tracker-studio"
+    if [ -f "$TS/package-lock.json" ]; then
+        key=$(sha1sum "$TS/package-lock.json" | cut -c1-12)
+        nm="$MEIMEIOS_CACHE/tracker-studio/node_modules-$key"
+        if [ ! -d "$nm" ]; then
+            echo "==> tracker-studio: npm ci"
+            tmp="$MEIMEIOS_CACHE/tracker-studio/tmp"
+            rm -rf "$tmp" && mkdir -p "$tmp"
+            cp "$TS/package.json" "$TS/package-lock.json" "$tmp/"
+            ( cd "$tmp" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund ) \
+                || { echo "FATAL: npm ci for Tracker Studio failed" >&2; exit 1; }
+            mv "$tmp/node_modules" "$nm" && rm -rf "$tmp"
+        fi
+        rsync -a --delete "$nm/" "$APPS_DIR/tracker-studio/node_modules/"
+    fi
 fi
 if [ "$FLAVOR" = server ]; then
     OPT="$WORK/config/includes.chroot/opt/meimeios"
     mkdir -p "$OPT/stacks" "$OPT/setup"
     rsync -a --exclude __pycache__ "$REPO_DIR/stacks/"    "$OPT/stacks/"
     rsync -a --exclude __pycache__ "$REPO_DIR/setup-app/" "$OPT/setup/"
+    # Tracker Studio: built as a container by the media stack (source only; the
+    # image runs npm ci). Not on the NAS edition.
+    if [ "$MEIMEIOS_STACK" != nas ] && [ -d "$REPO_DIR/apps/tracker-studio" ]; then
+        mkdir -p "$OPT/apps/tracker-studio"
+        rsync -a --exclude node_modules --exclude data --exclude sites --exclude .whisper-env \
+            "$REPO_DIR/apps/tracker-studio/" "$OPT/apps/tracker-studio/"
+    fi
 
     if [ "$MEIMEIOS_CASAOS" != 1 ]; then
         echo "==> casaos: not included in this edition"

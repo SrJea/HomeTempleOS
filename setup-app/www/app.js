@@ -117,6 +117,8 @@ function renderSettings() {
     if (el.type === "checkbox") el.checked = !!v; else el.value = v;
   }
   f.elements.jellyfin_api_key.placeholder = S.jellyfin_api_key_set ? "(guardada, sin cambios)" : "sin configurar";
+  $("#tsSettings").hidden = !S.tracker.available;
+  f.elements.tracker_password.value = S.tracker.password || "";
   $("#ports").innerHTML = S.apps.map((a) =>
     `<label>${esc(a.name)}<input type="number" min="1" max="65535" name="port:${a.port_var}" value="${a.port}"></label>`).join("");
 }
@@ -170,6 +172,7 @@ function renderConnect() {
     : `Usa el usuario admin que creaste en la web de Dispatcharr (no se guarda).` +
       (m.enabled ? ` Estado de meowtv: <a href="http://${esc(host)}:${m.port}/" target="_blank" rel="noopener">:${m.port}</a>`
                  : " La lista de gatos necesita la app meowtv (desactivada; actívala en Apps).");
+  renderTracker(host, app("tracker-studio"));
   const tg = S.telegram;
   $("#tgActions").hidden = !tg.configured;
   $("#tgForm").elements.token.placeholder = tg.configured ? "(guardado; pega otro para cambiarlo)" : "123456789:AA...";
@@ -215,6 +218,49 @@ $("#listsForm").addEventListener("submit", async (e) => {
     f.elements.password.value = "";
   } catch (err) { if (err.message !== "auth") alert(err.message); }
 });
+
+// Tracker Studio: the one on this box (media), or a remote one (companion)
+function renderTracker(host, t) {
+  const ts = S.tracker, remote = S.edition === "companion";
+  $("#tsCard").hidden = S.edition === "nas" || (!ts.available && !remote);
+  $("#tsLocal").innerHTML = t.enabled
+    ? `En este equipo: <a href="http://${esc(host)}:${t.port}/" target="_blank" rel="noopener">http://${esc(host)}:${t.port}</a>
+       · usuario: cualquiera · contraseña: <code>${esc(ts.password)}</code> (cámbiala en Ajustes).` +
+      (t.status === "running" ? "" : " Aún no está en marcha: la primera vez se construye al desplegar (unos minutos).")
+    : (remote && ts.available ? "No está instalado en este equipo (puedes activarlo en Apps si quieres); lo normal es conectarse al de otro equipo:" : "");
+  $("#tsRemote").hidden = !remote;
+  if (!remote) return;
+  const f = $("#tsForm");
+  if (!f.contains(document.activeElement)) f.elements.url.value = ts.remote_url || "";
+  $("#tsState").innerHTML = ts.remote_url
+    ? `Conectado a <a href="${esc(ts.remote_url)}/" target="_blank" rel="noopener"><b>${esc(ts.remote_url)}</b> ↗</a>
+       (usuario: cualquiera, contraseña: la de ese equipo).`
+    : "Sin conectar.";
+}
+
+async function trackerConnect(url) {
+  try {
+    const r = await call("/api/tracker/remote", { url });
+    if (r.mode === "local") alert("Ese Tracker Studio solo acepta su propio equipo: ábrelo a la red allí (menú → Tracker Studio: abrir a la red) y vuelve a conectar.");
+    load();
+  } catch (err) { if (err.message !== "auth") alert(err.message); }
+}
+$("#tsForm").addEventListener("submit", (e) => { e.preventDefault(); trackerConnect(e.target.elements.url.value.trim()); });
+$("#tsScan").addEventListener("click", async () => {
+  const btn = $("#tsScan"), ul = $("#tsFound");
+  btn.disabled = true; ul.innerHTML = "<li class=\"muted\">Buscando en la red…</li>";
+  try {
+    const r = await call("/api/tracker/discover", {});
+    const found = r.found.filter((x) => !x.self);
+    ul.innerHTML = found.length ? found.map((x) =>
+      `<li><code>${esc(x.url)}</code> ` + (x.mode === "password"
+        ? `<button class="btn small" data-url="${esc(x.url)}">Usar este</button>`
+        : `<span class="muted">solo acepta su propio equipo: ábrelo a la red allí</span>`) + "</li>").join("")
+      : "<li class=\"muted\">No se ha encontrado ninguno (¿está abierto y en la misma red?). Escribe la dirección a mano.</li>";
+  } catch (err) { ul.innerHTML = ""; if (err.message !== "auth") alert(err.message); }
+  btn.disabled = false;
+});
+$("#tsFound").addEventListener("click", (e) => { const u = e.target.dataset && e.target.dataset.url; if (u) trackerConnect(u); });
 
 $("#tgForm").addEventListener("submit", async (e) => {
   e.preventDefault();

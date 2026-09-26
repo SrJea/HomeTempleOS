@@ -70,6 +70,9 @@ APPS = [
          desc="IPTV: gestiona listas M3U/EPG y las sirve a Jellyfin."),
     dict(id="meowtv", stack="media", name="meowtv", port=("MEOWTV_PORT", 8095),
          desc="Cámaras de comederos de gatos (meow.camera) como canales IPTV para Dispatcharr."),
+    dict(id="tracker-studio", stack="media", name="Tracker Studio", port=("TRACKER_PORT", 4747),
+         desc="Catálogo de música no lanzada: fichas, audios, letras con Whisper, XLSX y web.",
+         needs="tracker-studio"),
     # nas stack
     dict(id="immich", stack="nas", name="Immich", port=("IMMICH_PORT", 2283),
          desc="Fotos y vídeos del móvil con copia automática, caras y búsqueda."),
@@ -82,6 +85,10 @@ APPS = [
     dict(id="scrutiny", stack="nas", name="Scrutiny", port=("SCRUTINY_PORT", 8086),
          desc="Salud de los discos (SMART) con avisos."),
 ]
+# apps built from source shipped under /opt/meimeios/apps (not on every ISO:
+# the NAS edition leaves Tracker Studio out)
+APPS_SRC = os.environ.get("MEIMEIOS_APPS_DIR", os.path.join(os.path.dirname(STACKS_DIR.rstrip("/")), "apps"))
+APPS = [a for a in APPS if not a.get("needs") or os.path.isdir(os.path.join(APPS_SRC, a["needs"]))]
 APP_BY_ID = {a["id"]: a for a in APPS}
 STACKS = {
     "media": dict(name="Media", desc="Stack *arr + Jellyfin + Dispatcharr"),
@@ -99,10 +106,12 @@ CONTAINERS = {"immich": ["immich_server", "immich_machine_learning", "immich_red
 SERVICES = {"immich": ["immich-server", "immich-machine-learning", "immich-redis", "immich-database"]}
 DEFAULT_ENABLED = {   # per edition
     "media": ["jellyfin", "sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
-              "flaresolverr", "jellyseerr", "dispatcharr"],
+              "flaresolverr", "jellyseerr", "dispatcharr", "tracker-studio"],
     "nas": ["immich", "filebrowser", "syncthing", "duplicati", "scrutiny"],
     # no Jellyfin (it lives elsewhere), no FlareSolverr (Chromium is too heavy
-    # for 2-4 GB; switch it on if an indexer needs it)
+    # for 2-4 GB; switch it on if an indexer needs it). Tracker Studio only if
+    # the user switches it on: by default the companion connects to the one on
+    # a desktop/server (Conectar -> Tracker Studio)
     "companion": ["sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
                   "jellyseerr", "dispatcharr"],
 }
@@ -146,7 +155,8 @@ def default_settings():
         "tz": local_tz(),
         "puid": 1000,
         "pgid": 1000,
-        "enabled": {s: (DEFAULT_ENABLED[ed] if s == EDITIONS[ed]["stack"] else []) for s in STACKS},
+        "enabled": {s: ([a for a in DEFAULT_ENABLED[ed] if a in APP_BY_ID] if s == EDITIONS[ed]["stack"] else [])
+                    for s in STACKS},
         "ports": ports,
         "low_memory": EDITIONS[ed]["low_memory"],
         "legacy_cpu": False,
@@ -161,6 +171,10 @@ def default_settings():
         "immich_db_password": secrets.token_hex(12),
         "duplicati_key": secrets.token_hex(16),
         "duplicati_password": "meimeios",
+        # Tracker Studio: editor password (any user name); a remote instance
+        # (desktop/server) the companion links to instead of running its own
+        "tracker_password": secrets.token_urlsafe(9),
+        "tracker_remote_url": "",
     }
 
 
@@ -208,6 +222,10 @@ def write_env(stack, s):
         f"DUPLICATI_KEY={s['duplicati_key']}",
         f"DUPLICATI_PASSWORD={s['duplicati_password']}",
         f"DISPATCHARR_LEGACY_NUMPY={'true' if s['legacy_cpu'] else 'false'}",
+        f"TRACKER_PASSWORD='{s['tracker_password']}'",   # quoted: no $-interpolation
+        f"TRACKER_PUBLIC_URL=http://{host_ip()}:{int(s['ports'].get('TRACKER_PORT', 4747))}",
+        # local Whisper makes the image ~1 GB bigger; low-memory boxes use the API
+        f"TRACKER_WHISPER={'false' if s['low_memory'] else 'true'}",
     ]
     for var, port in sorted(s["ports"].items()):
         lines.append(f"{var}={int(port)}")
@@ -307,7 +325,7 @@ def prepare_dirs(s):
     # if docker creates their bind-mount dirs they end up root-owned
     as_user = ["Media", *MEDIA_DIRS, "Downloads", "Photos", "Documents", "AppData/jellyfin/config",
                "AppData/jellyfin/cache", "AppData/filebrowser/database", "AppData/filebrowser/config",
-               "AppData/syncthing", "AppData/meowtv"]
+               "AppData/syncthing", "AppData/meowtv", "AppData/tracker-studio"]
     for d in as_user:
         p = os.path.join(root, d)
         os.makedirs(p, exist_ok=True)
@@ -482,6 +500,8 @@ def state():
         "telegram": {"configured": bool(s["telegram_token"]), "chats": len(s["telegram_chats"]),
                      "pair_code": s["telegram_pair_code"], **BOT.info},
         "iptv_lists": {k: {"name": v["name"], "desc": v["desc"], "m3u": v["m3u"]} for k, v in IPTV_LISTS.items()},
+        "tracker": {"available": "tracker-studio" in APP_BY_ID, "password": s["tracker_password"],
+                    "remote_url": s["tracker_remote_url"]},
         "job": {k: JOB[k] for k in ("running", "name", "ok")},
     }
 
@@ -1166,6 +1186,53 @@ MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "applica
         ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".jpg": "image/jpeg"}
 
 
+# --------------------------------------------------------------------------
+# Tracker Studio on another machine (desktop/server) - the companion links to it
+# --------------------------------------------------------------------------
+def tracker_probe(url, timeout=2.0):
+    """'password' (network mode, usable from here), 'local' (running but only
+    for its own machine) or None (not Tracker Studio / unreachable)."""
+    try:
+        with urllib.request.urlopen(url.rstrip("/") + "/api/projects", timeout=timeout) as r:
+            return "open" if r.status == 200 else None
+    except urllib.error.HTTPError as e:
+        if e.code == 401 and "Tracker Studio" in (e.headers.get("WWW-Authenticate") or ""):
+            return "password"
+        if e.code == 403 and b"Tracker Studio" in e.read(200):
+            return "local"
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def tracker_discover(port=4747):
+    """Look for Tracker Studio on this machine's /24 (a few seconds)."""
+    ip = host_ip()
+    if ip.startswith("127."):
+        return []
+    net = ip.rsplit(".", 1)[0]
+    found = []
+
+    def check(host):
+        try:
+            with socket.create_connection((host, port), timeout=0.6):
+                pass
+        except OSError:
+            return
+        mode = tracker_probe(f"http://{host}:{port}")
+        if mode:
+            found.append({"url": f"http://{host}:{port}", "mode": mode, "self": host == ip})
+
+    threads = [threading.Thread(target=check, args=(f"{net}.{i}",), daemon=True) for i in range(1, 255)]
+    for i in range(0, len(threads), 64):
+        batch = threads[i:i + 64]
+        for t in batch:
+            t.start()
+        for t in batch:
+            t.join(3)
+    return sorted(found, key=lambda f: socket.inet_aton(f["url"].split("//")[1].split(":")[0]))
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "meimeios-setup"
 
@@ -1253,6 +1320,25 @@ class Handler(BaseHTTPRequestHandler):
                         s["telegram_chats"] = []   # new bot, link again
                 save_settings(s)
             return self.send_json({"ok": True})
+        if path == "/api/tracker/discover":
+            port = int(b.get("port") or 4747)
+            return self.send_json({"ok": True, "found": tracker_discover(port)})
+        if path == "/api/tracker/remote":
+            url = str(b.get("url", "")).strip().rstrip("/")
+            if url and not re.match(r"^https?://", url):
+                url = "http://" + url
+            if url and not re.match(r"^https?://[^/\s]+$", url):
+                return self.send_json({"ok": False, "error": "Dirección no válida (http://ip:4747)"}, 400)
+            if url and ":" not in url.split("//", 1)[1]:
+                url += ":4747"
+            mode = tracker_probe(url) if url else None
+            if url and not mode:
+                return self.send_json({"ok": False, "error": "No hay un Tracker Studio en esa dirección"}, 400)
+            with _lock:
+                s = load_settings()
+                s["tracker_remote_url"] = url
+                save_settings(s)
+            return self.send_json({"ok": True, "url": url, "mode": mode})
         if path == "/api/telegram/test":
             s = load_settings()
             if not s["telegram_chats"]:
@@ -1271,6 +1357,11 @@ class Handler(BaseHTTPRequestHandler):
                 for k in ("low_memory", "legacy_cpu"):
                     if k in b:
                         s[k] = bool(b[k])
+                if "tracker_password" in b:
+                    pw = str(b["tracker_password"]).strip()
+                    if pw and (len(pw) < 6 or re.search(r"['\n\r]", pw)):
+                        return self.send_json({"ok": False, "error": "Contraseña de Tracker Studio: 6+ caracteres, sin comillas simples"}, 400)
+                    s["tracker_password"] = pw or s["tracker_password"]
                 if "jellyfin_url" in b:
                     url = str(b["jellyfin_url"]).strip().rstrip("/")
                     if url and not re.match(r"^https?://[^/\s]+", url):

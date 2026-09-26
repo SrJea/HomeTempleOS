@@ -1,0 +1,8 @@
+node_modules/
+data/
+sites/
+dist/
+tracker-data/
+.whisper-env/
+.env
+*.tmp

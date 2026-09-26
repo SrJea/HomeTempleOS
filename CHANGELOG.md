@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Tracker Studio** ([SrJea/tracker-studio](https://github.com/SrJea/tracker-studio),
+  vendored in `apps/tracker-studio`):
+  - desktop: installed, runs offline (npm dependencies baked at build time), menu
+    entries to open it to the network with a password (starts at login) and back.
+  - media: container in the media stack (`:4747`), on by default, password from
+    the setup page; without local Whisper in low-memory mode.
+  - companion: off by default; *Conectar → Tracker Studio* links to the one on a
+    desktop or server (manual address or LAN search). Can be switched on in *Apps*.
+  - nas: not included.
+
 ## 2.0.0 — “Birthday girl”
 
 ### Server: three editions

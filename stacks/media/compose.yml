@@ -166,6 +166,30 @@ services:
       CHANNEL_START: "1000"
       STREAM_MODE: "proxy"
 
+  # Tracker Studio (apps/tracker-studio): catalogue of unreleased music.
+  # Built locally from the source on the ISO (/opt/meimeios/apps; not on the NAS
+  # edition). The editor is open to the network with TRACKER_PASSWORD (any user
+  # name); the setup page generates it. TRACKER_WHISPER=false (low-memory mode)
+  # leaves local Whisper out of the image; the OpenAI/Groq API still works.
+  tracker-studio:
+    profiles: [tracker-studio]
+    build:
+      context: ../../apps/tracker-studio
+      args:
+        WITH_WHISPER: ${TRACKER_WHISPER:-true}
+    image: meimeios/tracker-studio:latest
+    container_name: tracker-studio
+    restart: unless-stopped
+    ports: ["${TRACKER_PORT:-4747}:4747"]
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/tracker-studio:/data
+    environment:
+      TRACKER_PASSWORD: ${TRACKER_PASSWORD:-}
+      TRACKER_PUBLIC_URL: ${TRACKER_PUBLIC_URL:-}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Etc/UTC}
+
 # CasaOS reads this block to show the stack as one app on the dashboard; the
 # tile opens the setup page (meimeios-setup, :8731) where the stack is managed.
 # Edit it from there, not from CasaOS' app settings (CasaOS doesn't know about
