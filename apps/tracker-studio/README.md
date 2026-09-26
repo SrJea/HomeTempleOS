@@ -313,7 +313,7 @@ Reglas de distribución por ediciones del producto (obligatorias):
 |---|---|
 | **Desktop** | **Sí, obligatorio.** Debe venir incluido sí o sí. |
 | **Server** | **Sí**, pero **solo** la edición Server (además de Desktop). |
-| **NAS** | **No.** No se incluye. |
+| **NAS** | **Sí** (servidor NAS de meimeios; la versión anterior de esta tabla decía "No" por error). |
 | **Companion** | **No por defecto.** Ver abajo. |
 
 Companion:
@@ -351,6 +351,6 @@ Además:
 **Pendiente (no implementar sin que el usuario lo pida):**
 
 - 5.9 NAS / servidor companion / multimedia: integración con esas ediciones. (El Docker autónomo de arriba es independiente y sí existe; según la sección 9, la edición NAS no debe incluir Tracker Studio.)
-- 5.10 Biblioteca Jellyfin.
+- ~~5.10 Biblioteca Jellyfin~~: implementada en la copia de meimeios (`lib/library.js`, *Exportar → Biblioteca para Jellyfin*).
 - Integración con las ediciones Desktop / Server / Companion (ver sección 9).
 - **Sin probar todavía**: el despliegue real en Vercel (necesita el token del usuario) y las subidas reales a catbox/litterbox. El código sigue sus APIs públicas, pero hay que verificarlo en uso real.

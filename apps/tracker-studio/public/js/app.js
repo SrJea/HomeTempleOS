@@ -406,6 +406,7 @@
           <div class="dd" id="dd-export"><button class="btn" data-dd>${icon('export')} Exportar</button><div class="dd-menu right hidden">
             <a class="dd-item" href="api/projects/${p.id}/export.xlsx">${icon('file')} Hoja de cálculo (.xlsx)</a>
             <a class="dd-item" href="api/projects/${p.id}/export.json">${icon('file')} Copia de seguridad (.json)</a>
+            <button class="dd-item" data-a="library">${icon('export')} Biblioteca para Jellyfin</button>
           </div></div>
           <button class="btn" data-a="publish">${icon('rocket')} Publicar</button>
           <button class="btn primary" data-a="new">${icon('plus')} Pista</button>`}
@@ -430,6 +431,7 @@
       app.querySelector('[data-a=new]').onclick = newTrack;
       const ex = $('#dd-export');
       $('[data-dd]', ex).onclick = () => toggleDD(ex);
+      $('[data-a=library]', ex).onclick = () => { toggleDD(ex); libraryModal(); };
     }
     $('#table').addEventListener('click', onTableClick);
     renderSidebar();
@@ -1317,6 +1319,45 @@
     };
   }
 
+  // ---------------------------------------------------------------- biblioteca Jellyfin
+  async function libraryModal() {
+    const p = S.project;
+    let info;
+    try { info = await api('GET', `api/projects/${p.id}/library/info`); } catch (e) { return fail(e); }
+    const last = info.lastExport;
+    const m = modal({
+      title: 'Biblioteca para Jellyfin', wide: true,
+      body: `<p class="hint" style="margin-top:0">Copia las pistas con audio (${info.tracks}) a una carpeta con la estructura que Jellyfin reconoce:
+          <span class="mono">Artista/Era [Sección]/01 - Título</span>, con etiquetas, letra incrustada, <span class="mono">.lrc</span> y portada de la era.
+          Los originales no se tocan y al repetirlo solo se copia lo que cambió.</p>
+        ${info.dest ? `<div class="field"><label>Carpeta</label><input class="input mono" readonly value="${esc(info.dest)}"></div>`
+          : '<div class="callout warn">Falta la carpeta de la biblioteca: ponla en <b>Ajustes → Jellyfin</b>.</div>'}
+        ${info.jellyfin
+          ? `<label class="check"><input type="checkbox" name="jf" checked><span>Crear la biblioteca <b>${esc(info.jellyfinLibrary)}</b> en Jellyfin si no existe (<span class="mono">${esc(info.jellyfinPath)}</span>) y actualizarla</span></label>`
+          : `<div class="callout">Sin Jellyfin configurado: tras exportar, crea en Jellyfin una biblioteca de tipo <b>Música</b> que apunte a esta carpeta, o añade su URL y API key en <b>Ajustes → Jellyfin</b> y se hará sola.</div>`}
+        ${last ? `<p class="hint">Última exportación: ${esc(new Date(last.at).toLocaleString('es-ES'))}${last.jellyfin ? ` · Jellyfin: ${esc(last.jellyfin)}` : ''}</p>` : ''}
+        <div data-run class="hidden"><div class="progress"><div></div></div><div class="log"></div></div>
+        <div data-out></div>`,
+      foot: `<span class="spacer"></span><button class="btn" data-a="cancel">Cerrar</button><button class="btn primary" data-a="go" ${info.dest ? '' : 'disabled'}>${icon('export')} Exportar</button>`,
+    });
+    $('[data-a=cancel]', m.el).onclick = () => m.close();
+    $('[data-a=go]', m.el).onclick = async (ev) => {
+      ev.target.disabled = true;
+      const run = $('[data-run]', m.el); run.classList.remove('hidden');
+      const jfBox = $('[name=jf]', m.el);
+      try {
+        const job = await api('POST', `api/projects/${p.id}/library/export`, { jellyfin: jfBox ? jfBox.checked : false });
+        const r = await pollJob(job.id, (j) => {
+          $('.progress div', run).style.width = Math.max(3, Math.round(j.progress * 100)) + '%';
+          const log = $('.log', run); log.textContent = j.log.slice(-200).join('\n'); log.scrollTop = log.scrollHeight;
+        });
+        $('[data-out]', m.el).innerHTML = `<div class="callout" style="margin-top:12px">Biblioteca lista: ${r.written} archivos escritos, ${r.skipped} sin cambios, ${r.removed} quitados${r.errors ? `, <b>${r.errors} con error</b> (ver registro)` : ''}.
+          ${r.jellyfin ? `<br>Jellyfin: biblioteca <b>${esc(r.jellyfin.library)}</b>${r.jellyfin.created ? ' creada' : ''} y actualizándose.` : ''}</div>`;
+      } catch (e) { fail(e); }
+      ev.target.disabled = false;
+    };
+  }
+
   // ---------------------------------------------------------------- ajustes globales
   async function settingsModal() {
     let settings, sys;
@@ -1353,13 +1394,26 @@
           <div class="field"><label>Team ID (opcional)</label><input class="input mono" name="vercelTeamId"></div>
         </div>
 
+        <div class="section-title">Jellyfin (biblioteca)</div>
+        <p class="hint" style="margin-top:0">Exportar → <i>Biblioteca para Jellyfin</i> copia los audios a esta carpeta y, con URL y API key (Jellyfin → Panel → Claves API), crea la biblioteca y la actualiza sola.</p>
+        <div class="grid-2">
+          <div class="field"><label>Carpeta de la biblioteca</label><input class="input mono" name="libraryDir" placeholder="${esc(sys.library.libraryDir || '/ruta/a/Musica/Tracker Studio')}"><span class="hint">La que lee Jellyfin: local, o una carpeta del servidor montada (Samba).</span></div>
+          <div class="field"><label>Esa carpeta vista desde Jellyfin (opcional)</label><input class="input mono" name="jellyfinPath" placeholder="${esc(sys.library.jellyfinPath || 'igual que la carpeta')}"><span class="hint">Si Jellyfin está en otra máquina o en un contenedor, p. ej. <span class="mono">/data/Media/Tracker-Studio</span>.</span></div>
+          <div class="field"><label>URL de Jellyfin</label><input class="input mono" name="jellyfinUrl" placeholder="${esc(sys.library.jellyfinUrl || 'http://192.168.1.20:8096')}"></div>
+          <div class="field"><label>API key</label><input class="input mono" type="password" name="jellyfinApiKey" autocomplete="off" placeholder="${sys.library.jellyfinApiKey ? '(la del servidor)' : ''}"></div>
+          <div class="field"><label>Nombre de la biblioteca</label><input class="input" name="jellyfinLibrary"></div>
+          <div class="field"><label>&nbsp;</label><div class="row-flex"><button class="btn sm" data-a="jftest">Probar conexión</button><span class="hint" data-jf style="margin:0"></span></div></div>
+        </div>
+        ${sys.library.libraryDir || sys.library.jellyfinUrl ? '<p class="hint">Los campos vacíos usan los valores que puso el servidor (meimeios).</p>' : ''}
+
         <div class="section-title">Compartir</div>
         <div class="field"><label>catbox.moe userhash (opcional, para ver tus subidas en tu cuenta)</label><input class="input mono" name="catboxUserhash"></div>
         <p class="hint">Enlaces en red local: ${sys.lan.length ? sys.lan.map((u) => `<span class="mono">${esc(u)}</span>`).join(', ') : 'no se detecta ninguna red'}. Solo las páginas <span class="mono">/s/…</span> son accesibles desde otros dispositivos; el editor solo funciona en este equipo.</p>
         <p class="hint">Las claves se guardan únicamente en <span class="mono">data/settings.json</span> en este equipo y nunca se incluyen en la web publicada.</p>`,
       foot: `<button class="btn" data-a="cancel">Cancelar</button><button class="btn primary" data-a="ok">Guardar</button>`,
     });
-    const keys = ['whisperEngine', 'whisperModel', 'whisperDevice', 'pythonPath', 'apiBaseUrl', 'apiKey', 'apiModel', 'vercelToken', 'vercelTeamId', 'catboxUserhash'];
+    const keys = ['whisperEngine', 'whisperModel', 'whisperDevice', 'pythonPath', 'apiBaseUrl', 'apiKey', 'apiModel', 'vercelToken', 'vercelTeamId', 'catboxUserhash',
+      'libraryDir', 'jellyfinPath', 'jellyfinUrl', 'jellyfinApiKey', 'jellyfinLibrary'];
     for (const k of keys) { const el = $(`[name=${k}]`, m.el); if (el) el.value = settings[k] ?? ''; }
     $$('[data-preset]', m.el).forEach((b) => {
       b.onclick = () => {
@@ -1370,9 +1424,17 @@
       };
     });
     $('[data-a=cancel]', m.el).onclick = () => m.close();
+    const readForm = () => { const body = {}; for (const k of keys) body[k] = $(`[name=${k}]`, m.el).value; return body; };
+    $('[data-a=jftest]', m.el).onclick = async () => {
+      const out = $('[data-jf]', m.el); out.textContent = 'Probando…';
+      try {
+        await api('PUT', 'api/settings', readForm());
+        const r = await api('GET', 'api/jellyfin/test');
+        out.innerHTML = `<span class="ok">✓</span> ${esc(r.name || 'Jellyfin')} ${esc(r.version || '')}`;
+      } catch (e) { out.innerHTML = `<span class="ko">✗</span> ${esc(e.message)}`; }
+    };
     $('[data-a=ok]', m.el).onclick = async () => {
-      const body = {};
-      for (const k of keys) body[k] = $(`[name=${k}]`, m.el).value;
+      const body = readForm();
       try { await api('PUT', 'api/settings', body); m.close(); toast('Ajustes guardados', 'success'); } catch (e) { fail(e); }
     };
     const inst = $('[data-a=install]', m.el);

@@ -70,9 +70,6 @@ APPS = [
          desc="IPTV: gestiona listas M3U/EPG y las sirve a Jellyfin."),
     dict(id="meowtv", stack="media", name="meowtv", port=("MEOWTV_PORT", 8095),
          desc="Cámaras de comederos de gatos (meow.camera) como canales IPTV para Dispatcharr."),
-    dict(id="tracker-studio", stack="media", name="Tracker Studio", port=("TRACKER_PORT", 4747),
-         desc="Catálogo de música no lanzada: fichas, audios, letras con Whisper, XLSX y web.",
-         needs="tracker-studio"),
     # nas stack
     dict(id="immich", stack="nas", name="Immich", port=("IMMICH_PORT", 2283),
          desc="Fotos y vídeos del móvil con copia automática, caras y búsqueda."),
@@ -84,15 +81,18 @@ APPS = [
          desc="Copias de seguridad cifradas a disco externo o nube."),
     dict(id="scrutiny", stack="nas", name="Scrutiny", port=("SCRUTINY_PORT", 8086),
          desc="Salud de los discos (SMART) con avisos."),
+    dict(id="tracker-studio", stack="nas", name="Tracker Studio", port=("TRACKER_PORT", 4747),
+         desc="Catálogo de música no lanzada: fichas, audios, letras con Whisper y biblioteca para Jellyfin.",
+         needs="tracker-studio"),
 ]
 # apps built from source shipped under /opt/meimeios/apps (not on every ISO:
-# the NAS edition leaves Tracker Studio out)
+# an ISO built without apps/tracker-studio simply hides it)
 APPS_SRC = os.environ.get("MEIMEIOS_APPS_DIR", os.path.join(os.path.dirname(STACKS_DIR.rstrip("/")), "apps"))
 APPS = [a for a in APPS if not a.get("needs") or os.path.isdir(os.path.join(APPS_SRC, a["needs"]))]
 APP_BY_ID = {a["id"]: a for a in APPS}
 STACKS = {
     "media": dict(name="Media", desc="Stack *arr + Jellyfin + Dispatcharr"),
-    "nas": dict(name="NAS", desc="Immich, archivos, sincronización, copias y Samba"),
+    "nas": dict(name="NAS", desc="Immich, archivos, sincronización, copias, Samba y Tracker Studio"),
 }
 # an edition = which stack is preconfigured + its defaults. "companion" is a
 # light helper box for a Jellyfin that runs on another machine.
@@ -104,10 +104,10 @@ EDITIONS = {
 # containers belonging to each app (for status) and its compose services
 CONTAINERS = {"immich": ["immich_server", "immich_machine_learning", "immich_redis", "immich_postgres"]}
 SERVICES = {"immich": ["immich-server", "immich-machine-learning", "immich-redis", "immich-database"]}
-DEFAULT_ENABLED = {   # per edition
+DEFAULT_ENABLED = {   # per edition; an app may belong to the other stack
     "media": ["jellyfin", "sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
               "flaresolverr", "jellyseerr", "dispatcharr", "tracker-studio"],
-    "nas": ["immich", "filebrowser", "syncthing", "duplicati", "scrutiny"],
+    "nas": ["immich", "filebrowser", "syncthing", "duplicati", "scrutiny", "tracker-studio"],
     # no Jellyfin (it lives elsewhere), no FlareSolverr (Chromium is too heavy
     # for 2-4 GB; switch it on if an indexer needs it). Tracker Studio only if
     # the user switches it on: by default the companion connects to the one on
@@ -155,7 +155,7 @@ def default_settings():
         "tz": local_tz(),
         "puid": 1000,
         "pgid": 1000,
-        "enabled": {s: ([a for a in DEFAULT_ENABLED[ed] if a in APP_BY_ID] if s == EDITIONS[ed]["stack"] else [])
+        "enabled": {s: [a for a in DEFAULT_ENABLED[ed] if a in APP_BY_ID and APP_BY_ID[a]["stack"] == s]
                     for s in STACKS},
         "ports": ports,
         "low_memory": EDITIONS[ed]["low_memory"],
@@ -226,12 +226,27 @@ def write_env(stack, s):
         f"TRACKER_PUBLIC_URL=http://{host_ip()}:{int(s['ports'].get('TRACKER_PORT', 4747))}",
         # local Whisper makes the image ~1 GB bigger; low-memory boxes use the API
         f"TRACKER_WHISPER={'false' if s['low_memory'] else 'true'}",
+        *(f"{k}='{v}'" for k, v in tracker_jellyfin(s).items()),
     ]
     for var, port in sorted(s["ports"].items()):
         lines.append(f"{var}={int(port)}")
     with open(env_path(stack), "w") as f:
         f.write("\n".join(lines) + "\n")
     os.chmod(env_path(stack), 0o600)
+
+
+def tracker_jellyfin(s):
+    """Where Tracker Studio's Jellyfin library button points: the Jellyfin set in
+    Ajustes, else the one in this box's media stack. The library folder
+    /DATA/Media/Tracker-Studio is /data/Media/Tracker-Studio for the local
+    Jellyfin; a remote one sees it however it mounts it (set in Tracker Studio)."""
+    local = "jellyfin" in s["enabled"].get("media", [])
+    url = s["jellyfin_url"] or (f"http://{host_ip()}:{int(s['ports'].get('JELLYFIN_PORT', 8096))}" if local else "")
+    return {
+        "TRACKER_JELLYFIN_URL": url,
+        "TRACKER_JELLYFIN_KEY": s["jellyfin_api_key"] if url else "",
+        "TRACKER_JELLYFIN_PATH": "/data/Media/Tracker-Studio" if url and not s["jellyfin_url"] else "",
+    }
 
 
 _COMPOSE = None
@@ -325,7 +340,8 @@ def prepare_dirs(s):
     # if docker creates their bind-mount dirs they end up root-owned
     as_user = ["Media", *MEDIA_DIRS, "Downloads", "Photos", "Documents", "AppData/jellyfin/config",
                "AppData/jellyfin/cache", "AppData/filebrowser/database", "AppData/filebrowser/config",
-               "AppData/syncthing", "AppData/meowtv", "AppData/tracker-studio"]
+               "AppData/syncthing", "AppData/meowtv", "AppData/tracker-studio",
+               "Media/Tracker-Studio"]
     for d in as_user:
         p = os.path.join(root, d)
         os.makedirs(p, exist_ok=True)

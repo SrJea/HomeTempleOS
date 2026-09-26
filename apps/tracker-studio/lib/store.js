@@ -44,6 +44,12 @@ const DEFAULT_SETTINGS = {
   vercelToken: '',
   vercelTeamId: '',
   catboxUserhash: '',
+  // biblioteca para Jellyfin (vacío = valor de entorno, ver lib/library.js)
+  libraryDir: '',
+  jellyfinUrl: '',
+  jellyfinApiKey: '',
+  jellyfinPath: '',
+  jellyfinLibrary: 'Tracker Studio',
 };
 
 class HttpError extends Error {

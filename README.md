@@ -33,8 +33,10 @@ Architecture: **amd64 only**. Output: a hybrid BIOS+UEFI ISO you can `dd` to USB
 - **Telegram bot**: paste the token, link your chat, then check status, restart
   apps, deploy and request movies/series from the phone; *arr alerts.
 - **Tracker Studio** ([SrJea/tracker-studio](https://github.com/SrJea/tracker-studio)):
-  catalogue unreleased music (Ye Tracker style) with Whisper lyrics, XLSX and a
-  one-click website. Built into `desktop` and `media`; `companion` connects to one.
+  catalogue unreleased music (Ye Tracker style) with Whisper lyrics, XLSX, a
+  one-click website and a **Jellyfin library in one click** (tagged copies, lyrics,
+  covers; creates and refreshes the library). Built into `desktop` and the `nas`
+  stack; `companion` connects to one.
 - **Desktop**: M3U Editor + IPTV Player, Mei Mei's meow as startup sound, fixed
   flatpak installer prompt.
 - New logo and wallpaper on desktop and CasaOS.

@@ -134,15 +134,16 @@
           <label><input type="checkbox" name="legacy_cpu"> CPU antigua (anterior a ~2011, sin AVX): Dispatcharr usa NumPy compatible</label>
         </fieldset>
         <h2>Jellyfin</h2>
-        <p class="muted">Si Jellyfin corre en otra máquina, pon su dirección y una API key (Jellyfin → Panel → Claves API).
-          Auto-conectar hará que Sonarr, Radarr y Lidarr le pidan refrescar la biblioteca tras cada descarga.</p>
+        <p class="muted">API key de Jellyfin (Jellyfin → Panel → Claves API) y, si corre en otra máquina, su dirección.
+          Con ella, Auto-conectar hace que Sonarr, Radarr y Lidarr le pidan refrescar la biblioteca tras cada descarga,
+          y Tracker Studio crea y actualiza su biblioteca de música (se aplica al volver a desplegar).</p>
         <div class="grid2">
           <label>URL de Jellyfin<input name="jellyfin_url" placeholder="http://192.168.1.20:8096"></label>
           <label>API key de Jellyfin<input name="jellyfin_api_key" type="password" autocomplete="off" placeholder="(sin cambios)"></label>
         </div>
         <div id="tsSettings">
           <h2>Tracker Studio</h2>
-          <p class="muted">Contraseña del editor (usuario: cualquiera). Se aplica al volver a desplegar el stack media.</p>
+          <p class="muted">Contraseña del editor (usuario: cualquiera). Se aplica al volver a desplegar el stack NAS.</p>
           <div class="grid2">
             <label>Contraseña de Tracker Studio<input name="tracker_password" minlength="6" autocomplete="off"></label>
           </div>

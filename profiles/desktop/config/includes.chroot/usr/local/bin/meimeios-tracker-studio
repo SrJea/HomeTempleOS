@@ -20,7 +20,10 @@ PORT=4747
 TRACKER_PASSWORD=
 # shellcheck disable=SC1090
 [ -f "$CONF" ] && . "$CONF"
-export TRACKER_HOME="$DATA_DIR" PORT TRACKER_PASSWORD
+# default folder for Exportar -> Biblioteca para Jellyfin (changeable in its Ajustes)
+music=$(xdg-user-dir MUSIC 2>/dev/null); [ -n "$music" ] && [ "$music" != "$HOME" ] || music="$HOME/Music"
+TRACKER_LIBRARY_DIR="${TRACKER_LIBRARY_DIR:-$music/Tracker Studio}"
+export TRACKER_HOME="$DATA_DIR" PORT TRACKER_PASSWORD TRACKER_LIBRARY_DIR
 mkdir -p "$DATA_DIR"
 
 say() {  # <message>: dialog when there is a desktop, stdout otherwise

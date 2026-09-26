@@ -172,7 +172,7 @@ function renderConnect() {
     : `Usa el usuario admin que creaste en la web de Dispatcharr (no se guarda).` +
       (m.enabled ? ` Estado de meowtv: <a href="http://${esc(host)}:${m.port}/" target="_blank" rel="noopener">:${m.port}</a>`
                  : " La lista de gatos necesita la app meowtv (desactivada; actívala en Apps).");
-  renderTracker(host, app("tracker-studio"));
+  renderTracker(host, app("tracker-studio"), app);
   const tg = S.telegram;
   $("#tgActions").hidden = !tg.configured;
   $("#tgForm").elements.token.placeholder = tg.configured ? "(guardado; pega otro para cambiarlo)" : "123456789:AA...";
@@ -220,13 +220,23 @@ $("#listsForm").addEventListener("submit", async (e) => {
 });
 
 // Tracker Studio: the one on this box (media), or a remote one (companion)
-function renderTracker(host, t) {
+function renderTracker(host, t, app) {
   const ts = S.tracker, remote = S.edition === "companion";
-  $("#tsCard").hidden = S.edition === "nas" || (!ts.available && !remote);
+  $("#tsCard").hidden = !ts.available && !remote;
   $("#tsLocal").innerHTML = t.enabled
     ? `En este equipo: <a href="http://${esc(host)}:${t.port}/" target="_blank" rel="noopener">http://${esc(host)}:${t.port}</a>
        · usuario: cualquiera · contraseña: <code>${esc(ts.password)}</code> (cámbiala en Ajustes).` +
-      (t.status === "running" ? "" : " Aún no está en marcha: la primera vez se construye al desplegar (unos minutos).")
+      (t.status === "running" ? "" : " Aún no está en marcha: despliega el stack NAS (la primera vez se construye, unos minutos).") +
+      `<br>Biblioteca para Jellyfin: en Tracker Studio → Exportar → <i>Biblioteca para Jellyfin</i>. Se copia a
+       <code>${esc(S.settings.data_root)}/Media/Tracker-Studio</code> y ` +
+      (S.jellyfin_api_key_set && (S.settings.jellyfin_url || app("jellyfin").enabled)
+        ? "se crea y actualiza sola la biblioteca de música en Jellyfin."
+        : app("jellyfin").enabled
+          ? "para que cree y actualice sola la biblioteca en Jellyfin, pon la API key de Jellyfin en Ajustes y vuelve a desplegar."
+          : "para que cree y actualice sola la biblioteca, pon la URL y la API key de tu Jellyfin en Ajustes y vuelve a desplegar.") +
+      (S.settings.jellyfin_url
+        ? ` Como Jellyfin está en otra máquina, tiene que ver esa carpeta (compártela con Samba: <i>Media</i>) e indica cómo la ve en
+           Tracker Studio → Ajustes → Jellyfin → <i>Esa carpeta vista desde Jellyfin</i>.` : "")
     : (remote && ts.available ? "No está instalado en este equipo (puedes activarlo en Apps si quieres); lo normal es conectarse al de otro equipo:" : "");
   $("#tsRemote").hidden = !remote;
   if (!remote) return;

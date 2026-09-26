@@ -15,6 +15,7 @@ const share = require('./lib/share');
 const xlsx = require('./lib/xlsx');
 const site = require('./lib/site');
 const paths = require('./lib/paths');
+const library = require('./lib/library');
 
 const PORT = parseInt(process.env.PORT, 10) || 4747;
 const HOST = process.env.TRACKER_BIND || '0.0.0.0';
@@ -106,6 +107,7 @@ app.get('/api/system', wrap(async (req, res) => {
     lan: share.lanAddresses(PORT),
     port: PORT,
     jobs: jobs.active().map((j) => ({ id: j.id, type: j.type, meta: j.meta, progress: j.progress })),
+    library: library.envDefaults(),
   });
 }));
 app.get('/api/settings', wrap(async (req, res) => res.json(await store.getSettings())));
@@ -429,6 +431,33 @@ app.post('/api/projects/:pid/deploy', wrap(async (req, res) => {
     ctx.log(`Sitio generado en ${built.dir}`);
     const r = await site.deployVercel(built.dir, built.slug, { token: settings.vercelToken, teamId: settings.vercelTeamId }, ctx);
     await store.mutate(p.id, (p2) => { p2.publish = { ...(p2.publish || {}), slug: built.slug, url: r.url, deployedAt: store.now() }; });
+    return r;
+  }, { title: p.name }));
+}));
+
+// ---------- biblioteca para Jellyfin ----------
+app.get('/api/jellyfin/test', wrap(async (req, res) => res.json(await library.jellyfinInfo(await store.getSettings()))));
+app.get('/api/projects/:pid/library/info', wrap(async (req, res) => {
+  const p = await store.load(req.params.pid);
+  const cfg = library.effective(await store.getSettings());
+  const items = library.plan(p);
+  res.json({ dest: cfg.libraryDir, jellyfinUrl: cfg.jellyfinUrl, jellyfin: !!(cfg.jellyfinUrl && cfg.jellyfinApiKey),
+    jellyfinPath: cfg.jellyfinPath, jellyfinLibrary: cfg.jellyfinLibrary,
+    tracks: items.filter((x) => !/\.(lrc|txt|jpe?g|png|webp|gif)$/i.test(x.rel)).length,
+    lastExport: (p.publish && p.publish.library) || null });
+}));
+app.post('/api/projects/:pid/library/export', wrap(async (req, res) => {
+  const b = req.body || {};
+  const p = await store.load(req.params.pid);
+  const settings = await store.getSettings();
+  const cfg = library.effective(settings);
+  res.json(jobs.start('library', async (ctx) => {
+    ctx.log(`Exportando a ${cfg.libraryDir || '(sin carpeta)'}...`);
+    const r = await library.exportLibrary(p, cfg.libraryDir, ctx);
+    ctx.log(`Hecho: ${r.written} escritos, ${r.skipped} sin cambios, ${r.removed} quitados${r.errors ? `, ${r.errors} errores` : ''}.`);
+    if (b.jellyfin !== false && cfg.jellyfinUrl && cfg.jellyfinApiKey) r.jellyfin = await library.jellyfinSync(settings, ctx);
+    await store.mutate(p.id, (p2) => { p2.publish = { ...(p2.publish || {}), library: { dest: r.dest, at: store.now(), jellyfin: r.jellyfin ? r.jellyfin.library : null } }; });
+    ctx.progress(1);
     return r;
   }, { title: p.name }));
 }));

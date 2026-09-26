@@ -6,11 +6,16 @@
   vendored in `apps/tracker-studio`):
   - desktop: installed, runs offline (npm dependencies baked at build time), menu
     entries to open it to the network with a password (starts at login) and back.
-  - media: container in the media stack (`:4747`), on by default, password from
-    the setup page; without local Whisper in low-memory mode.
+  - nas (and media): container in the NAS stack (`:4747`), on by default,
+    password from the setup page; without local Whisper in low-memory mode.
   - companion: off by default; *Conectar → Tracker Studio* links to the one on a
     desktop or server (manual address or LAN search). Can be switched on in *Apps*.
-  - nas: not included.
+  - **Jellyfin library** (its spec 5.10, implemented here): *Exportar → Biblioteca
+    para Jellyfin* writes tagged copies with embedded lyrics, `.lrc` and era covers
+    to `Artist/Era [Section]/` incrementally (manifest; never touches files it
+    didn't create), then creates the Jellyfin music library if missing and
+    refreshes it. On the server the setup page wires the folder
+    (`/DATA/Media/Tracker-Studio`), Jellyfin URL, API key and path.
 
 ## 2.0.0 — “Birthday girl”
 
