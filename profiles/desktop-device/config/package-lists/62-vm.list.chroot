@@ -1,0 +1,16 @@
+# meimeios device edition - virtualization for preserving/emulating legacy
+# operating systems (macOS via OpenCore, retro systems, disposable test VMs).
+# No OS images are shipped; helpers fetch/build them on first use.
+qemu-system-x86
+qemu-system-arm
+qemu-system-gui
+qemu-utils
+ovmf
+virt-manager
+libvirt-daemon-system
+libvirt-clients
+bridge-utils
+# SkankPhone / qemu-ios (apps/skankphone-qemu-ios) build + run helpers; its own
+# installer apt-installs the rest (build-essential, sdl2, ...) on first run
+megatools
+hfsprogs

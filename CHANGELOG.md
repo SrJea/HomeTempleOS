@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- **New `device` desktop edition** (`./build.sh device`): a software & device
+  preservation workstation (XFCE), separate from the media `desktop`/archivist one.
+  - build system: desktop now has variants carried in the same slot —
+    `desktop` = archivist (unchanged, still `desktop-xfce`), `device` =
+    `desktop-device`. `build-core.sh` strips the media desktop apps and overlays
+    `profiles/desktop-device`; the shared XFCE base and the preservation CLI core
+    (optical/DVD + disk-forensics) stay.
+  - keeps: DVD/optical tools, disk imaging & forensics (guymager, gsmartcontrol,
+    sleuthkit, ewf-tools, GNOME Disks); drops the media GUI apps.
+  - iOS/iPadOS: libimobiledevice suite (`meimeios-idevice`) for backup, mounting
+    and app archiving; Legacy iOS Kit + Internal-Plus launchers (self-fetch
+    firmware for devices you own); SkankPhone/qemu-ios (vendored, iPod touch 1G).
+  - Android: adb/fastboot, scrcpy, apktool, Android Toolkit (AppImage on first run).
+  - consented forensics: MVT (Amnesty), built-in or pipx on first run.
+  - VMs: QEMU/KVM + virt-manager, and `meimeios-macos-vm` (OSX-KVM/OpenCore; you
+    fetch macOS from Apple, subject to Apple's EULA). No Apple/macOS files shipped.
+  - offline mirror of the Purpleproject guide, like the FMHY mirror.
+  - not integrated: RootMe (Windows-only `.exe`) and 3uTools (Windows-only); the
+    FOSS Linux equivalents ship instead. See `docs/APPS.md`.
+
 - **Tracker Studio** ([SrJea/tracker-studio](https://github.com/SrJea/tracker-studio),
   vendored in `apps/tracker-studio`):
   - desktop: installed, runs offline (npm dependencies baked at build time), menu

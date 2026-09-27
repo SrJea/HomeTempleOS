@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=macOS VM (QEMU/OpenCore)
+Comment=VM de macOS con OSX-KVM (bajas macOS de Apple; sujeto a su EULA)
+Exec=meimeios-macos-vm
+TryExec=meimeios-macos-vm
+Icon=computer
+Terminal=false
+Categories=System;Emulator;meimeios;

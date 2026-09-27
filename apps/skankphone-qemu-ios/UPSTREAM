@@ -1,0 +1,6 @@
+Source: https://github.com/SrJea/skankphone-qemu-ios
+Commit: b20da1c
+Left out: capturas/ (screenshots) to keep the ISO lean. No Apple binaries are in
+this repo or on the ISO; debian/instalar.sh downloads qemu-ios + the iPod touch
+1G files and builds everything under ~/iternalipod on first run.
+Launcher on the device edition: meimeios-skankphone.

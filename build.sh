@@ -6,7 +6,9 @@
 #   ./build.sh companion   server edition: light helper box for a Jellyfin on
 #                          another machine (*arr, Dispatcharr, Jellyseerr; no CasaOS)
 #   ./build.sh server      all server editions (nas + media + companion)
-#   ./build.sh desktop     XFCE archivist workstation
+#   ./build.sh desktop     XFCE archivist workstation (capture/rip/preserve media)
+#   ./build.sh device      XFCE software & device preservation workstation
+#                          (mobile backup/restore, consented forensics, VMs)
 #   ./build.sh all         everything
 #
 # Picks a Linux builder automatically:
@@ -21,7 +23,7 @@ set -eu
 REPO_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$REPO_DIR/settings/common.env"
 
-usage() { echo "usage: $0 {nas|media|companion|server|desktop|all}" >&2; exit 2; }
+usage() { echo "usage: $0 {nas|media|companion|server|desktop|device|all}" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 TARGET=$1
 
@@ -30,8 +32,9 @@ flavors_for() {
     case "$1" in
         nas|media|companion) echo "server:$1" ;;
         server) echo "server:nas server:media server:companion" ;;
-        desktop) echo "desktop:" ;;
-        all|both) echo "server:nas server:media server:companion desktop:" ;;
+        desktop) echo "desktop:archivist" ;;
+        device) echo "desktop:device" ;;
+        all|both) echo "server:nas server:media server:companion desktop:archivist desktop:device" ;;
         *) usage ;;
     esac
 }

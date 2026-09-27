@@ -2,8 +2,8 @@
 
 **2.0.0 “Birthday girl”** · [changelog](CHANGELOG.md)
 
-A Debian 13 (**trixie**) based OS for **ripping and long‑term preservation of media**,
-built in three editions from one source tree:
+A Debian 13 (**trixie**) based OS for **ripping and long‑term preservation of media and
+software/devices**, built in several editions from one source tree:
 
 | Edition | Target | UX | Extras |
 |---|---|---|---|
@@ -11,6 +11,7 @@ built in three editions from one source tree:
 | **`media`** (server, headless) | media server, disc towers | web UI | CasaOS dashboard + **Jellyfin**, Sonarr/Radarr/Lidarr/Prowlarr/Bazarr, qBittorrent, Jellyseerr, **Dispatcharr** |
 | **`companion`** (server, headless) | light helper box for a Jellyfin on another machine; 2-4 GB DDR3-era PCs | web UI | *arr stack, qBittorrent, Jellyseerr, Dispatcharr; no CasaOS, low-RAM mode, zram tuned |
 | **`desktop`** | archivist workstation | **XFCE** | GUI suite for AV capture, disc imaging, tagging, QC, fixity |
+| **`device`** | software & device preservation | **XFCE** | mobile backup/restore & app extraction (iOS + Android), consented forensics (MVT), disk imaging, QEMU/VMs (legacy iOS, macOS); keeps DVD + disk-forensic tools |
 
 The server editions ship the same system and differ in what the setup page
 turns on by default (and companion leaves CasaOS out). Any of them can enable
@@ -89,8 +90,9 @@ Needs a Linux builder — either **Docker** (any host) or a **native Debian/WSL 
 ./build.sh media       # server edition: media stack
 ./build.sh companion   # server edition: light helper for a remote Jellyfin
 ./build.sh server      # all three server editions
-./build.sh desktop     # build the XFCE edition
-./build.sh both        # both, sequentially
+./build.sh desktop     # XFCE archivist edition (media)
+./build.sh device      # XFCE software & device preservation edition
+./build.sh all         # every edition, sequentially
 ```
 
 ISOs land in `out/`. The heavy chroot work happens on a native ext4 path
@@ -123,7 +125,8 @@ meimeios/
 ├── profiles/
 │   ├── common/              package-lists + hooks + rootfs overlay for BOTH editions
 │   ├── server/              headless-only pieces (CasaOS fork, ARM, samba…)
-│   └── desktop/             XFCE-only pieces (apps, greeter, Calamares…)
+│   ├── desktop/             XFCE base + archivist (media) apps, greeter, Calamares…
+│   └── desktop-device/      device edition overlay (mobile/forensics/VM tools, offline Purpleproject)
 ├── branding/
 │   ├── src/                 put boot-logo.png here
 │   ├── build-assets.sh      image → plymouth/grub/wallpaper/favicon pipeline
@@ -131,7 +134,7 @@ meimeios/
 ├── casaos-fork/             offline CasaOS installer + rebrand + curated app store
 ├── stacks/                  docker compose stacks: nas/ and media/
 ├── setup-app/               meimeios setup (:8731) + Telegram bot, Python stdlib only
-├── apps/                    apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio)
+├── apps/                    apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio, SkankPhone/qemu-ios)
 ├── first-boot/              libdvdcss / MakeMKV / optical-drive checks
 ├── fmhy-offline/            clone + build the offline fmhy.net mirror
 └── docs/                    DESIGN / APPS / LEGAL / BUILD

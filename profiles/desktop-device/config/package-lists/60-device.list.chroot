@@ -1,0 +1,20 @@
+# meimeios device edition - mobile device preservation (backup / extract apps /
+# restore devices you own). All FOSS from Debian.
+# --- iOS / iDevice: libimobiledevice family ---
+libimobiledevice6
+libimobiledevice-utils
+usbmuxd
+ideviceinstaller
+ifuse
+idevicerestore
+libirecovery-common
+# --- Android: backup, sideload, flash (adb + fastboot) ---
+android-sdk-platform-tools
+android-sdk-platform-tools-common
+scrcpy
+heimdall-flash
+# --- app package inspection / extraction ---
+apktool
+# --- USB / device plumbing ---
+usbutils
+libusb-1.0-0

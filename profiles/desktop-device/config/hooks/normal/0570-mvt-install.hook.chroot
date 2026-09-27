@@ -1,0 +1,22 @@
+#!/bin/sh
+# Install MVT (Mobile Verification Toolkit) system-wide so the device edition can
+# run consented mobile forensics offline. Best-effort: if the build host has no
+# network (or a pin breaks), the meimeios-mvt launcher installs it per-user with
+# pipx on first run instead. Never fails the build.
+set -u
+[ "${MEIMEIOS_SKIP_MVT:-0}" = 1 ] && { echo "mvt: skipped (MEIMEIOS_SKIP_MVT=1)"; exit 0; }
+command -v python3 >/dev/null 2>&1 || { echo "mvt: python3 missing, skipping"; exit 0; }
+
+VENV=/opt/mvt
+if python3 -m venv "$VENV" 2>/dev/null \
+   && "$VENV/bin/pip" install --no-cache-dir --upgrade pip >/dev/null 2>&1 \
+   && "$VENV/bin/pip" install --no-cache-dir mvt >/dev/null 2>&1; then
+    for b in mvt-ios mvt-android; do
+        [ -x "$VENV/bin/$b" ] && ln -sf "$VENV/bin/$b" "/usr/local/bin/$b"
+    done
+    echo "mvt: installed system-wide in $VENV"
+else
+    echo "mvt: build-time install failed (the launcher will pipx-install it on first run)"
+    rm -rf "$VENV"
+fi
+exit 0

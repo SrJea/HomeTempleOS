@@ -20,6 +20,7 @@ desktop ≈ 35–70 min (first run; the apt cache is reused after).
 ./build.sh companion  # -> out/meimeios-2.0.0-server-companion-amd64.iso
 ./build.sh server     # all three of the above
 ./build.sh desktop    # -> out/meimeios-2.0.0-desktop-xfce-amd64.iso
+./build.sh device     # -> out/meimeios-2.0.0-desktop-device-amd64.iso
 ./build.sh all
 ```
 
@@ -33,6 +34,7 @@ Output: `out/meimeios-<version>-<edition>-amd64.iso` (+ `.sha256`).
 | `MEIMEIOS_WORK` | `/var/tmp/meimeios-build` | chroot scratch (must be ext4/btrfs) |
 | `MEIMEIOS_BUILDER` | `auto` | force `native` / `docker` / `wsl` |
 | `MEIMEIOS_SKIP_FMHY` | `0` | `1` = skip the offline FMHY mirror |
+| `MEIMEIOS_SKIP_MVT` | `0` | `1` = don't install MVT at build time (the device edition's launcher pipx-installs it on first run) |
 | `MEIMEIOS_FMHY_REFRESH` | `0` | `1` = rebuild the FMHY cache |
 | `MEIMEIOS_DI` | `live` | `none` to drop the Debian installer |
 | `MEIMEIOS_STACK` | `media` | server edition when calling `build-core.sh` directly (`nas` / `media` / `companion`) |

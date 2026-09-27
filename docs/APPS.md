@@ -151,11 +151,39 @@ publish Linux GUIs installable from their own repos.
 
 **Telegram Desktop** — `deb`. Discord — `flatpak com.discordapp.Discord` (`--proprietary`).
 
+## Device edition (`device`) — software & device preservation
+
+A separate XFCE build (`./build.sh device`) aimed at backing up and preserving
+software and the devices you own, rather than media. It shares the XFCE base and
+the preservation CLI core, **keeps the DVD and disk-forensics tools**, and drops
+the media GUI apps (players, editors, taggers, M3U/Tracker Studio). Menu: *meimeios*.
+
+| Tool | Source | What it's for |
+|---|---|---|
+| **libimobiledevice** suite (`meimeios-idevice`) | `deb` | iPhone/iPad/iPod you own: full backup, mount files, list/archive installed apps |
+| **adb / fastboot + scrcpy** (`meimeios-android`, `meimeios-scrcpy`) | `deb` (`android-sdk-platform-tools`) | Android backup, pull installed APKs (extract apps), flash, screen mirror |
+| **apktool** | `deb` | decode/inspect Android APKs |
+| **Android Toolkit** ([AnthonyGress](https://github.com/AnthonyGress/Android-Toolkit)) | AppImage fetched on first run | GUI over adb: debloat/modify Android, Fire TV, Google TV |
+| **MVT** ([mvt-project](https://github.com/mvt-project/mvt)) | `pipx`/venv (build-time, else first-run) | consented mobile forensics: scan your own device for compromise |
+| **Legacy iOS Kit** ([LukeZGD](https://github.com/LukeZGD/Legacy-iOS-Kit)) + [Internal-Plus](https://github.com/therealdytrootred/Legacy-iOS-Kit-Internal-Plus) | cloned to `~` on first run | restore/downgrade/SHSH/jailbreak legacy iDevices you own (self-fetches firmware) |
+| **SkankPhone / qemu-ios** ([SrJea](https://github.com/SrJea/skankphone-qemu-ios), vendored in `apps/`) | `repo` + first-run build | emulate an iPod touch 1G (iPhone OS 1) with the internal SkankPhone shell |
+| **QEMU/KVM + virt-manager**, `meimeios-macos-vm` | `deb` + [OSX-KVM](https://github.com/kholia/OSX-KVM) cloned on first run | preserve/run legacy OSes; macOS VM via OpenCore (you fetch macOS from Apple; subject to Apple's EULA) |
+| **guymager, gsmartcontrol, sleuthkit, ewf-tools, GNOME Disks** | `deb` | disk imaging / forensics / SMART (kept from the archivist edition) |
+| **borg, restic, rclone, git-annex, rmlint, keepassxc, mat2** | `deb` | back up and keep software safe over time; integrity, secrets, metadata |
+| **Purpleproject** ([site](https://purplepro123.github.io/Purpleproject/)) | static mirror baked at build time (offline) | device/iOS preservation guide, opens locally |
+
+No Apple software, firmware or macOS images are shipped: the iOS/macOS tools fetch
+what they need from the vendors on first use. **RootMe (droidviews “universal root
+toolkit”) is a Windows `.exe`** and isn't integrated — on Linux the equivalent is
+the fastboot/Magisk workflow with the `fastboot`/`heimdall`/`adb` tools above.
+
 ## Not included — and why
 
 | Requested | Decision |
 |---|---|
 | **`github.com/adityathebe/drm`** (Widevine L3 decrypt → download Netflix/Disney+/etc.) | **Not bundled.** Its purpose is circumventing streaming DRM on commercial copyrighted content (DMCA §1201 / equivalent). The lawful building blocks are present — `yt-dlp`, `ffmpeg`, and Bento4 `mp4decrypt` (`deb!`) for content you already hold keys for — but meimeios won’t ship a turnkey commercial-DRM ripper. |
+| **RootMe universal root toolkit** (droidviews) | Windows-only closed `.exe`; won't run on Linux. The device edition ships the FOSS Linux path instead (`fastboot`, `heimdall-flash`, `adb`, and Magisk patching done on the phone). |
+| **3uTools** | Windows-only, closed. Replaced by the libimobiledevice suite (`meimeios-idevice`) for iOS backup/app management on Linux. |
 | **Avira** | No Linux desktop build exists to ship. ClamAV substituted (see above). |
 | **WinRAR** | Windows-only. `rar`/`unrar` (`deb`, non-free) provide the same formats; Xarchiver/Ark are the GUIs. |
 

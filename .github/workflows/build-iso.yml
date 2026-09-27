@@ -12,7 +12,7 @@ on:
     inputs:
       editions:
         description: "editions to build (JSON list of nas / media / companion / desktop)"
-        default: '["nas", "media", "companion", "desktop"]'
+        default: '["nas", "media", "companion", "desktop", "device"]'
   push:
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON(github.event.inputs.editions || '["nas", "media", "companion", "desktop"]') }}
+        edition: ${{ fromJSON(github.event.inputs.editions || '["nas", "media", "companion", "desktop", "device"]') }}
     steps:
       - name: free disk space
         run: |

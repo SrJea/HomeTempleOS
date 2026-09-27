@@ -19,10 +19,21 @@ if [ "$FLAVOR" = server ]; then
     # companion = light helper box: no CasaOS (its 6 Go services cost RAM a
     # 2-4 GB machine needs); the setup page is the UI. MEIMEIOS_CASAOS=1 forces it.
     if [ "$MEIMEIOS_STACK" = companion ]; then MEIMEIOS_CASAOS="${MEIMEIOS_CASAOS:-0}"; fi
+    EDITION="$FLAVOR-$MEIMEIOS_STACK"
 else
-    MEIMEIOS_STACK=""
+    # desktop variants (carried in the same MEIMEIOS_STACK slot):
+    #   archivist - the media capture/rip/preservation workstation (default)
+    #   device    - software & device preservation (mobile backup/restore,
+    #               consented forensics, VMs); no media apps
+    MEIMEIOS_STACK="${MEIMEIOS_STACK:-archivist}"
+    case "$MEIMEIOS_STACK" in archivist|device) ;; *) echo "bad desktop variant MEIMEIOS_STACK=$MEIMEIOS_STACK (archivist|device)" >&2; exit 2;; esac
+    if [ "$MEIMEIOS_STACK" = archivist ]; then
+        EDITION="desktop"   # unchanged: keeps the existing ISO name (desktop-xfce)
+    else
+        EDITION="desktop-$MEIMEIOS_STACK"
+        MEIMEIOS_ISO_SUFFIX="desktop-$MEIMEIOS_STACK"
+    fi
 fi
-EDITION="$FLAVOR${MEIMEIOS_STACK:+-$MEIMEIOS_STACK}"
 MEIMEIOS_CASAOS="${MEIMEIOS_CASAOS:-1}"
 # companion runs the media compose stack (lite settings are the setup page's job)
 STACK_DIR="$MEIMEIOS_STACK"; [ "$STACK_DIR" = companion ] && STACK_DIR=media
@@ -64,8 +75,8 @@ need_pkgs=(live-build debootstrap squashfs-tools xorriso isolinux syslinux-commo
 [ "${MEIMEIOS_PREBAKE_IMAGES:-0}" = 1 ] && need_pkgs+=(skopeo)
 # desktop startup sound: clip fetched with yt-dlp (python3) and cut with ffmpeg
 [ "$FLAVOR" = desktop ] && need_pkgs+=(ffmpeg python3)
-# desktop: Tracker Studio's npm dependencies are installed at build time
-[ "$FLAVOR" = desktop ] && need_pkgs+=(nodejs npm)
+# archivist desktop: Tracker Studio's npm dependencies are installed at build time
+[ "$FLAVOR" = desktop ] && [ "$MEIMEIOS_STACK" != device ] && need_pkgs+=(nodejs npm)
 missing=()
 for p in "${need_pkgs[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
 if ((${#missing[@]})); then
@@ -96,12 +107,39 @@ echo "==> overlay profiles: common + $FLAVOR"
 rsync -a "$REPO_DIR/profiles/common/config/"   "$WORK/config/"
 rsync -a "$REPO_DIR/profiles/$FLAVOR/config/"  "$WORK/config/"
 
+# desktop "device" variant: strip the media desktop (apps, menus, launchers) and
+# overlay profiles/desktop-device. The shared XFCE base (50-xfce) stays; the
+# common preservation core (optical/DVD + disk-forensics CLI) is untouched.
+if [ "$FLAVOR" = desktop ] && [ "$MEIMEIOS_STACK" = device ]; then
+    echo "==> desktop variant: device (dropping media apps, overlaying desktop-device)"
+    CFG="$WORK/config"
+    rm -f "$CFG"/package-lists/60-apps.list.chroot \
+          "$CFG"/package-lists/61-extra.list.chroot
+    rm -f "$CFG"/hooks/normal/0560-vrecord.hook.chroot
+    for b in meimeios-m3u-editor meimeios-tracker-studio meimeios-mediainfo-report meimeios-scene-rename; do
+        rm -f "$CFG/includes.chroot/usr/local/bin/$b"
+    done
+    for d in meimeios-m3u-editor meimeios-iptv-player \
+             meimeios-tracker-studio meimeios-tracker-studio-red meimeios-tracker-studio-local; do
+        rm -f "$CFG/includes.chroot/usr/share/applications/$d.desktop"
+    done
+    # the archivist menu (rip/tag/edit/play submenus) and its directories are
+    # replaced by the device profile's own menu
+    rm -f "$CFG"/includes.chroot/etc/xdg/menus/applications-merged/meimeios.menu
+    rm -f "$CFG"/includes.chroot/usr/share/desktop-directories/meimeios-*.directory
+    # the media flathub first-run (LosslessCut/FreeTube/…) and its launcher
+    rm -f "$CFG"/includes.chroot/etc/skel/.config/autostart/meimeios-first-run.desktop \
+          "$CFG"/includes.chroot/usr/local/bin/meimeios-install-apps \
+          "$CFG"/includes.chroot/usr/share/applications/meimeios-apps.desktop
+    rsync -a "$REPO_DIR/profiles/desktop-device/config/" "$CFG/"
+fi
+
 # authored-at-top-level content that belongs in the image rootfs
 mkdir -p "$WORK/config/includes.chroot/opt/meimeios/first-boot" \
          "$WORK/config/includes.chroot/usr/share/meimeios/docs"
 [ -d "$REPO_DIR/first-boot" ] && rsync -a "$REPO_DIR/first-boot/" "$WORK/config/includes.chroot/opt/meimeios/first-boot/"
 [ -d "$REPO_DIR/docs" ]       && rsync -a "$REPO_DIR/docs/"       "$WORK/config/includes.chroot/usr/share/meimeios/docs/"
-if [ "$FLAVOR" = desktop ] && [ -d "$REPO_DIR/apps" ]; then
+if [ "$FLAVOR" = desktop ] && [ "$MEIMEIOS_STACK" != device ] && [ -d "$REPO_DIR/apps" ]; then
     # desktop apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio)
     APPS_DIR="$WORK/config/includes.chroot/opt/meimeios/apps"
     mkdir -p "$APPS_DIR"
@@ -124,6 +162,19 @@ if [ "$FLAVOR" = desktop ] && [ -d "$REPO_DIR/apps" ]; then
         fi
         rsync -a --delete "$nm/" "$APPS_DIR/tracker-studio/node_modules/"
     fi
+fi
+if [ "$FLAVOR" = desktop ] && [ "$MEIMEIOS_STACK" = device ]; then
+    # device apps shipped from this repo (SkankPhone/qemu-ios). Its own installer
+    # downloads and builds qemu-ios + files on first run (no Apple binaries on the
+    # ISO), so we only ship the scripts.
+    APPS_DIR="$WORK/config/includes.chroot/opt/meimeios/apps"
+    mkdir -p "$APPS_DIR"
+    [ -d "$REPO_DIR/apps/skankphone-qemu-ios" ] && \
+        rsync -a --exclude .git --exclude capturas --exclude '*.exe' --exclude '*.bat' "$REPO_DIR/apps/skankphone-qemu-ios/" \
+              "$APPS_DIR/skankphone-qemu-ios/"
+    # offline mirror of the Purpleproject guide (best-effort, like the FMHY mirror)
+    "$REPO_DIR/profiles/desktop-device/build-purpleproject.sh" "$WORK/config" \
+        || echo "!! purpleproject mirror failed (non-fatal; a placeholder ships instead)"
 fi
 if [ "$FLAVOR" = server ]; then
     OPT="$WORK/config/includes.chroot/opt/meimeios"
