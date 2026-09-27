@@ -11,8 +11,17 @@ on:
   workflow_dispatch:
     inputs:
       editions:
-        description: "editions to build (JSON list of nas / media / companion / desktop)"
+        description: "editions to build (JSON list of nas / media / companion / desktop / device)"
         default: '["nas", "media", "companion", "desktop", "device"]'
+      publish:
+        description: "publish this run's release once every ISO is uploaded (true/false)"
+        default: "false"
+      latest:
+        description: "mark this run's release as the repo's latest release (true/false)"
+        default: "true"
+      publish_tag:
+        description: "also publish an existing draft release with this tag (optional)"
+        default: ""
   push:
 
 permissions:
@@ -31,11 +40,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
+          EDITIONS: ${{ github.event.inputs.editions || 'all' }}
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
                  --title "meimeios 2.0.0 Birthday girl (build ${GITHUB_SHA::7})" \
-                 --notes "ISOs built by the build-iso workflow from ${GITHUB_SHA}. Split files: cat name.iso.part* > name.iso, then check the .sha256."
+                 --notes "ISOs built by the build-iso workflow from ${GITHUB_SHA}. Editions: ${EDITIONS}. Split files: cat name.iso.part* > name.iso, then check the .sha256. What's new: see CHANGELOG.md."
 
   iso:
     needs: release
@@ -75,3 +85,27 @@ jobs:
           done
           ls -lh
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber ./*
+
+  # publish this run's draft once every ISO job succeeded
+  publish:
+    needs: [release, iso]
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+          LATEST: ${{ github.event.inputs.latest || 'true' }}
+        run: gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false --latest="$LATEST"
+
+  # publish another, already built draft (no build)
+  publish-existing:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish_tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: publish ${{ github.event.inputs.publish_tag }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.publish_tag }}
+        run: gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false --latest
