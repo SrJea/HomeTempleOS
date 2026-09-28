@@ -49,10 +49,15 @@ jobs:
 
       - name: create draft
         run: |
-          gh release view "$NEW" -R "$R" >/dev/null 2>&1 \
-            || gh release create "$NEW" -R "$R" --draft --target "$TARGET" \
-                 --title "meimeios 2.0 “Birthday girl” — servidores y escritorios" \
-                 --notes-file "$RUNNER_TEMP/notes.md"
+          gh release view "$NEW" -R "$R" >/dev/null 2>&1 && exit 0
+          title="meimeios 2.0 “Birthday girl” — servidores y escritorios"
+          # a tag on a branch commit that changes workflow files needs the
+          # `workflows` permission, which GITHUB_TOKEN lacks: fall back to the
+          # default branch
+          gh release create "$NEW" -R "$R" --draft --target "$TARGET" \
+               --title "$title" --notes-file "$RUNNER_TEMP/notes.md" \
+            || gh release create "$NEW" -R "$R" --draft \
+               --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
 
       - name: copy assets (one at a time)
         run: |
