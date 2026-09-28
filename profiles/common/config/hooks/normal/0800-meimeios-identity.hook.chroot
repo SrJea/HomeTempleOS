@@ -2,7 +2,9 @@
 set -e
 # values from the build host don't survive into the chroot - read them back
 [ -r /etc/meimeios/build.env ] && . /etc/meimeios/build.env
-VER="${MEIMEIOS_VERSION:-2.0.0}"
+VER="${MEIMEIOS_VERSION:-0.0.0}"
+PLATFORM="${MEIMEIOS_PLATFORM_VERSION:-$VER}"
+BUILD="${MEIMEIOS_BUILD:-local}"
 CODENAME="${MEIMEIOS_CODENAME:-birthday-girl}"
 FLAVOR="${MEIMEIOS_FLAVOR:-server}"
 EDITION="${MEIMEIOS_EDITION:-$FLAVOR}"
@@ -17,12 +19,17 @@ VERSION="${VER} (${CODENAME})"
 VERSION_ID="${VER}"
 ID=meimeios
 ID_LIKE=debian
-HOME_URL="https://example.invalid/meimeios"
-SUPPORT_URL="https://example.invalid/meimeios/docs"
-BUG_REPORT_URL="https://example.invalid/meimeios/issues"
+BUILD_ID="${BUILD}"
+IMAGE_ID="meimeios-${EDITION}"
+IMAGE_VERSION="${VER}"
+HOME_URL="https://github.com/SrJea/meimeios"
+DOCUMENTATION_URL="https://github.com/SrJea/meimeios/tree/main/wiki"
+SUPPORT_URL="https://github.com/SrJea/meimeios/tree/main/wiki"
+BUG_REPORT_URL="https://github.com/SrJea/meimeios/issues"
 LOGO=meimeios
 DEBIAN_BASE="trixie"
 MEIMEIOS_EDITION="${EDITION}"
+MEIMEIOS_PLATFORM_VERSION="${PLATFORM}"
 EOF
 ln -sf ../etc/os-release /usr/lib/os-release 2>/dev/null || true
 

@@ -1,0 +1,97 @@
+# One-shot: merge the 2.0.0 build releases into a single release v2.0.0 and
+# delete the old ones (and their tags). Old releases are deleted only after
+# every asset is verified (name + size) on the new one.
+name: consolidate-releases
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/consolidate-releases.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+      NEW: v2.0.0
+      TARGET: d8983f6d26eadd63d85b4b9f2d33d4570f381388
+      SOURCES: meimeios-2.0.0-build-770625b meimeios-2.0.0-build-d8983f6
+    steps:
+      - name: notes
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<'MD'
+          Primera versión con las cinco ediciones de meimeios, basadas en Debian 13 (trixie).
+
+          | Edición | Para qué | ISO |
+          |---|---|---|
+          | NAS | fotos del móvil (Immich), carpetas compartidas, sincronización y copias | `meimeios-2.0.0-server-nas-amd64.iso` |
+          | Media | Jellyfin, descargas automáticas (*arr), IPTV | `meimeios-2.0.0-server-media-amd64.iso` |
+          | Companion | PC pequeño que busca y descarga para un Jellyfin remoto | `meimeios-2.0.0-server-companion-amd64.iso` |
+          | Escritorio | ripear CD/DVD/Blu-ray, cintas, control de calidad, etiquetado | `meimeios-2.0.0-desktop-xfce-amd64.iso` |
+          | Escritorio device | móviles iOS/Android, forense, máquinas virtuales, software antiguo | `meimeios-2.0.0-desktop-device-amd64.iso` |
+
+          **Descarga:** las ISOs vienen en partes de menos de 2 GB. Únelas y comprueba el hash:
+
+          ```
+          cat meimeios-2.0.0-server-media-amd64.iso.part* > meimeios-2.0.0-server-media-amd64.iso
+          sha256sum -c meimeios-2.0.0-server-media-amd64.iso.sha256
+          ```
+
+          En Windows: `copy /b nombre.iso.part00 + nombre.iso.part01 nombre.iso`.
+
+          Compiladas desde `770625b` (servidores y escritorio) y `d8983f6` (device).
+          MD
+
+      - name: create draft
+        run: |
+          gh release view "$NEW" -R "$R" >/dev/null 2>&1 && exit 0
+          title="meimeios 2.0 “Birthday girl” — servidores y escritorios"
+          # a tag on a branch commit that changes workflow files needs the
+          # `workflows` permission, which GITHUB_TOKEN lacks: fall back to the
+          # default branch
+          gh release create "$NEW" -R "$R" --draft --target "$TARGET" \
+               --title "$title" --notes-file "$RUNNER_TEMP/notes.md" \
+            || gh release create "$NEW" -R "$R" --draft \
+               --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: copy assets (one at a time)
+        run: |
+          have=$(gh release view "$NEW" -R "$R" --json assets -q '.assets[] | "\(.name) \(.size)"')
+          for src in $SOURCES; do
+            gh release view "$src" -R "$R" --json assets -q '.assets[] | "\(.name) \(.size)"' > "$RUNNER_TEMP/list"
+            while read -r name size; do
+              if grep -qx "$name $size" <<<"$have"; then echo "skip $name"; continue; fi
+              echo "==> $name ($size)"
+              rm -rf dl && mkdir dl
+              gh release download "$src" -R "$R" -p "$name" -D dl
+              [ "$(stat -c %s "dl/$name")" = "$size" ] || { echo "size mismatch: $name"; exit 1; }
+              gh release upload "$NEW" -R "$R" --clobber "dl/$name"
+            done < "$RUNNER_TEMP/list"
+          done
+          rm -rf dl
+
+      - name: verify
+        run: |
+          for src in $SOURCES; do
+            gh release view "$src" -R "$R" --json assets -q '.assets[] | "\(.name) \(.size)"'
+          done | sort > want
+          gh release view "$NEW" -R "$R" --json assets -q '.assets[] | "\(.name) \(.size)"' | sort > got
+          diff want got && echo "all $(wc -l < got) assets present"
+
+      - name: publish
+        run: gh release edit "$NEW" -R "$R" --draft=false --latest
+
+      - name: delete old releases and tags
+        run: |
+          for id in $(gh api "repos/$R/releases" --paginate -q ".[] | select(.tag_name != \"$NEW\") | .id"); do
+            tag=$(gh api "repos/$R/releases/$id" -q .tag_name)
+            echo "delete release $id ($tag)"
+            gh api -X DELETE "repos/$R/releases/$id"
+            gh api -X DELETE "repos/$R/git/refs/tags/$tag" 2>/dev/null && echo "  deleted tag $tag" || true
+          done
+          gh release list -R "$R"

@@ -1,0 +1,17 @@
+#!/bin/sh
+# meimeios launcher for SkankPhone on qemu-ios (apps/skankphone-qemu-ios).
+# First run: its installer downloads qemu-ios + the iPod touch 1G files and
+# builds everything under ~/iternalipod (no Apple binaries ship on the ISO).
+# After that it just boots the emulator.
+set -u
+APP=/opt/meimeios/apps/skankphone-qemu-ios
+D="${ITERNALIPOD:-$HOME/iternalipod}"
+msg() { command -v zenity >/dev/null 2>&1 && zenity --info --width=480 --title="SkankPhone" --text="$1" 2>/dev/null || printf '%s\n' "$1"; }
+[ -d "$APP" ] || { msg "No encuentro $APP en esta imagen."; exit 1; }
+
+if [ ! -x "$D/qemu-ios/build/qemu-system-arm" ]; then
+    msg "Primera vez: se instalará SkankPhone (descarga y compila qemu-ios; ~700 MB, varios minutos). Se guarda en $D.\n\nSe abrirá una terminal; pedirá tu contraseña para instalar dependencias."
+    x-terminal-emulator -e sh -c "bash '$APP/debian/instalar.sh'; echo; echo 'Instalación terminada. Pulsa Intro.'; read x"
+fi
+[ -x "$D/qemu-ios/build/qemu-system-arm" ] || { msg "La instalación no se completó. Vuelve a intentarlo."; exit 1; }
+exec x-terminal-emulator -e sh -c "bash '$APP/scripts/arrancar.sh' skankphone; echo; echo 'Emulador cerrado. Pulsa Intro.'; read x"

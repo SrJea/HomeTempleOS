@@ -64,3 +64,7 @@ python3-qrcode
 python3-pil
 python3-psutil
 python3-requests
+# Tracker Studio (apps/tracker-studio): Node.js server + zenity dialogs in its
+# launcher; ffmpeg and python3-venv (local Whisper) are already in the core
+nodejs
+zenity

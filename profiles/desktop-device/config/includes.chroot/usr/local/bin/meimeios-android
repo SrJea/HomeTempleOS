@@ -1,0 +1,39 @@
+#!/bin/sh
+# meimeios - front-end for adb/fastboot (Android devices you own).
+# Backup, pull installed APKs (extract apps), mirror the screen, logcat.
+set -u
+DEST="${XDG_DATA_HOME:-$HOME/.local/share}/meimeios/android"
+mkdir -p "$DEST"
+need() { command -v "$1" >/dev/null 2>&1 || { zenity --error --text="Falta $1."; exit 1; }; }
+term() { x-terminal-emulator -e sh -c "$1; echo; echo 'Pulsa Intro para cerrar.'; read x"; }
+
+adb start-server >/dev/null 2>&1
+
+while :; do
+    sel=$(zenity --list --title="Android (adb / fastboot)" \
+        --width=540 --height=380 --column="Acción" --column="Qué hace" \
+        devices  "Ver dispositivos conectados (activa Depuración USB)" \
+        pull     "Extraer los APK de las apps de usuario a una carpeta" \
+        backup   "Copia de seguridad (adb backup) a un .ab" \
+        files    "Copiar /sdcard a una carpeta (adb pull)" \
+        screen   "Ver / grabar la pantalla (scrcpy)" \
+        logcat   "Ver el log del dispositivo" \
+        2>/dev/null) || exit 0
+    case "$sel" in
+      devices) need adb; term "adb devices -l" ;;
+      pull)
+        need adb
+        dir=$(zenity --file-selection --directory --title="Carpeta para los APK") || continue
+        term "cd '$dir' && for p in \$(adb shell pm list packages -3 | sed 's/package://' | tr -d '\r'); do echo \"== \$p\"; for a in \$(adb shell pm path \$p | sed 's/package://' | tr -d '\r'); do adb pull \"\$a\" \"\$p-\$(basename \$a)\"; done; done; echo 'Hecho.'" ;;
+      backup)
+        need adb
+        f=$(zenity --file-selection --save --confirm-overwrite --filename="android-backup.ab") || continue
+        term "echo 'Confirma la copia en la pantalla del teléfono…'; adb backup -apk -shared -all -f '$f'" ;;
+      files)
+        need adb
+        dir=$(zenity --file-selection --directory --title="Carpeta destino para /sdcard") || continue
+        term "adb pull /sdcard '$dir'" ;;
+      screen) need scrcpy; scrcpy >/dev/null 2>&1 & ;;
+      logcat) need adb; term "adb logcat" ;;
+    esac
+done

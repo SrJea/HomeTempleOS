@@ -117,6 +117,8 @@ function renderSettings() {
     if (el.type === "checkbox") el.checked = !!v; else el.value = v;
   }
   f.elements.jellyfin_api_key.placeholder = S.jellyfin_api_key_set ? "(guardada, sin cambios)" : "sin configurar";
+  $("#tsSettings").hidden = !S.tracker.available;
+  f.elements.tracker_password.value = S.tracker.password || "";
   $("#ports").innerHTML = S.apps.map((a) =>
     `<label>${esc(a.name)}<input type="number" min="1" max="65535" name="port:${a.port_var}" value="${a.port}"></label>`).join("");
 }
@@ -145,9 +147,11 @@ function renderConnect() {
   // a Jellyfin on another machine can't use "localhost": give it the LAN IP
   const host = /^(localhost|127\.|\[?::1\]?$)/.test(location.hostname) && S.ip ? S.ip : location.hostname;
   const jf = S.settings.jellyfin_url;
-  $("#jfHint").innerHTML = jf
+  $("#jfHint").innerHTML = (jf
     ? `Jellyfin: <code>${esc(jf)}</code> ${S.jellyfin_api_key_set ? "(con API key)" : "— falta la API key en Ajustes"}.`
-    : (app("jellyfin").enabled ? "" : "Sin Jellyfin configurado: ponlo en Ajustes para que se refresque solo tras cada descarga.");
+    : (app("jellyfin").enabled ? "" : "Sin Jellyfin configurado: ponlo en Ajustes para que se refresque solo tras cada descarga.")) +
+    (S.docs && S.docs.jellyfin ? ` <a href="/jellyfin-docs/" target="_blank" rel="noopener">Guía de Jellyfin (offline)</a>` : "");
+  $("#jfDocsLink").hidden = !(S.docs && S.docs.jellyfin);
   const d = app("dispatcharr"), m = app("meowtv");
   $("#iptvCard").hidden = !d.enabled && !m.enabled;
   $("#iptvHint").innerHTML = d.enabled
@@ -170,6 +174,7 @@ function renderConnect() {
     : `Usa el usuario admin que creaste en la web de Dispatcharr (no se guarda).` +
       (m.enabled ? ` Estado de meowtv: <a href="http://${esc(host)}:${m.port}/" target="_blank" rel="noopener">:${m.port}</a>`
                  : " La lista de gatos necesita la app meowtv (desactivada; actívala en Apps).");
+  renderTracker(host, app("tracker-studio"), app);
   const tg = S.telegram;
   $("#tgActions").hidden = !tg.configured;
   $("#tgForm").elements.token.placeholder = tg.configured ? "(guardado; pega otro para cambiarlo)" : "123456789:AA...";
@@ -216,6 +221,59 @@ $("#listsForm").addEventListener("submit", async (e) => {
   } catch (err) { if (err.message !== "auth") alert(err.message); }
 });
 
+// Tracker Studio: the one on this box (media), or a remote one (companion)
+function renderTracker(host, t, app) {
+  const ts = S.tracker, remote = S.edition === "companion";
+  $("#tsCard").hidden = !ts.available && !remote;
+  $("#tsLocal").innerHTML = t.enabled
+    ? `En este equipo: <a href="http://${esc(host)}:${t.port}/" target="_blank" rel="noopener">http://${esc(host)}:${t.port}</a>
+       · usuario: cualquiera · contraseña: <code>${esc(ts.password)}</code> (cámbiala en Ajustes).` +
+      (t.status === "running" ? "" : " Aún no está en marcha: despliega el stack media (la primera vez se construye, unos minutos).") +
+      `<br>Biblioteca para Jellyfin: en Tracker Studio → Exportar → <i>Biblioteca para Jellyfin</i>. Se copia a
+       <code>${esc(S.settings.data_root)}/Media/Tracker-Studio</code> y ` +
+      (S.jellyfin_api_key_set && (S.settings.jellyfin_url || app("jellyfin").enabled)
+        ? "se crea y actualiza sola la biblioteca de música en Jellyfin."
+        : app("jellyfin").enabled
+          ? "para que cree y actualice sola la biblioteca en Jellyfin, pon la API key de Jellyfin en Ajustes y vuelve a desplegar."
+          : "para que cree y actualice sola la biblioteca, pon la URL y la API key de tu Jellyfin en Ajustes y vuelve a desplegar.") +
+      (S.settings.jellyfin_url
+        ? ` Como Jellyfin está en otra máquina, tiene que ver esa carpeta (compártela con Samba: <i>Media</i>) e indica cómo la ve en
+           Tracker Studio → Ajustes → Jellyfin → <i>Esa carpeta vista desde Jellyfin</i>.` : "")
+    : (remote && ts.available ? "No está instalado en este equipo (puedes activarlo en Apps si quieres); lo normal es conectarse al de otro equipo:" : "");
+  $("#tsRemote").hidden = !remote;
+  if (!remote) return;
+  const f = $("#tsForm");
+  if (!f.contains(document.activeElement)) f.elements.url.value = ts.remote_url || "";
+  $("#tsState").innerHTML = ts.remote_url
+    ? `Conectado a <a href="${esc(ts.remote_url)}/" target="_blank" rel="noopener"><b>${esc(ts.remote_url)}</b> ↗</a>
+       (usuario: cualquiera, contraseña: la de ese equipo).`
+    : "Sin conectar.";
+}
+
+async function trackerConnect(url) {
+  try {
+    const r = await call("/api/tracker/remote", { url });
+    if (r.mode === "local") alert("Ese Tracker Studio solo acepta su propio equipo: ábrelo a la red allí (menú → Tracker Studio: abrir a la red) y vuelve a conectar.");
+    load();
+  } catch (err) { if (err.message !== "auth") alert(err.message); }
+}
+$("#tsForm").addEventListener("submit", (e) => { e.preventDefault(); trackerConnect(e.target.elements.url.value.trim()); });
+$("#tsScan").addEventListener("click", async () => {
+  const btn = $("#tsScan"), ul = $("#tsFound");
+  btn.disabled = true; ul.innerHTML = "<li class=\"muted\">Buscando en la red…</li>";
+  try {
+    const r = await call("/api/tracker/discover", {});
+    const found = r.found.filter((x) => !x.self);
+    ul.innerHTML = found.length ? found.map((x) =>
+      `<li><code>${esc(x.url)}</code> ` + (x.mode === "password"
+        ? `<button class="btn small" data-url="${esc(x.url)}">Usar este</button>`
+        : `<span class="muted">solo acepta su propio equipo: ábrelo a la red allí</span>`) + "</li>").join("")
+      : "<li class=\"muted\">No se ha encontrado ninguno (¿está abierto y en la misma red?). Escribe la dirección a mano.</li>";
+  } catch (err) { ul.innerHTML = ""; if (err.message !== "auth") alert(err.message); }
+  btn.disabled = false;
+});
+$("#tsFound").addEventListener("click", (e) => { const u = e.target.dataset && e.target.dataset.url; if (u) trackerConnect(u); });
+
 $("#tgForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const t = e.target.elements.token.value.trim();
@@ -261,13 +319,17 @@ async function pollJob() {
 }
 $("#jobClose").addEventListener("click", () => { $("#job").hidden = true; });
 
-$("#tabs").addEventListener("click", (e) => switchTab(e.target.dataset.tab));
+$("#tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) switchTab(e.target.dataset.tab); });
 $("#pwWarn").addEventListener("click", (e) => e.target.dataset.tab && switchTab(e.target.dataset.tab));
 function switchTab(t) {
-  if (!t) return;
+  if (!t || !$(`#tab-${t}`)) return;
   $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   $$("main > section").forEach((s) => (s.hidden = s.id !== `tab-${t}`));
+  history.replaceState(null, "", `#${t}`);
 }
+// deep links (#apps, #connect, #settings) - the offline docs link straight to a tab
+switchTab(location.hash.slice(1));
+window.addEventListener("hashchange", () => switchTab(location.hash.slice(1)));
 
 load();
 setInterval(() => { if (!jobTimer && !document.hidden) load(); }, 10000);

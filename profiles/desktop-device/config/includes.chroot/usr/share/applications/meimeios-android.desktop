@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Android (adb)
+Comment=Copia, extracción de APK y pantalla de dispositivos Android
+Exec=meimeios-android
+TryExec=meimeios-android
+Icon=phone
+Terminal=false
+Categories=System;Utility;meimeios;

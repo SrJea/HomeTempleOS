@@ -1,0 +1,23 @@
+# Tracker Studio en Docker (servidor o cualquier máquina con Docker).
+# 1) cp .env.example .env   y pon tu contraseña
+# 2) docker compose up -d --build
+# 3) Abre http://<ip-del-equipo>:4747  (usuario: cualquiera, contraseña: la de .env)
+services:
+  tracker-studio:
+    build:
+      context: .
+      args:
+        WITH_WHISPER: ${WITH_WHISPER:-true}
+    image: tracker-studio:latest
+    container_name: tracker-studio
+    restart: unless-stopped
+    ports:
+      - "${TRACKER_PORT:-4747}:4747"
+    environment:
+      TRACKER_PASSWORD: ${TRACKER_PASSWORD:?Define TRACKER_PASSWORD en el archivo .env}
+      TRACKER_PUBLIC_URL: ${TRACKER_PUBLIC_URL:-}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Madrid}
+    volumes:
+      - ${TRACKER_DATA_DIR:-./tracker-data}:/data

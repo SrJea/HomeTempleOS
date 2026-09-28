@@ -15,11 +15,12 @@ desktop ≈ 35–70 min (first run; the apt cache is reused after).
 ## Run
 
 ```bash
-./build.sh nas        # -> out/meimeios-2.0.0-server-nas-amd64.iso
-./build.sh media      # -> out/meimeios-2.0.0-server-media-amd64.iso
-./build.sh companion  # -> out/meimeios-2.0.0-server-companion-amd64.iso
+./build.sh nas        # -> out/meimeios-server-nas-2.1.0-amd64.iso
+./build.sh media      # -> out/meimeios-server-media-2.1.0-amd64.iso
+./build.sh companion  # -> out/meimeios-server-companion-2.1.0-amd64.iso
 ./build.sh server     # all three of the above
-./build.sh desktop    # -> out/meimeios-2.0.0-desktop-xfce-amd64.iso
+./build.sh desktop    # -> out/meimeios-desktop-xfce-2.1.0-amd64.iso
+./build.sh device     # -> out/meimeios-desktop-device-1.0.0-amd64.iso
 ./build.sh all
 ```
 
@@ -29,10 +30,11 @@ Output: `out/meimeios-<version>-<edition>-amd64.iso` (+ `.sha256`).
 
 | var | default | |
 |---|---|---|
-| `MEIMEIOS_VERSION` | `2.0.0` | ISO version string |
+| `MEIMEIOS_VERSION` | from `settings/versions.env` | forces one edition's version (see [VERSIONING.md](VERSIONING.md)) |
 | `MEIMEIOS_WORK` | `/var/tmp/meimeios-build` | chroot scratch (must be ext4/btrfs) |
 | `MEIMEIOS_BUILDER` | `auto` | force `native` / `docker` / `wsl` |
 | `MEIMEIOS_SKIP_FMHY` | `0` | `1` = skip the offline FMHY mirror |
+| `MEIMEIOS_SKIP_MVT` | `0` | `1` = don't install MVT at build time (the device edition's launcher pipx-installs it on first run) |
 | `MEIMEIOS_FMHY_REFRESH` | `0` | `1` = rebuild the FMHY cache |
 | `MEIMEIOS_DI` | `live` | `none` to drop the Debian installer |
 | `MEIMEIOS_STACK` | `media` | server edition when calling `build-core.sh` directly (`nas` / `media` / `companion`) |
@@ -63,11 +65,11 @@ message contains `[build-iso]`. ISOs over 2 GiB are split into `.partNN` files:
 ## Test the ISO
 
 ```bash
-qemu-system-x86_64 -m 4096 -enable-kvm -cdrom out/meimeios-2.0.0-server-media-amd64.iso
+qemu-system-x86_64 -m 4096 -enable-kvm -cdrom out/meimeios-server-media-2.1.0-amd64.iso
 # then: CasaOS on http://<vm-ip>/, meimeios setup on http://<vm-ip>:8731 (password: live)
 # UEFI:
 qemu-system-x86_64 -m 4096 -enable-kvm -bios /usr/share/OVMF/OVMF_CODE.fd \
-  -cdrom out/meimeios-2.0.0-desktop-xfce-amd64.iso
+  -cdrom out/meimeios-desktop-xfce-2.1.0-amd64.iso
 ```
 
 Write to USB: `sudo dd if=out/meimeios-*.iso of=/dev/sdX bs=4M status=progress conv=fsync`.

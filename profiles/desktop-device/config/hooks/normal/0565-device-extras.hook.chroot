@@ -1,0 +1,15 @@
+#!/bin/sh
+# Device edition: packages whose names/availability in this Debian suite aren't
+# guaranteed. Installed one by one so a missing one is skipped instead of
+# failing the whole image (a package-list entry that doesn't exist is fatal).
+set -u
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq >/dev/null 2>&1 || true
+for p in scrcpy heimdall-flash apktool libirecovery-common megatools hfsprogs p7zip-full; do
+    if apt-get install -y -qq --no-install-recommends "$p" >/dev/null 2>&1; then
+        echo "device-extras: installed $p"
+    else
+        echo "device-extras: $p not available - skipped"
+    fi
+done
+exit 0

@@ -1,0 +1,67 @@
+# Problemas frecuentes
+
+## La ISO no arranca
+
+- Comprueba el hash (ver [Instalación](Instalacion.md#2-unir-las-partes-y-comprobar)):
+  una parte mal descargada es lo más común.
+- Desactiva *Secure Boot* en la BIOS.
+- Graba el USB en modo imagen (DD) o con Ventoy.
+
+## No encuentro la IP del servidor
+
+En la consola del servidor inicia sesión (`archivist` / `live` en modo live) y
+mira el mensaje de bienvenida, o ejecuta `hostname -I`. También suele aparecer en
+la lista de dispositivos del router.
+
+## La página de configuración no carga
+
+```bash
+sudo systemctl status meimeios-setup
+sudo journalctl -u meimeios-setup -n 50
+```
+
+## Una app no arranca o sale "sin desplegar"
+
+- Vuelve a pulsar *Guardar y desplegar* y mira el registro que aparece.
+- `docker ps -a` y `docker logs <app>` en la consola.
+- Sin internet, la primera vez no se pueden descargar las imágenes.
+
+## Jellyfin no ve las películas
+
+Las bibliotecas tienen que apuntar a `/data/Media/...` (ruta *dentro* del
+contenedor), no a `/DATA/Media`.
+
+## Sonarr/Radarr no descargan
+
+- ¿Añadiste indexadores en **Prowlarr**? Luego *Auto-conectar* otra vez.
+- Si un indexador está tras Cloudflare, activa **FlareSolverr** y vuelve a auto-conectar.
+
+## El bot de Telegram no contesta
+
+- Envíale `/vincular <código>` con el código que muestra la tarjeta.
+- El servidor necesita salida a internet hacia `api.telegram.org`.
+
+## "Remote 'flathub' found in multiple installations"
+
+Corregido desde desktop 2.0.0. Si lo ves en una instalación antigua, responde `2`
+(user) o reinstala con `flatpak install --user`.
+
+## Un programa de la wiki no está
+
+Algunos paquetes se instalan solo si existen en Debian en el momento de crear la
+ISO. Comprueba con `command -v <programa>`; suele poder instalarse con
+`sudo apt install <paquete>` o desde *Install extra apps (Flathub)*.
+
+## El iPhone no aparece
+
+Desbloquéalo, acepta *Confiar en este ordenador* y prueba otro cable/puerto.
+`idevice_id -l` debe listarlo. Si no: `sudo systemctl restart usbmuxd`.
+
+## adb dice "unauthorized"
+
+Acepta el aviso de depuración USB en el teléfono. `adb kill-server && adb devices`.
+
+## Informar de un fallo
+
+Incluye la salida de `meimeios-version` en
+[github.com/SrJea/meimeios/issues](https://github.com/SrJea/meimeios/issues).

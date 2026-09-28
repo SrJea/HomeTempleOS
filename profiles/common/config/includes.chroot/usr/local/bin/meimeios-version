@@ -1,0 +1,9 @@
+#!/bin/sh
+# Print which meimeios this is (paste it into bug reports).
+[ -r /etc/meimeios/build.env ] && . /etc/meimeios/build.env
+printf 'meimeios %s (%s)\n' "${MEIMEIOS_VERSION:-?}" "${MEIMEIOS_CODENAME:-?}"
+printf '  edition:  %s\n' "${MEIMEIOS_EDITION:-?}"
+printf '  platform: %s\n' "${MEIMEIOS_PLATFORM_VERSION:-?}"
+printf '  build:    %s\n' "${MEIMEIOS_BUILD:-?}"
+printf '  debian:   %s\n' "$(cat /etc/debian_version 2>/dev/null || echo ?)"
+printf '  kernel:   %s\n' "$(uname -r)"

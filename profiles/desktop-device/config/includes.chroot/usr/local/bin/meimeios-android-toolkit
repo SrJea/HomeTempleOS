@@ -1,0 +1,24 @@
+#!/bin/sh
+# meimeios launcher for Android-Toolkit (AnthonyGress): an Electron GUI for adb to
+# debloat / modify Android devices, Fire TV, Google TV. Not redistributed on the
+# ISO; the AppImage is fetched from GitHub releases into your home on first use.
+set -u
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/meimeios/android-toolkit"
+API="https://api.github.com/repos/AnthonyGress/Android-Toolkit/releases/latest"
+msg() { command -v zenity >/dev/null 2>&1 && zenity --info --width=460 --title="Android Toolkit" --text="$1" 2>/dev/null || printf '%s\n' "$1"; }
+mkdir -p "$DIR"
+command -v adb >/dev/null 2>&1 && adb start-server >/dev/null 2>&1
+
+APP=$(ls "$DIR"/*.AppImage 2>/dev/null | head -n1)
+if [ -z "$APP" ]; then
+    command -v curl >/dev/null 2>&1 || { msg "Falta curl."; exit 1; }
+    msg "Primera vez: se descargará Android-Toolkit (AppImage) de GitHub."
+    url=$(curl -fsSL "$API" | grep -o 'https://[^"]*x86_64\.AppImage' | head -n1)
+    [ -n "$url" ] || url=$(curl -fsSL "$API" | grep -o 'https://[^"]*\.AppImage' | head -n1)
+    [ -n "$url" ] || { msg "No encuentro un AppImage en la última release (¿sin red?)."; exit 1; }
+    curl -fL --retry 3 -o "$DIR/Android-Toolkit.AppImage" "$url" || { msg "Descarga fallida."; exit 1; }
+    chmod +x "$DIR/Android-Toolkit.AppImage"
+    APP="$DIR/Android-Toolkit.AppImage"
+fi
+# --appimage-extract-and-run avoids needing FUSE on the live system
+exec "$APP" --appimage-extract-and-run "$@" 2>/dev/null || exec "$APP" "$@"

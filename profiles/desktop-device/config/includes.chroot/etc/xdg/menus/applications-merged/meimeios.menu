@@ -1,0 +1,79 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+<!--
+  meimeios device edition menu. Groups the software/device-preservation tools
+  under one "meimeios" menu, by filename (independent of upstream Categories=).
+-->
+<Menu>
+  <Name>Xfce</Name>
+
+  <Menu>
+    <Name>meimeios</Name>
+    <Directory>meimeios.directory</Directory>
+
+    <Menu>
+      <Name>meimeios-mobile</Name>
+      <Directory>meimeios-mobile.directory</Directory>
+      <Include>
+        <Filename>meimeios-idevice.desktop</Filename>
+        <Filename>meimeios-legacy-ios-kit.desktop</Filename>
+        <Filename>meimeios-legacy-ios-kit-plus.desktop</Filename>
+        <Filename>meimeios-android.desktop</Filename>
+        <Filename>meimeios-android-toolkit.desktop</Filename>
+        <Filename>meimeios-scrcpy.desktop</Filename>
+        <Filename>meimeios-mvt.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>meimeios-vm</Name>
+      <Directory>meimeios-vm.directory</Directory>
+      <Include>
+        <Filename>meimeios-skankphone.desktop</Filename>
+        <Filename>meimeios-macos-vm.desktop</Filename>
+        <Filename>virt-manager.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>meimeios-software</Name>
+      <Directory>meimeios-software.directory</Directory>
+      <Include>
+        <Filename>org.scummvm.scummvm.desktop</Filename>
+        <Filename>scummvm.desktop</Filename>
+        <Filename>dosbox.desktop</Filename>
+        <Filename>hatari.desktop</Filename>
+        <Filename>fs-uae.desktop</Filename>
+        <Filename>fs-uae-launcher.desktop</Filename>
+        <Filename>org.sigrok.PulseView.desktop</Filename>
+        <Filename>WebHTTrack.desktop</Filename>
+        <Filename>meimeios-apps.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>meimeios-disk</Name>
+      <Directory>meimeios-disk.directory</Directory>
+      <Include>
+        <Filename>guymager.desktop</Filename>
+        <Filename>gsmartcontrol.desktop</Filename>
+        <Filename>org.gnome.DiskUtility.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>meimeios-ref</Name>
+      <Directory>meimeios-ref.directory</Directory>
+      <Include>
+        <Filename>meimeios-wiki.desktop</Filename>
+        <Filename>meimeios-purpleproject.desktop</Filename>
+        <Filename>meimeios-fmhy.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Include>
+      <Filename>meimeios-wiki.desktop</Filename>
+      <Filename>meimeios-control.desktop</Filename>
+    </Include>
+  </Menu>
+</Menu>

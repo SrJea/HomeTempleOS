@@ -1,0 +1,12 @@
+Source: https://github.com/SrJea/tracker-studio
+Commit: 92ab722
+Left out: iniciar.bat (Windows launcher). node_modules is not in git: the ISO
+build runs `npm ci --omit=dev` (scripts/build-core.sh) so the app works offline.
+
+Local changes (meimeios), candidates to send upstream:
+- lib/library.js + routes in server.js (/api/projects/:pid/library/*,
+  /api/jellyfin/test) + UI (Exportar -> Biblioteca para Jellyfin, Ajustes ->
+  Jellyfin): spec section 5.10, Jellyfin library export.
+- lib/store.js: settings libraryDir, jellyfinUrl, jellyfinApiKey, jellyfinPath,
+  jellyfinLibrary (empty = TRACKER_LIBRARY_DIR / TRACKER_JELLYFIN_* env).
+- public/css/app.css: button.dd-item reset.

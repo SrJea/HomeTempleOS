@@ -40,6 +40,8 @@
       <button data-tab="apps" class="on">Apps</button>
       <button data-tab="connect">Conectar</button>
       <button data-tab="settings">Ajustes</button>
+      <a class="tablink" id="jfDocsLink" href="/jellyfin-docs/" target="_blank" rel="noopener" hidden>Guía de Jellyfin ↗</a>
+      <a class="tablink" href="/wiki/" target="_blank" rel="noopener">Wiki ↗</a>
     </nav>
   </div>
 
@@ -70,6 +72,24 @@
           </div>
         </form>
         <p class="muted" id="meowHint"></p>
+      </div>
+      <div class="card" id="tsCard">
+        <h2>Tracker Studio</h2>
+        <p class="muted" id="tsLocal"></p>
+        <div id="tsRemote" hidden>
+          <p class="muted">Usa el Tracker Studio de tu escritorio o de tu servidor desde aquí. En el escritorio, ábrelo a la red:
+            menú → <i>Tag &amp; Library</i> → <i>Tracker Studio: abrir a la red</i>
+            (o <code>meimeios-tracker-studio red</code>). Un servidor media ya lo tiene abierto con contraseña.</p>
+          <form id="tsForm" class="grid2">
+            <label>Dirección del equipo<input name="url" placeholder="http://192.168.1.30:4747" autocomplete="off"></label>
+            <div class="stack-actions">
+              <button class="btn primary" type="submit">Conectar</button>
+              <button class="btn small" type="button" id="tsScan">Buscar en la red</button>
+            </div>
+          </form>
+          <p class="muted" id="tsState"></p>
+          <ul class="found" id="tsFound"></ul>
+        </div>
       </div>
       <div class="card">
         <h2>Bot de Telegram</h2>
@@ -116,11 +136,19 @@
           <label><input type="checkbox" name="legacy_cpu"> CPU antigua (anterior a ~2011, sin AVX): Dispatcharr usa NumPy compatible</label>
         </fieldset>
         <h2>Jellyfin</h2>
-        <p class="muted">Si Jellyfin corre en otra máquina, pon su dirección y una API key (Jellyfin → Panel → Claves API).
-          Auto-conectar hará que Sonarr, Radarr y Lidarr le pidan refrescar la biblioteca tras cada descarga.</p>
+        <p class="muted">API key de Jellyfin (Jellyfin → Panel → Claves API) y, si corre en otra máquina, su dirección.
+          Con ella, Auto-conectar hace que Sonarr, Radarr y Lidarr le pidan refrescar la biblioteca tras cada descarga,
+          y Tracker Studio crea y actualiza su biblioteca de música (se aplica al volver a desplegar).</p>
         <div class="grid2">
           <label>URL de Jellyfin<input name="jellyfin_url" placeholder="http://192.168.1.20:8096"></label>
           <label>API key de Jellyfin<input name="jellyfin_api_key" type="password" autocomplete="off" placeholder="(sin cambios)"></label>
+        </div>
+        <div id="tsSettings">
+          <h2>Tracker Studio</h2>
+          <p class="muted">Contraseña del editor (usuario: cualquiera). Se aplica al volver a desplegar el stack media.</p>
+          <div class="grid2">
+            <label>Contraseña de Tracker Studio<input name="tracker_password" minlength="6" autocomplete="off"></label>
+          </div>
         </div>
         <p class="muted">Dentro de la carpeta de datos se crean <code>Media/</code>, <code>Downloads/</code>,
           <code>Photos/</code>, <code>Documents/</code>, <code>Backups/</code> y <code>AppData/</code>.</p>

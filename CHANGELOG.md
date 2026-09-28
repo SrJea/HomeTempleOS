@@ -1,5 +1,109 @@
 # Changelog
 
+## Unreleased
+
+- **website** (GitHub Pages): `site/build-site.py` builds a landing page
+  (editions, versions, downloads) plus the wiki at `/wiki/` and the Jellyfin guide
+  at `/jellyfin/` (web mode: links to the web wiki); the `pages` workflow pushes it
+  to the `gh-pages` branch.
+- **Guía de Jellyfin** ([SrJea/jellyfindocs](https://github.com/SrJea/jellyfindocs),
+  Jellyfin docs in Spanish, v10.11.8) vendored in `apps/jellyfindocs` and shipped to
+  every server edition and the desktop (`/opt/meimeios/jellyfindocs`), offline:
+  setup page `:8731/jellyfin-docs/` (+ link in the tab bar and the auto-connect
+  card; byte ranges so its tutorial videos can seek), desktop menu entry,
+  *Jellyfin* bookmark folder, wiki pages.
+- the guide is **adapted to the meimeios server** without editing it
+  (`apps/jellyfindocs-meimeios/meimeios.js`, injected at build time): a
+  *Jellyfin en meimeios* landing page (setup steps, this server's apps with real
+  links, paths, updating) and «En este servidor» notices on 17 pages (install,
+  library folders, transcoding with /dev/dri, Live TV via Dispatcharr, users via
+  Jellyseerr, troubleshooting…). On a server it reads the new public
+  `/api/public` (edition, IP, ports, enabled apps, data folder) and replaces the
+  guide's example address with the real one; companion-aware.
+- setup page: deep links to tabs (`/#apps`, `/#connect`, `/#settings`).
+- `scripts/mirror-site.sh`: shared helper to mirror small doc sites at build time
+  (Purpleproject uses it; it no longer treats one missing asset as a failed mirror).
+
+## Platform 2.1.0 — 2026-09-28
+
+Editions: **nas 2.1.0 · media 2.1.0 · companion 2.1.0 · desktop 2.1.0 · device 1.0.0**
+(from nas/media/companion/desktop 2.0.0, published as build `770625b`; device was
+previewed as build `d8983f6`). See [docs/VERSIONING.md](docs/VERSIONING.md).
+
+### Platform
+- **Versioning**: `settings/versions.env` holds the platform version and one
+  semver per edition. ISOs are named `meimeios-<edition>-<version>-amd64.iso`;
+  `/etc/os-release` gains `IMAGE_VERSION`, `BUILD_ID` and GitHub URLs; new
+  `meimeios-version` command. The build-iso workflow tags releases `v<platform>`
+  (all editions) or `<edition>-v<version>` (one), never overwrites a published
+  release, and can publish drafts (`publish`, `publish_tag`).
+- **Offline wiki** (`wiki/`, Spanish): guides for every edition, app and workflow,
+  rendered to HTML into every ISO (`/usr/share/meimeios/wiki`), linked from the
+  desktop menu, Firefox bookmarks and the setup page (`:8731/wiki/`); readable on
+  GitHub in `wiki/`, and the `wiki` workflow publishes it to the repo's GitHub Wiki.
+
+### desktop 2.1.0 and device 1.0.0 (both)
+- tools chosen from BitCurator, AMIA Open Source, COPTR, IIPC and Archive Team
+  practice (hooks `0566`/`0568`, each package best-effort): siegfried, Brunnhilde,
+  bulk_extractor, disktype, dcfldd/dc3dd, xmount, GtkHash, diffoscope, Meld, GHex,
+  GParted, fsarchiver/partclone, legacy filesystems (HFS, FAT tools, UDF),
+  unar, HTTrack, warcio, FluxEngine + Greaseweazle (floppy flux imaging).
+- **default bookmarks** in toolbar folders, per edition (Firefox policy; Chromium
+  managed bookmarks on desktop): offline wiki/FMHY, Internet Archive, Wayback…
+
+### desktop 2.1.0 (archivist)
+- audio QC (Sonic Visualiser, Spek), Flacon, cyanrip, beets, Kdenlive, Calibre,
+  PDF Arranger, gThumb, lsdvd; grouped in the meimeios menu.
+- bookmarks: Música, Cine y TV, Discos y ripeo, Preservación AV, Web, Tracker Studio.
+- **Tracker Studio** ([SrJea/tracker-studio](https://github.com/SrJea/tracker-studio),
+  vendored in `apps/tracker-studio`):
+  - desktop: installed, runs offline (npm dependencies baked at build time), menu
+    entries to open it to the network with a password (starts at login) and back.
+  - media: container in the media stack (`:4747`), on by default, password from
+    the setup page; without local Whisper in low-memory mode.
+  - companion: optional, off by default; *Conectar → Tracker Studio* links to the
+    one on a desktop or media server (manual address or LAN search).
+  - nas: not included.
+  - **Jellyfin library** (its spec 5.10, implemented here): *Exportar → Biblioteca
+    para Jellyfin* writes tagged copies with embedded lyrics, `.lrc` and era covers
+    to `Artist/Era [Section]/` incrementally (manifest; never touches files it
+    didn't create), then creates the Jellyfin music library if missing and
+    refreshes it. On the server the setup page wires the folder
+    (`/DATA/Media/Tracker-Studio`), Jellyfin URL, API key and path.
+
+### device 1.0.0
+- **New `device` desktop edition** (`./build.sh device`): a software & device
+  preservation workstation (XFCE), separate from the media `desktop`/archivist one.
+  - build system: desktop now has variants carried in the same slot —
+    `desktop` = archivist (unchanged, still `desktop-xfce`), `device` =
+    `desktop-device`. `build-core.sh` strips the media desktop apps and overlays
+    `profiles/desktop-device`; the shared XFCE base and the preservation CLI core
+    (optical/DVD + disk-forensics) stay.
+  - keeps: DVD/optical tools, disk imaging & forensics (guymager, gsmartcontrol,
+    sleuthkit, ewf-tools, GNOME Disks); drops the media GUI apps.
+  - iOS/iPadOS: libimobiledevice suite (`meimeios-idevice`) for backup, mounting
+    and app archiving; Legacy iOS Kit + Internal-Plus launchers (self-fetch
+    firmware for devices you own); SkankPhone/qemu-ios (vendored, iPod touch 1G).
+  - Android: adb/fastboot, scrcpy, apktool, Android Toolkit (AppImage on first run).
+  - consented forensics: MVT (Amnesty), built-in or pipx on first run.
+  - VMs: QEMU/KVM + virt-manager, and `meimeios-macos-vm` (OSX-KVM/OpenCore; you
+    fetch macOS from Apple, subject to Apple's EULA). No Apple/macOS files shipped.
+  - offline mirror of the Purpleproject guide, like the FMHY mirror.
+  - not integrated: RootMe (Windows-only `.exe`) and 3uTools (Windows-only); the
+    FOSS Linux equivalents ship instead. See `docs/APPS.md`.
+- more tools: installer/disc-image extractors (innoextract, unshield,
+  cabextract, msitools, ccd2iso/mdf2iso/nrg2iso/iat), firmware & hardware
+  (flashrom, binwalk, PulseView/sigrok, Android sparse/boot images), inspection
+  (radare2, gdb, strace, jadx), emulators (DOSBox, ScummVM, MAME, Hatari, FS-UAE);
+  "Software & emulation" menu; optional Flathub set (86Box, DOSBox Staging,
+  RetroArch, Bottles, ImHex, Ghidra, LocalSend).
+- bookmarks: iOS, Android, Forense, Emulación y VMs, Preservación de software.
+
+### media 2.1.0, companion 2.1.0, nas 2.1.0
+- media: Tracker Studio in the stack + Jellyfin library wiring (see above).
+- companion: *Conectar → Tracker Studio* (remote instance, LAN search).
+- all three: offline wiki at `:8731/wiki/`, `meimeios-version`, versioned ISOs.
+
 ## 2.0.0 — “Birthday girl”
 
 ### Server: three editions

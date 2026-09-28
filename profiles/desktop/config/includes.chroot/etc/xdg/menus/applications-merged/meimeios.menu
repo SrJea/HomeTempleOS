@@ -47,6 +47,11 @@
       <Filename>qctools.desktop</Filename>
       <Filename>com.obsproject.Studio.desktop</Filename>
       <Filename>ddrescueview.desktop</Filename>
+      <Filename>org.kde.kdenlive.desktop</Filename>
+      <Filename>sonic-visualiser.desktop</Filename>
+      <Filename>spek.desktop</Filename>
+      <Filename>flacon.desktop</Filename>
+      <Filename>com.github.Flacon.desktop</Filename>
     </Exclude>
   </Menu>
 
@@ -55,6 +60,15 @@
     <Exclude>
       <Filename>net.sourceforge.gscan2pdf.desktop</Filename>
       <Filename>simple-scan.desktop</Filename>
+      <Filename>org.gnome.gThumb.desktop</Filename>
+    </Exclude>
+  </Menu>
+
+  <Menu>
+    <Name>Office</Name>
+    <Exclude>
+      <Filename>calibre-gui.desktop</Filename>
+      <Filename>com.github.jeromerobert.pdfarranger.desktop</Filename>
     </Exclude>
   </Menu>
 
@@ -78,6 +92,11 @@
     <Name>meimeios</Name>
     <Directory>meimeios.directory</Directory>
 
+    <Include>
+      <Filename>meimeios-wiki.desktop</Filename>
+      <Filename>meimeios-jellyfin-docs.desktop</Filename>
+    </Include>
+
     <Menu>
       <Name>meimeios-rip</Name>
       <Directory>meimeios-rip.directory</Directory>
@@ -88,6 +107,8 @@
         <Filename>org.kde.k3b.desktop</Filename>
         <Filename>brasero.desktop</Filename>
         <Filename>xfburn.desktop</Filename>
+        <Filename>flacon.desktop</Filename>
+        <Filename>com.github.Flacon.desktop</Filename>
       </Include>
     </Menu>
 
@@ -103,6 +124,9 @@
         <Filename>io.github.quodlibet.ExFalso.desktop</Filename>
         <Filename>kodi.desktop</Filename>
         <Filename>org.musicbrainz.Picard.desktop</Filename>
+        <Filename>meimeios-tracker-studio.desktop</Filename>
+        <Filename>meimeios-tracker-studio-red.desktop</Filename>
+        <Filename>meimeios-tracker-studio-local.desktop</Filename>
       </Include>
     </Menu>
 
@@ -112,6 +136,7 @@
       <Include>
         <Filename>org.shotcut.Shotcut.desktop</Filename>
         <Filename>io.github.jliljebl.Flowblade.desktop</Filename>
+        <Filename>org.kde.kdenlive.desktop</Filename>
         <Filename>audacity.desktop</Filename>
         <Filename>soundconverter.desktop</Filename>
         <Filename>io.otsaloma.gaupol.desktop</Filename>
@@ -135,6 +160,8 @@
         <Filename>mediainfo-gui.desktop</Filename>
         <Filename>org.bunkus.mkvtoolnix-gui.desktop</Filename>
         <Filename>qctools.desktop</Filename>
+        <Filename>sonic-visualiser.desktop</Filename>
+        <Filename>spek.desktop</Filename>
         <Filename>com.obsproject.Studio.desktop</Filename>
       </Include>
     </Menu>
@@ -155,6 +182,9 @@
       <Include>
         <Filename>net.sourceforge.gscan2pdf.desktop</Filename>
         <Filename>simple-scan.desktop</Filename>
+        <Filename>calibre-gui.desktop</Filename>
+        <Filename>com.github.jeromerobert.pdfarranger.desktop</Filename>
+        <Filename>org.gnome.gThumb.desktop</Filename>
       </Include>
     </Menu>
 

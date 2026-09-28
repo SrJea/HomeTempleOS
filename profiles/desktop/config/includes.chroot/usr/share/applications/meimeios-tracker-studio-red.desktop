@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tracker Studio: abrir a la red
+Comment=Let a companion or another machine use this Tracker Studio (asks for a password)
+Exec=meimeios-tracker-studio red
+Icon=/opt/meimeios/apps/tracker-studio/public/favicon.svg
+Categories=AudioVideo;Audio;meimeios;

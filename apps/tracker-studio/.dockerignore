@@ -1,0 +1,9 @@
+node_modules
+data
+sites
+dist
+tracker-data
+.whisper-env
+.git
+.env
+*.md
