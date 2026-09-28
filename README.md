@@ -1,7 +1,7 @@
 # meimeios
 
 **Platform 2.1.0 “Birthday girl”** · nas 2.1.0 · media 2.1.0 · companion 2.1.0 · desktop 2.1.0 · device 1.0.0
-· [changelog](CHANGELOG.md) · [versioning](docs/VERSIONING.md) · [wiki](wiki/README.md)
+· [changelog](CHANGELOG.md) · [versioning](docs/VERSIONING.md) · [wiki](wiki/README.md) · [web](https://srjea.github.io/meimeios/)
 
 A Debian 13 (**trixie**) based OS for **ripping and long‑term preservation of media and
 software/devices**, built in several editions from one source tree:
@@ -138,6 +138,7 @@ meimeios/
 ├── apps/                    apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio, SkankPhone/qemu-ios, Jellyfin guide)
 ├── first-boot/              libdvdcss / MakeMKV / optical-drive checks
 ├── wiki/                    offline wiki (Spanish, Markdown) → HTML in every ISO; build-wiki.py
+├── site/                    GitHub Pages site (landing + wiki + Jellyfin guide); build-site.py
 ├── fmhy-offline/            clone + build the offline fmhy.net mirror
 └── docs/                    DESIGN / APPS / LEGAL / BUILD
 ```

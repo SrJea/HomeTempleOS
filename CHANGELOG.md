@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **website** (GitHub Pages): `site/build-site.py` builds a landing page
+  (editions, versions, downloads) plus the wiki at `/wiki/` and the Jellyfin guide
+  at `/jellyfin/` (web mode: links to the web wiki); the `pages` workflow pushes it
+  to the `gh-pages` branch.
 - **Guía de Jellyfin** ([SrJea/jellyfindocs](https://github.com/SrJea/jellyfindocs),
   Jellyfin docs in Spanish, v10.11.8) vendored in `apps/jellyfindocs` and shipped to
   every server edition and the desktop (`/opt/meimeios/jellyfindocs`), offline:

@@ -1,0 +1,48 @@
+# Build the website (landing + wiki + Jellyfin guide, see site/build-site.py)
+# and push it to the gh-pages branch. To publish it, once:
+#   Settings -> Pages -> Build and deployment -> Deploy from a branch -> gh-pages / (root)
+# The site is then at https://<owner>.github.io/<repo>/
+name: pages
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "wiki/**"
+      - "site/**"
+      - "apps/jellyfindocs/**"
+      - "apps/jellyfindocs-meimeios/**"
+      - "branding/src/boot-logo.png"
+      - "settings/versions.env"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: build site
+        run: python3 site/build-site.py "$RUNNER_TEMP/site"
+
+      - name: push to gh-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/site"
+          git init -q
+          git checkout -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "site from ${GITHUB_REF_NAME}@${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "published: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"

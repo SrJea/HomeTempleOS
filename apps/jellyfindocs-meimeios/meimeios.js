@@ -8,11 +8,14 @@
   "use strict";
 
   var onServer = /^https?:$/.test(location.protocol) && location.pathname.indexOf("/jellyfin-docs/") === 0;
+  // published website (GitHub Pages): the wiki sits next to the guide at ../wiki/
+  var onWeb = /^https?:$/.test(location.protocol) && !onServer;
   var ctx = {
     onServer: onServer,
+    onWeb: onWeb,
     host: onServer ? location.hostname : "<ip-del-servidor>",
     setup: onServer ? location.protocol + "//" + location.host : "http://<ip-del-servidor>:8731",
-    wiki: onServer ? "/wiki/" : "file:///usr/share/meimeios/wiki/",
+    wiki: onServer ? "/wiki/" : onWeb ? "../wiki/" : "file:///usr/share/meimeios/wiki/",
     edition: "", editionName: "", ports: {}, enabled: [], jellyfinUrl: "", dataRoot: "/DATA"
   };
 
@@ -173,7 +176,10 @@
     }).join("");
     var where = ctx.onServer
       ? "Estás viendo la guía desde tu servidor meimeios" + (ctx.editionName ? " (edición <b>" + esc(ctx.editionName) + "</b>" + (ctx.version ? " " + esc(ctx.version) : "") + ")" : "") + ": los enlaces llevan a sus apps."
-      : "Estás viendo la copia del escritorio: cambia " + code("<ip-del-servidor>") + " por la IP de tu servidor meimeios.";
+      : ctx.onWeb
+        ? "Estás viendo la versión web de la guía: cambia " + code("<ip-del-servidor>") + " por la IP de tu servidor meimeios " +
+          "(desde el propio servidor, en " + code("http://<ip>:8731/jellyfin-docs/") + ", los enlaces ya van a sus apps)."
+        : "Estás viendo la copia del escritorio: cambia " + code("<ip-del-servidor>") + " por la IP de tu servidor meimeios.";
     body.innerHTML =
       '<h1 class="page-title">Jellyfin en meimeios</h1>' +
       "<p>" + where + " Esta guía (de SrJea) explica Jellyfin en general; aquí está lo que cambia en meimeios. " +

@@ -51,3 +51,20 @@ en `/usr/share/meimeios/wiki` de cada ISO. Para verla en tu equipo:
 ```bash
 python3 wiki/build-wiki.py /tmp/wiki && xdg-open /tmp/wiki/index.html
 ```
+
+## Web (GitHub Pages)
+
+`site/build-site.py` genera la web: portada con las ediciones y versiones, esta
+wiki en `/wiki/` y la Guía de Jellyfin en `/jellyfin/`. El workflow `pages` la
+publica en la rama `gh-pages` cada vez que cambian la wiki, la guía, el sitio o
+las versiones. Para activarla (una vez): *Settings → Pages → Deploy from a
+branch → `gh-pages` / (root)*. Queda en `https://srjea.github.io/meimeios/`.
+
+GitHub Pages en un repositorio privado necesita GitHub Pro (o hacerlo público);
+la web publicada es pública en cualquier caso.
+
+Para verla en tu equipo:
+
+```bash
+python3 site/build-site.py /tmp/site && python3 -m http.server -d /tmp/site 8000
+```
