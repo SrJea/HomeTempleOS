@@ -34,7 +34,6 @@ Output: `out/meimeios-<version>-<edition>-amd64.iso` (+ `.sha256`).
 | `MEIMEIOS_WORK` | `/var/tmp/meimeios-build` | chroot scratch (must be ext4/btrfs) |
 | `MEIMEIOS_BUILDER` | `auto` | force `native` / `docker` / `wsl` |
 | `MEIMEIOS_SKIP_FMHY` | `0` | `1` = skip the offline FMHY mirror |
-| `MEIMEIOS_JELLYFIN_DOCS_URL` | `https://jellyfindocs.netlify.app/` | Jellyfin guide mirrored offline (servers + desktop) |
 | `MEIMEIOS_SKIP_MVT` | `0` | `1` = don't install MVT at build time (the device edition's launcher pipx-installs it on first run) |
 | `MEIMEIOS_FMHY_REFRESH` | `0` | `1` = rebuild the FMHY cache |
 | `MEIMEIOS_DI` | `live` | `none` to drop the Debian installer |

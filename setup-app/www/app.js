@@ -322,10 +322,14 @@ $("#jobClose").addEventListener("click", () => { $("#job").hidden = true; });
 $("#tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) switchTab(e.target.dataset.tab); });
 $("#pwWarn").addEventListener("click", (e) => e.target.dataset.tab && switchTab(e.target.dataset.tab));
 function switchTab(t) {
-  if (!t) return;
+  if (!t || !$(`#tab-${t}`)) return;
   $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   $$("main > section").forEach((s) => (s.hidden = s.id !== `tab-${t}`));
+  history.replaceState(null, "", `#${t}`);
 }
+// deep links (#apps, #connect, #settings) - the offline docs link straight to a tab
+switchTab(location.hash.slice(1));
+window.addEventListener("hashchange", () => switchTab(location.hash.slice(1)));
 
 load();
 setInterval(() => { if (!jobTimer && !document.hidden) load(); }, 10000);

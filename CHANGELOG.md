@@ -2,12 +2,23 @@
 
 ## Unreleased
 
-- **Guía de Jellyfin** ([jellyfindocs](https://jellyfindocs.netlify.app/#intro), by SrJea)
-  mirrored offline at build time into every server edition and the desktop
-  (`/opt/meimeios/jellyfindocs`): setup page `:8731/jellyfin-docs/` (+ link in the
-  tab bar and the auto-connect card), desktop menu entry, *Jellyfin* bookmark folder,
-  wiki pages. `scripts/mirror-site.sh` is the shared mirror helper (Purpleproject
-  uses it too; it no longer treats one missing asset as a failed mirror).
+- **Guía de Jellyfin** ([SrJea/jellyfindocs](https://github.com/SrJea/jellyfindocs),
+  Jellyfin docs in Spanish, v10.11.8) vendored in `apps/jellyfindocs` and shipped to
+  every server edition and the desktop (`/opt/meimeios/jellyfindocs`), offline:
+  setup page `:8731/jellyfin-docs/` (+ link in the tab bar and the auto-connect
+  card; byte ranges so its tutorial videos can seek), desktop menu entry,
+  *Jellyfin* bookmark folder, wiki pages.
+- the guide is **adapted to the meimeios server** without editing it
+  (`apps/jellyfindocs-meimeios/meimeios.js`, injected at build time): a
+  *Jellyfin en meimeios* landing page (setup steps, this server's apps with real
+  links, paths, updating) and «En este servidor» notices on 17 pages (install,
+  library folders, transcoding with /dev/dri, Live TV via Dispatcharr, users via
+  Jellyseerr, troubleshooting…). On a server it reads the new public
+  `/api/public` (edition, IP, ports, enabled apps, data folder) and replaces the
+  guide's example address with the real one; companion-aware.
+- setup page: deep links to tabs (`/#apps`, `/#connect`, `/#settings`).
+- `scripts/mirror-site.sh`: shared helper to mirror small doc sites at build time
+  (Purpleproject uses it; it no longer treats one missing asset as a failed mirror).
 
 ## Platform 2.1.0 — 2026-09-28
 

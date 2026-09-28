@@ -135,7 +135,7 @@ meimeios/
 ├── casaos-fork/             offline CasaOS installer + rebrand + curated app store
 ├── stacks/                  docker compose stacks: nas/ and media/
 ├── setup-app/               meimeios setup (:8731) + Telegram bot, Python stdlib only
-├── apps/                    apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio, SkankPhone/qemu-ios)
+├── apps/                    apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio, SkankPhone/qemu-ios, Jellyfin guide)
 ├── first-boot/              libdvdcss / MakeMKV / optical-drive checks
 ├── wiki/                    offline wiki (Spanish, Markdown) → HTML in every ISO; build-wiki.py
 ├── fmhy-offline/            clone + build the offline fmhy.net mirror

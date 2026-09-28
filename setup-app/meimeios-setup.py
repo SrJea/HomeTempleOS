@@ -37,7 +37,7 @@ ETC = os.environ.get("MEIMEIOS_ETC", "/etc/meimeios")
 STACKS_DIR = os.environ.get("MEIMEIOS_STACKS", "/opt/meimeios/stacks")
 # offline docs baked into the image, served without login:
 #   /wiki/           meimeios wiki (wiki/build-wiki.py)
-#   /jellyfin-docs/  SrJea's Jellyfin guide (jellyfindocs, scripts/mirror-site.sh)
+#   /jellyfin-docs/  SrJea's Jellyfin guide (apps/jellyfindocs)
 WIKI = os.environ.get("MEIMEIOS_WIKI", "/usr/share/meimeios/wiki")
 JELLYFIN_DOCS = os.environ.get("MEIMEIOS_JELLYFIN_DOCS", "/opt/meimeios/jellyfindocs")
 DOC_MOUNTS = {"/wiki/": WIKI, "/jellyfin-docs/": JELLYFIN_DOCS}
@@ -1209,7 +1209,8 @@ MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "applica
         ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".jpg": "image/jpeg",
         ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".json": "application/json",
         ".txt": "text/plain; charset=utf-8", ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf",
-        ".mjs": "application/javascript", ".map": "application/json"}
+        ".mjs": "application/javascript", ".map": "application/json", ".mp4": "video/mp4",
+        ".webm": "video/webm"}
 
 
 # --------------------------------------------------------------------------
@@ -1289,6 +1290,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urllib.parse.urlparse(self.path).path
+        if path == "/api/public":
+            # no login: only what the offline docs need to show this server's
+            # real addresses (edition, IP, ports, whether Jellyfin runs here)
+            s = load_settings()
+            ed = edition()
+            return self.send_json({
+                "edition": ed, "edition_name": EDITIONS[ed]["name"],
+                "version": read_build_env().get("MEIMEIOS_VERSION", ""),
+                "ip": host_ip(),
+                "ports": {a["id"]: int(s["ports"].get(a["port"][0], a["port"][1])) for a in APPS},
+                "enabled": sorted(x for st in STACKS for x in s["enabled"].get(st, [])),
+                "jellyfin_url": s["jellyfin_url"],
+                "data_root": s["data_root"],
+            })
         if path == "/api/state":
             if not self.authed():
                 return self.send_json({"auth": False}, 401)
@@ -1320,10 +1335,29 @@ class Handler(BaseHTTPRequestHandler):
         if not os.path.isfile(f):
             self.send_error(404)
             return
-        data = open(f, "rb").read()
-        self.send_response(200)
+        size = os.path.getsize(f)
+        start, end = 0, size - 1
+        # byte ranges, so video in the offline docs can seek
+        m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", ""))
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1)); end = min(int(m.group(2) or end), size - 1)
+            else:
+                start = max(0, size - int(m.group(2)))
+            if start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.end_headers()
+                return
+        with open(f, "rb") as fh:
+            fh.seek(start)
+            data = fh.read(end - start + 1)
+        self.send_response(206 if m and (m.group(1) or m.group(2)) else 200)
         self.send_header("Content-Type", MIME.get(os.path.splitext(f)[1], "application/octet-stream"))
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Accept-Ranges", "bytes")
+        if m and (m.group(1) or m.group(2)):
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         self.end_headers()
         self.wfile.write(data)
 

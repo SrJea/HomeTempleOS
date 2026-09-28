@@ -226,7 +226,7 @@ the fastboot/Magisk workflow with the `fastboot`/`heimdall`/`adb` tools above.
 | media | **FlareSolverr** | 8191 | registered in Prowlarr as indexer proxy, tag `flaresolverr` |
 | media | **Jellyseerr** | 5055 | requests; link it to Jellyfin in its own wizard |
 | media | **Dispatcharr** | 9191 | IPTV / M3U / EPG proxy (all-in-one image); optional lists: meowtv, iptv-org (Spain / global), Free-TV |
-| all | **Guía de Jellyfin** ([jellyfindocs](https://jellyfindocs.netlify.app/#intro), SrJea) | 8731 `/jellyfin-docs/` | mirrored offline at build time (`scripts/mirror-site.sh`); also on the desktop (menu + bookmarks) |
+| all | **Guía de Jellyfin** ([SrJea/jellyfindocs](https://github.com/SrJea/jellyfindocs), vendored in `apps/`) | 8731 `/jellyfin-docs/` | Jellyfin docs in Spanish, offline, adapted to meimeios (`apps/jellyfindocs-meimeios`); also on the desktop (menu + bookmarks) |
 | media | **Tracker Studio** | 4747 | on in `media`, optional (off) in `companion`, which by default connects to a remote one; not on `nas`. Built locally from `apps/tracker-studio`; Jellyfin library in `/DATA/Media/Tracker-Studio` |
 | media | **meowtv** | 8095 | optional, off by default: meow.camera cat-feeder cams as M3U + XMLTV, built locally from `stacks/media/meowtv` |
 | nas | **Immich** | 2283 | server + ML + valkey + postgres, same layout as upstream compose |

@@ -161,7 +161,8 @@ if [ "$FLAVOR" = desktop ] && [ "$MEIMEIOS_STACK" != device ] && [ -d "$REPO_DIR
     APPS_DIR="$WORK/config/includes.chroot/opt/meimeios/apps"
     mkdir -p "$APPS_DIR"
     rsync -a --exclude __pycache__ --exclude node_modules --exclude data --exclude sites \
-        --exclude .whisper-env "$REPO_DIR/apps/" "$APPS_DIR/"
+        --exclude .whisper-env --exclude skankphone-qemu-ios --exclude jellyfindocs \
+        "$REPO_DIR/apps/" "$APPS_DIR/"
     # Tracker Studio's npm dependencies go on the ISO so it runs offline;
     # cached per package-lock so rebuilds don't hit the registry
     TS="$REPO_DIR/apps/tracker-studio"
@@ -194,12 +195,19 @@ if [ "$FLAVOR" = desktop ] && [ "$MEIMEIOS_STACK" = device ]; then
         "$WORK/config/includes.chroot/opt/meimeios/purpleproject" purpleproject "Purpleproject" \
         || echo "!! purpleproject mirror failed (non-fatal)"
 fi
-# offline copy of SrJea's Jellyfin guide (jellyfindocs): every server edition
-# and the archivist desktop (the device edition has no Jellyfin)
-if [ "$FLAVOR" = server ] || [ "$MEIMEIOS_STACK" = archivist ]; then
-    "$REPO_DIR/scripts/mirror-site.sh" "$MEIMEIOS_JELLYFIN_DOCS_URL" \
-        "$WORK/config/includes.chroot/opt/meimeios/jellyfindocs" jellyfindocs "Guía de Jellyfin" \
-        || echo "!! jellyfindocs mirror failed (non-fatal)"
+# SrJea's Jellyfin guide (apps/jellyfindocs, vendored static site): every server
+# edition and the archivist desktop (the device edition has no Jellyfin)
+if { [ "$FLAVOR" = server ] || [ "$MEIMEIOS_STACK" = archivist ]; } && [ -f "$REPO_DIR/apps/jellyfindocs/index.html" ]; then
+    JD="$WORK/config/includes.chroot/opt/meimeios/jellyfindocs"
+    mkdir -p "$JD"
+    rsync -a --delete --exclude UPSTREAM --exclude README.md --exclude .gitignore \
+        "$REPO_DIR/apps/jellyfindocs/" "$JD/"
+    # meimeios adaptation (apps/jellyfindocs-meimeios): a "Jellyfin en meimeios"
+    # page and per-page notices, loaded after the guide's own pages; the vendored
+    # guide itself stays untouched
+    mkdir -p "$JD/meimeios"
+    cp "$REPO_DIR/apps/jellyfindocs-meimeios/meimeios.js" "$JD/meimeios/"
+    sed -i 's#</body>#<script src="meimeios/meimeios.js"></script>\n</body>#' "$JD/index.html"
 fi
 if [ "$FLAVOR" = server ]; then
     OPT="$WORK/config/includes.chroot/opt/meimeios"

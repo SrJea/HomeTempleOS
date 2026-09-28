@@ -42,8 +42,12 @@ cámbiala en su web.
 ## Guía de Jellyfin
 
 Para todo lo que es Jellyfin en sí (bibliotecas, usuarios, clientes, transcodificación…)
-está la **Guía de Jellyfin** de SrJea ([jellyfindocs](https://jellyfindocs.netlify.app/#intro)).
-Viene copiada dentro del servidor y se abre sin internet en
+está la **Guía de Jellyfin** de SrJea ([jellyfindocs](https://jellyfindocs.netlify.app/#intro)):
+instalación, organización de películas/series/música, scrapers, transcodificación,
+TV en directo, usuarios, plugins, clientes y solución de problemas, con un asistente
+de preguntas. Esta copia está **adaptada a meimeios**: empieza en *Jellyfin en meimeios*
+(pasos, enlaces a las apps de tu servidor, rutas) y cada página tiene recuadros
+«En este servidor» con lo que cambia aquí. Viene dentro del servidor y se abre sin internet en
 `http://<ip>:8731/jellyfin-docs/` (enlace *Guía de Jellyfin* arriba a la derecha de la
 página de configuración).
 
