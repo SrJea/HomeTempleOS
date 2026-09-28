@@ -1,0 +1,18 @@
+#!/bin/sh
+# System-wide pipx tools for both desktops (best-effort, like 0200-pipx-tools):
+#   brunnhilde  - BitCurator's appraisal report for a folder/disk image (uses
+#                 siegfried + bulk_extractor + ClamAV when present)
+#   greaseweazle - host tools for Greaseweazle floppy flux imaging
+#   warcio      - read/write/check WARC files (web archives)
+set -u
+echo "P: meimeios: desktop pipx tools"
+export PIPX_HOME=/opt/pipx
+export PIPX_BIN_DIR=/usr/local/bin
+mkdir -p "$PIPX_HOME"
+for tool in brunnhilde greaseweazle warcio; do
+    pipx install --global "$tool" >/dev/null 2>&1 \
+        || pipx install "$tool" >/dev/null 2>&1 \
+        || { echo "  - $tool (skipped)"; continue; }
+    echo "  + $tool"
+done
+exit 0

@@ -1,6 +1,7 @@
 # meimeios
 
-**2.0.0 “Birthday girl”** · [changelog](CHANGELOG.md)
+**Platform 2.1.0 “Birthday girl”** · nas 2.1.0 · media 2.1.0 · companion 2.1.0 · desktop 2.1.0 · device 1.0.0
+· [changelog](CHANGELOG.md) · [versioning](docs/VERSIONING.md) · [wiki](wiki/README.md)
 
 A Debian 13 (**trixie**) based OS for **ripping and long‑term preservation of media and
 software/devices**, built in several editions from one source tree:
@@ -121,7 +122,7 @@ Drop your artwork there, or design from the templates in
 meimeios/
 ├── build.sh                 entry point (Docker or native)
 ├── auto/                    live-build auto scripts (config/clean/build)
-├── settings/                *.env knobs (distro name, version, suite, mirror)
+├── settings/                *.env knobs; versions.env = platform + per-edition versions
 ├── profiles/
 │   ├── common/              package-lists + hooks + rootfs overlay for BOTH editions
 │   ├── server/              headless-only pieces (CasaOS fork, ARM, samba…)
@@ -136,6 +137,7 @@ meimeios/
 ├── setup-app/               meimeios setup (:8731) + Telegram bot, Python stdlib only
 ├── apps/                    apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio, SkankPhone/qemu-ios)
 ├── first-boot/              libdvdcss / MakeMKV / optical-drive checks
+├── wiki/                    offline wiki (Spanish, Markdown) → HTML in every ISO; build-wiki.py
 ├── fmhy-offline/            clone + build the offline fmhy.net mirror
 └── docs/                    DESIGN / APPS / LEGAL / BUILD
 ```

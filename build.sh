@@ -22,6 +22,9 @@ set -eu
 
 REPO_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$REPO_DIR/settings/common.env"
+# build id for every edition of this run (docker/wsl builders can't see .git reliably)
+MEIMEIOS_BUILD="${MEIMEIOS_BUILD:-$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo local)}"
+export MEIMEIOS_BUILD
 
 usage() { echo "usage: $0 {nas|media|companion|server|desktop|device|all}" >&2; exit 2; }
 [ $# -ge 1 ] || usage
@@ -65,7 +68,8 @@ run_docker() {
             -e MEIMEIOS_FLAVOR="${fs%%:*}" \
             -e MEIMEIOS_STACK="${fs#*:}" \
             -e MEIMEIOS_PREBAKE_IMAGES="${MEIMEIOS_PREBAKE_IMAGES:-0}" \
-            -e MEIMEIOS_VERSION="$MEIMEIOS_VERSION" \
+            -e MEIMEIOS_VERSION="${MEIMEIOS_VERSION:-}" \
+            -e MEIMEIOS_BUILD="$MEIMEIOS_BUILD" \
             -e MEIMEIOS_SUITE="$MEIMEIOS_SUITE" \
             -e MEIMEIOS_WORK=/build \
             -e MEIMEIOS_SKIP_FMHY="${MEIMEIOS_SKIP_FMHY:-0}" \
@@ -83,7 +87,8 @@ run_wsl() {
             MEIMEIOS_FLAVOR="${fs%%:*}" \
             MEIMEIOS_STACK="${fs#*:}" \
             MEIMEIOS_PREBAKE_IMAGES="${MEIMEIOS_PREBAKE_IMAGES:-0}" \
-            MEIMEIOS_VERSION="$MEIMEIOS_VERSION" \
+            MEIMEIOS_VERSION="${MEIMEIOS_VERSION:-}" \
+            MEIMEIOS_BUILD="$MEIMEIOS_BUILD" \
             MEIMEIOS_SUITE="$MEIMEIOS_SUITE" \
             MEIMEIOS_SKIP_FMHY="${MEIMEIOS_SKIP_FMHY:-0}" \
             MEIMEIOS_REPO_IS_DRVFS=1 \

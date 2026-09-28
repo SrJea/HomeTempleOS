@@ -36,6 +36,11 @@ password `live`; the page asks you to change it.
   and a remote Jellyfin URL + API key (auto-connect makes Sonarr/Radarr/Lidarr ask
   it to refresh its library after each import).
 
+## Offline wiki
+
+`http://<host>:8731/wiki/` serves the wiki rendered into the image
+(`/usr/share/meimeios/wiki`, from `wiki/*.md`); no login needed.
+
 ## Telegram bot
 
 Runs inside meimeios-setup (no extra service). Only chats linked with the one-time

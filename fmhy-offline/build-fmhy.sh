@@ -12,7 +12,8 @@ PLACEHOLDER_ONLY=0
 [ "${1:-}" = "--placeholder-only" ] && { PLACEHOLDER_ONLY=1; shift; }
 CFG="${1:?config dir}"
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-. "$HERE/../settings/common.env"
+REPO_DIR="${REPO_DIR:-$(cd "$HERE/.." && pwd)}"
+. "$REPO_DIR/settings/common.env"
 
 SITE="$CFG/includes.chroot/opt/meimeios/fmhy/site"
 FMHY_DIR="$CFG/includes.chroot/opt/meimeios/fmhy"

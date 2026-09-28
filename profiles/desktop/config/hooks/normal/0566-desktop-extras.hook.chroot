@@ -1,0 +1,70 @@
+#!/bin/sh
+# Desktop extras chosen from the tool sets digital-preservation practice relies on
+# (BitCurator for born-digital/forensics, AMIA Open Source for audiovisual, COPTR,
+# IIPC web archiving, Archive Team floppy rescue, emulation for software
+# preservation). One list for both desktop variants plus one per variant.
+#
+# Every package is installed on its own and skipped if it doesn't exist in this
+# suite, so an upstream rename/removal can never break the image.
+set -u
+[ -r /etc/meimeios/build.env ] && . /etc/meimeios/build.env
+VARIANT="${MEIMEIOS_STACK:-archivist}"
+export DEBIAN_FRONTEND=noninteractive
+echo "P: meimeios: desktop extras ($VARIANT)"
+
+try() {
+    for p in "$@"; do
+        if apt-get install -y -qq --no-install-recommends "$p" >/dev/null 2>&1; then
+            echo "  + $p"
+        else
+            echo "  - $p (not available, skipped)"
+        fi
+    done
+}
+
+apt-get update -qq >/dev/null 2>&1 || true
+
+# --- both desktops -------------------------------------------------------------
+# file-format identification & appraisal (BitCurator): siegfried (PRONOM),
+# bulk-extractor (PII/feature scan), disktype (what is on this disk/image)
+try siegfried bulk-extractor disktype
+# imaging & hashing: forensic dd variants, mount E01/AFF images, GUI hashing
+try dcfldd dc3dd xmount afflib-tools gtkhash
+# compare, inspect, hex
+try diffoscope meld ghex hexedit
+# disks & filesystems: partitioning, usage, cloning, legacy filesystems
+try gparted baobab fsarchiver partclone hdparm nvme-cli udftools hfsutils mtools fuseiso
+# archives of every kind (unar/lsar opens StuffIt, ARJ, LZH, old Mac/Amiga formats)
+try unar lzip lrzip zstd
+# web archiving: WARC capture with wget + HTTrack mirrors
+try httrack webhttrack
+# floppy flux imaging (Greaseweazle/FluxEngine hardware); greaseweazle itself is pipx
+try fluxengine
+
+case "$VARIANT" in
+archivist)
+    # audio QC: spectrograms reveal lossy "lossless" and clipping; CUE splitting;
+    # CD ripping with AccurateRip (cyanrip), MusicBrainz library manager (beets)
+    try sonic-visualiser spek flacon cyanrip beets
+    # video: editor the docs promise, thumbnails for big video folders, DVD listing
+    try kdenlive ffmpegthumbnailer lsdvd
+    # documents & books: ebook library, PDF page surgery, photo archive browser
+    try calibre pdfarranger gthumb
+    ;;
+device)
+    # installers & containers old software ships in (Inno Setup/GOG, InstallShield,
+    # CAB, MSI) and disc-image formats (CloneCD, Alcohol, Nero, generic)
+    try innoextract unshield cabextract msitools ccd2iso mdf2iso nrg2iso iat
+    # firmware & hardware: dump/flash SPI chips, find what is inside a firmware
+    # blob, logic analyser GUI/CLI (sigrok), Android sparse/boot images
+    try flashrom binwalk pulseview sigrok-cli android-sdk-libsparse-utils abootimg
+    # reverse engineering / inspection of old binaries
+    try radare2 gdb strace ltrace upx-ucl jadx
+    # emulators for running preserved software (DOS, adventure engines, arcade,
+    # Atari ST, Amiga)
+    try dosbox scummvm mame hatari fs-uae
+    # remote/USB plumbing for devices
+    try sshfs usbip
+    ;;
+esac
+exit 0

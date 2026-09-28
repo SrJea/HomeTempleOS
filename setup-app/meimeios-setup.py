@@ -35,6 +35,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ETC = os.environ.get("MEIMEIOS_ETC", "/etc/meimeios")
 STACKS_DIR = os.environ.get("MEIMEIOS_STACKS", "/opt/meimeios/stacks")
+# offline wiki rendered at image build time (wiki/build-wiki.py), served at /wiki/
+WIKI = os.environ.get("MEIMEIOS_WIKI", "/usr/share/meimeios/wiki")
 WWW = os.environ.get("MEIMEIOS_SETUP_WWW", os.path.join(os.path.dirname(os.path.abspath(__file__)), "www"))
 PORT = int(os.environ.get("MEIMEIOS_SETUP_PORT", "8731"))
 SMB_CONF = os.environ.get("MEIMEIOS_SMB_CONF", "/etc/samba/smb.conf")
@@ -1287,10 +1289,19 @@ class Handler(BaseHTTPRequestHandler):
             if not self.authed():
                 return self.send_json({"auth": False}, 401)
             return self.send_json({**{k: JOB[k] for k in ("running", "name", "ok")}, "log": JOB["log"]})
+        if path == "/wiki":
+            self.send_response(301)
+            self.send_header("Location", "/wiki/")
+            self.end_headers()
+            return
         if path == "/":
             path = "/index.html"
         f = os.path.normpath(os.path.join(WWW, path.lstrip("/")))
-        if path in ("/logo.png", "/favicon.png") and not os.path.isfile(f):
+        if path.startswith("/wiki/"):   # public docs, no login needed
+            f = os.path.normpath(os.path.join(WIKI, path[len("/wiki/"):] or "index.html"))
+            if not f.startswith(os.path.normpath(WIKI) + os.sep):
+                f = ""
+        elif path in ("/logo.png", "/favicon.png") and not os.path.isfile(f):
             f = "/usr/share/meimeios" + path     # written by branding/build-assets.sh
         elif not f.startswith(os.path.normpath(WWW)):
             f = ""

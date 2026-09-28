@@ -1,0 +1,71 @@
+# Publish wiki/*.md to the repository's GitHub Wiki (the same pages that ship
+# offline in every ISO). Runs when wiki/ changes on main, or on demand.
+#
+# GitHub creates the wiki's git repo only after its first page exists: if this
+# job says "repository not found", open the Wiki tab once, create any page, and
+# re-run it.
+name: wiki
+
+on:
+  push:
+    branches: [main]
+    paths: ["wiki/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: build wiki pages
+        run: |
+          mkdir -p "$RUNNER_TEMP/wiki"
+          python3 - "$RUNNER_TEMP/wiki" <<'PY'
+          import os, re, sys
+          out = sys.argv[1]
+          order = ["README", "Ediciones", "Instalacion", "Versiones", "Servidor-configuracion",
+                   "Servidor-media", "IPTV", "Servidor-nas", "Companion", "Telegram",
+                   "Escritorio-archivist", "Escritorio-device", "Tracker-Studio", "Marcadores",
+                   "Flujos-de-preservacion", "Legal", "Problemas-frecuentes", "Compilar"]
+          pages = [f[:-3] for f in os.listdir("wiki") if f.endswith(".md")]
+          pages = [p for p in order if p in pages] + sorted(p for p in pages if p not in order)
+          titles = {}
+          for p in pages:
+              md = open(f"wiki/{p}.md", encoding="utf-8").read()
+              m = re.search(r"^#\s+(.+)$", md, re.M)
+              titles[p] = (m.group(1) if m else p).replace("`", "")
+              # GitHub Wiki links have no .md; README is the wiki's Home page
+              md = re.sub(r"\]\(README\.md(#[^)]*)?\)", lambda m: "](Home" + (m.group(1) or "") + ")", md)
+              md = re.sub(r"\]\(([A-Za-z0-9_\-]+)\.md(#[^)]*)?\)", lambda m: f"]({m.group(1)}{m.group(2) or ''})", md)
+              name = "Home" if p == "README" else p
+              open(os.path.join(out, name + ".md"), "w", encoding="utf-8").write(md)
+          side = ["**[Inicio](Home)**", ""] + [f"- [{titles[p]}]({p})" for p in pages if p != "README"]
+          open(os.path.join(out, "_Sidebar.md"), "w", encoding="utf-8").write("\n".join(side) + "\n")
+          open(os.path.join(out, "_Footer.md"), "w", encoding="utf-8").write(
+              "Wiki de meimeios · la misma wiki viene offline en cada ISO · fuente: `wiki/` del repositorio\n")
+          print(len(pages), "pages")
+          PY
+
+      - name: push to the GitHub Wiki
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git"
+          if ! git clone --depth 1 "$url" "$RUNNER_TEMP/repo" 2>"$RUNNER_TEMP/err"; then
+              cat "$RUNNER_TEMP/err"
+              echo "::error::The GitHub Wiki isn't initialised yet: open the Wiki tab, create any page once, then re-run this workflow."
+              exit 1
+          fi
+          cd "$RUNNER_TEMP/repo"
+          git rm -q -r --ignore-unmatch . >/dev/null
+          cp "$RUNNER_TEMP"/wiki/*.md .
+          git add -A
+          if git diff --cached --quiet; then echo "wiki already up to date"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Sync wiki from ${GITHUB_SHA::7}"
+          git push -q origin HEAD
+          echo "wiki published: https://github.com/${GITHUB_REPOSITORY}/wiki"

@@ -34,18 +34,64 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
+      - uses: actions/checkout@v4
+
+      # tag + title from settings/versions.env (docs/VERSIONING.md):
+      #   every edition  -> v<platform>            "meimeios 2.1.0 “Birthday girl”"
+      #   one edition    -> <edition>-v<version>   "meimeios device 1.0.0"
+      #   a subset       -> v<platform>-partial.<sha>
+      # A tag that is already a *published* release is never reused: the run
+      # gets -build.<sha> appended instead.
       - id: tag
-        run: echo "tag=meimeios-2.0.0-build-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EDITIONS: ${{ github.event.inputs.editions || '["nas", "media", "companion", "desktop", "device"]' }}
+        run: |
+          REPO_DIR=$PWD . settings/versions.env
+          sha=${GITHUB_SHA::7}
+          ver_of() { case "$1" in
+              nas) echo "$MEIMEIOS_VERSION_NAS" ;; media) echo "$MEIMEIOS_VERSION_MEDIA" ;;
+              companion) echo "$MEIMEIOS_VERSION_COMPANION" ;; desktop) echo "$MEIMEIOS_VERSION_DESKTOP" ;;
+              device) echo "$MEIMEIOS_VERSION_DEVICE" ;; esac; }
+          iso_of() { case "$1" in desktop) echo desktop-xfce ;; device) echo desktop-device ;; *) echo "server-$1" ;; esac; }
+          eds=$(echo "$EDITIONS" | jq -r '.[]' | sort | tr '\n' ' ' | sed 's/ $//')
+          n=$(echo "$eds" | wc -w)
+          codename=$(echo "$MEIMEIOS_CODENAME" | sed 's/-/ /g; s/^./\U&/')
+          if [ "$eds" = "companion desktop device media nas" ]; then
+              tag="v$MEIMEIOS_PLATFORM_VERSION"; title="meimeios $MEIMEIOS_PLATFORM_VERSION “$codename”"
+          elif [ "$n" = 1 ]; then
+              tag="$eds-v$(ver_of "$eds")"; title="meimeios $eds $(ver_of "$eds")"
+          else
+              tag="v$MEIMEIOS_PLATFORM_VERSION-partial.$sha"; title="meimeios $MEIMEIOS_PLATFORM_VERSION (partial: $eds)"
+          fi
+          if [ "$(gh release view "$tag" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2>/dev/null)" = false ]; then
+              tag="$tag-build.$sha"; title="$title (build $sha)"
+          fi
+          {
+            echo "## Editions in this release"
+            echo
+            echo "| edition | version | ISO |"
+            echo "|---|---|---|"
+            for e in $eds; do
+                v=$(ver_of "$e"); echo "| $e | $v | \`meimeios-$(iso_of "$e")-$v-amd64.iso\` |"
+            done
+            echo
+            echo "Platform $MEIMEIOS_PLATFORM_VERSION · build \`$sha\` · [changelog](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/CHANGELOG.md) · [wiki](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA/wiki)"
+            echo
+            echo "ISOs over 1.9 GB are split: \`cat name.iso.part* > name.iso\` (Windows: \`copy /b name.iso.part00 + name.iso.part01 name.iso\`), then check the \`.sha256\`."
+          } > "$RUNNER_TEMP/notes.md"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+          echo "==> $tag — $title"; cat "$RUNNER_TEMP/notes.md"
       - name: draft release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
-          EDITIONS: ${{ github.event.inputs.editions || 'all' }}
+          TITLE: ${{ steps.tag.outputs.title }}
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
-                 --title "meimeios 2.0.0 Birthday girl (build ${GITHUB_SHA::7})" \
-                 --notes "ISOs built by the build-iso workflow from ${GITHUB_SHA}. Editions: ${EDITIONS}. Split files: cat name.iso.part* > name.iso, then check the .sha256. What's new: see CHANGELOG.md."
+                 --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
 
   iso:
     needs: release

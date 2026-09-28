@@ -1,0 +1,72 @@
+# Página de configuración (`:8731`)
+
+Es la forma sencilla de manejar un servidor meimeios: `http://<ip>:8731`.
+Contraseña inicial `live`; la página insiste hasta que la cambias.
+
+## Pestaña Apps
+
+Cada pila (Media, NAS) tiene sus apps con un interruptor. Activa o desactiva y
+pulsa **Guardar y desplegar**: se descargan las imágenes que falten y arrancan
+los contenedores. Las apps que apagas se paran y se eliminan (los datos quedan).
+**Parar todo** apaga la pila entera.
+
+Cada tarjeta muestra el estado (en marcha / sin desplegar) y un enlace *Abrir*.
+
+Puertos por defecto:
+
+| App | Puerto | App | Puerto |
+|---|---|---|---|
+| Jellyfin | 8096 | Immich | 2283 |
+| Sonarr | 8989 | File Browser | 8085 |
+| Radarr | 7878 | Syncthing | 8384 |
+| Lidarr | 8686 | Duplicati | 8200 |
+| Prowlarr | 9696 | Scrutiny | 8086 |
+| Bazarr | 6767 | Tracker Studio | 4747 |
+| qBittorrent | 8080 | meowtv | 8095 |
+| FlareSolverr | 8191 | Dispatcharr | 9191 |
+| Jellyseerr | 5055 | | |
+
+## Pestaña Conectar
+
+- **Auto-conectar** (media): une Prowlarr con Sonarr/Radarr/Lidarr, añade
+  qBittorrent como cliente, crea las carpetas raíz, registra FlareSolverr y
+  conecta Bazarr. Se puede repetir sin duplicar nada. Ver [media](Servidor-media.md).
+- **IPTV**: listas para Dispatcharr. Ver [IPTV](IPTV.md).
+- **Tracker Studio**: dirección y contraseña; en companion, conectar con otro. Ver
+  [Tracker Studio](Tracker-Studio.md).
+- **Bot de Telegram**: ver [Telegram](Telegram.md).
+- **Samba**: usuario y carpetas compartidas. Ver [NAS](Servidor-nas.md).
+
+## Pestaña Ajustes
+
+| Ajuste | Para qué |
+|---|---|
+| Carpeta de datos | por defecto `/DATA`; dentro se crean `Media/`, `Downloads/`, `Photos/`, `Documents/`, `Backups/`, `AppData/` |
+| Zona horaria, PUID/PGID | usuario dueño de los archivos que crean los contenedores |
+| Modo ligero | menos procesos y memoria limitada por app (equipos de 2-4 GB) |
+| CPU antigua | Dispatcharr con NumPy compatible con CPUs sin AVX |
+| Jellyfin: URL y API key | Sonarr/Radarr/Lidarr y Tracker Studio avisan a Jellyfin para refrescar la biblioteca |
+| Contraseña de Tracker Studio | la del editor web (usuario: cualquiera) |
+| Puertos | cambia el puerto de cualquier app |
+
+Los cambios se aplican al volver a desplegar la pila.
+
+## Wiki
+
+Esta misma wiki está en `http://<ip>:8731/wiki/` sin necesidad de internet.
+
+## Archivos que escribe
+
+| Ruta | Qué |
+|---|---|
+| `/etc/meimeios/setup.json` | ajustes (permisos 0600) |
+| `/etc/meimeios/stacks/<pila>.env` | variables para docker compose |
+| `/etc/meimeios/stacks/<pila>.override.yml` | tuyo, opcional: cualquier cambio a compose |
+| `/etc/meimeios/setup-password` | contraseña de la página |
+
+A mano:
+
+```bash
+docker compose -p meimeios-media --env-file /etc/meimeios/stacks/media.env \
+    -f /opt/meimeios/stacks/media/compose.yml up -d
+```

@@ -151,6 +151,28 @@ publish Linux GUIs installable from their own repos.
 
 **Telegram Desktop** — `deb`. Discord — `flatpak com.discordapp.Discord` (`--proprietary`).
 
+## Preservation toolkit — both desktops (best-effort hooks `0566`/`0568`)
+
+Chosen from what digital-preservation practice uses (BitCurator, AMIA Open Source,
+COPTR, IIPC, Archive Team). Installed only if the package exists in the suite.
+
+| Area | Tools |
+|---|---|
+| format ID & appraisal | **siegfried** (`sf`, PRONOM), **Brunnhilde** (pipx), **bulk_extractor**, **disktype** |
+| imaging & hashing | dcfldd, dc3dd, xmount, afflib-tools, **GtkHash** |
+| compare / inspect | diffoscope, Meld, GHex, hexedit |
+| disks & legacy filesystems | GParted, Baobab, fsarchiver, partclone, hdparm, nvme-cli, udftools, hfsutils, mtools, fuseiso |
+| archives | unar/lsar (StuffIt, ARJ, LZH…), lzip, lrzip, zstd |
+| web archiving | wget (WARC), HTTrack/WebHTTrack, **warcio** (pipx) |
+| floppies | **FluxEngine**, **Greaseweazle** (pipx) |
+
+Archivist adds Sonic Visualiser, Spek, Flacon, cyanrip, beets, Kdenlive,
+ffmpegthumbnailer, lsdvd, Calibre, PDF Arranger, gThumb. Device adds the
+installer/firmware/emulation set listed below.
+
+Default Firefox bookmarks (toolbar folders, per edition) and Chromium managed
+bookmarks come from hook `0540`; the list is in [wiki/Marcadores.md](../wiki/Marcadores.md).
+
 ## Device edition (`device`) — software & device preservation
 
 A separate XFCE build (`./build.sh device`) aimed at backing up and preserving
@@ -171,6 +193,11 @@ the media GUI apps (players, editors, taggers, M3U/Tracker Studio). Menu: *meime
 | **guymager, gsmartcontrol, sleuthkit, ewf-tools, GNOME Disks** | `deb` | disk imaging / forensics / SMART (kept from the archivist edition) |
 | **borg, restic, rclone, git-annex, rmlint, keepassxc, mat2** | `deb` | back up and keep software safe over time; integrity, secrets, metadata |
 | **Purpleproject** ([site](https://purplepro123.github.io/Purpleproject/)) | static mirror baked at build time (offline) | device/iOS preservation guide, opens locally |
+| innoextract, unshield, cabextract, msitools, ccd2iso/mdf2iso/nrg2iso/iat | `deb` (best-effort) | unpack old installers and disc-image formats |
+| flashrom, binwalk, PulseView/sigrok, simg2img, abootimg | `deb` (best-effort) | firmware chips, firmware blobs, logic analyser, Android images |
+| radare2, gdb, strace, ltrace, upx, jadx | `deb` (best-effort) | inspect old binaries / APKs |
+| DOSBox, ScummVM, MAME, Hatari, FS-UAE | `deb` (best-effort) | run preserved software |
+| 86Box, DOSBox Staging, RetroArch, Bottles, ImHex, Ghidra, LocalSend | `flatpak` (menu, opt-in) | *Install extra apps (Flathub)* |
 
 No Apple software, firmware or macOS images are shipped: the iOS/macOS tools fetch
 what they need from the vendors on first use. **RootMe (droidviews “universal root

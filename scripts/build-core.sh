@@ -35,6 +35,23 @@ else
     fi
 fi
 MEIMEIOS_CASAOS="${MEIMEIOS_CASAOS:-1}"
+
+# edition version from settings/versions.env (MEIMEIOS_VERSION in the env wins)
+case "$EDITION" in
+    server-nas)       ed_ver="$MEIMEIOS_VERSION_NAS" ;;
+    server-media)     ed_ver="$MEIMEIOS_VERSION_MEDIA" ;;
+    server-companion) ed_ver="$MEIMEIOS_VERSION_COMPANION" ;;
+    desktop)          ed_ver="$MEIMEIOS_VERSION_DESKTOP" ;;
+    desktop-device)   ed_ver="$MEIMEIOS_VERSION_DEVICE" ;;
+    *)                ed_ver="$MEIMEIOS_PLATFORM_VERSION" ;;
+esac
+MEIMEIOS_VERSION="${MEIMEIOS_VERSION:-$ed_ver}"
+# build id: short commit (+ -dirty for uncommitted trees), for bug reports
+if [ -z "${MEIMEIOS_BUILD:-}" ]; then
+    MEIMEIOS_BUILD=$(git -c safe.directory='*' -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo local)
+    git -c safe.directory='*' -C "$REPO_DIR" diff --quiet HEAD 2>/dev/null || MEIMEIOS_BUILD="$MEIMEIOS_BUILD-dirty"
+fi
+export MEIMEIOS_PLATFORM_VERSION MEIMEIOS_BUILD
 # companion runs the media compose stack (lite settings are the setup page's job)
 STACK_DIR="$MEIMEIOS_STACK"; [ "$STACK_DIR" = companion ] && STACK_DIR=media
 
@@ -53,7 +70,7 @@ find "$REPO_DIR" -type f \( -name '*.sh' -o -path '*/hooks/*' -o -path '*/first-
      -o -path '*/auto/*' \) -exec sed -i 's/\r$//' {} + 2>/dev/null || true
 
 echo "############################################################"
-echo "# meimeios  edition=$EDITION  version=$MEIMEIOS_VERSION  suite=$MEIMEIOS_SUITE"
+echo "# meimeios  edition=$EDITION  version=$MEIMEIOS_VERSION  platform=$MEIMEIOS_PLATFORM_VERSION  build=$MEIMEIOS_BUILD  suite=$MEIMEIOS_SUITE"
 echo "# work=$WORK"
 echo "############################################################"
 
@@ -71,7 +88,7 @@ esac
 need_pkgs=(live-build debootstrap squashfs-tools xorriso isolinux syslinux-common
           syslinux-utils grub-pc-bin grub-efi-amd64-bin grub-common mtools
           dosfstools ca-certificates curl wget git rsync imagemagick jq
-          apt-transport-https gnupg fonts-comic-neue sox)
+          apt-transport-https gnupg fonts-comic-neue sox python3)
 [ "${MEIMEIOS_PREBAKE_IMAGES:-0}" = 1 ] && need_pkgs+=(skopeo)
 # desktop startup sound: clip fetched with yt-dlp (python3) and cut with ffmpeg
 [ "$FLAVOR" = desktop ] && need_pkgs+=(ffmpeg python3)
@@ -229,8 +246,10 @@ MEIMEIOS_FLAVOR=$FLAVOR
 MEIMEIOS_EDITION=$EDITION
 MEIMEIOS_STACK=$MEIMEIOS_STACK
 MEIMEIOS_CASAOS=$MEIMEIOS_CASAOS
-MEIMEIOS_VERSION=${MEIMEIOS_VERSION:-2.0.0}
-MEIMEIOS_CODENAME=${MEIMEIOS_CODENAME:-birthday-girl}
+MEIMEIOS_VERSION=$MEIMEIOS_VERSION
+MEIMEIOS_PLATFORM_VERSION=$MEIMEIOS_PLATFORM_VERSION
+MEIMEIOS_BUILD=$MEIMEIOS_BUILD
+MEIMEIOS_CODENAME=$MEIMEIOS_CODENAME
 MEIMEIOS_FMHY_PORT=${MEIMEIOS_FMHY_PORT:-8730}
 ENV
 EOF
@@ -272,6 +291,13 @@ if [ "$FLAVOR" = desktop ]; then
     "$REPO_DIR/branding/build-sound.sh" "$WORK/config" || echo "!! sound step failed (non-fatal)"
 fi
 
+# --- offline wiki (wiki/*.md -> HTML), every edition ----------------------------
+echo "==> wiki"
+python3 "$REPO_DIR/wiki/build-wiki.py" "$WORK/config/includes.chroot/usr/share/meimeios/wiki" \
+    --version "$MEIMEIOS_VERSION" --edition "$EDITION" \
+    --logo "$WORK/config/includes.chroot/usr/share/meimeios/logo-128.png" \
+    || echo "!! wiki build failed (non-fatal)"
+
 # --- 5. offline fmhy.net mirror -------------------------------------------------
 if [ "${MEIMEIOS_SKIP_FMHY:-0}" = 1 ]; then
     echo "==> fmhy: skipped (MEIMEIOS_SKIP_FMHY=1)"
@@ -302,7 +328,8 @@ fi
 mkdir -p "$OUT"
 src=$(ls -1 "$WORK"/live-image-amd64.hybrid.iso "$WORK"/*.iso 2>/dev/null | head -n1 || true)
 [ -n "$src" ] || { echo "no ISO produced" >&2; exit 1; }
-dst="$OUT/meimeios-${MEIMEIOS_VERSION}-${MEIMEIOS_ISO_SUFFIX}-amd64.iso"
+# meimeios-<edition>-<edition version>-amd64.iso, e.g. meimeios-server-nas-2.1.0-amd64.iso
+dst="$OUT/meimeios-${MEIMEIOS_ISO_SUFFIX}-${MEIMEIOS_VERSION}-amd64.iso"
 cp -f "$src" "$dst"
 ( cd "$OUT" && sha256sum "$(basename "$dst")" > "$(basename "$dst").sha256" )
 echo "==> OK: $dst"

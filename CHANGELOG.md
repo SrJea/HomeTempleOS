@@ -2,6 +2,54 @@
 
 ## Unreleased
 
+## Platform 2.1.0 — 2026-09-28
+
+Editions: **nas 2.1.0 · media 2.1.0 · companion 2.1.0 · desktop 2.1.0 · device 1.0.0**
+(from nas/media/companion/desktop 2.0.0, published as build `770625b`; device was
+previewed as build `d8983f6`). See [docs/VERSIONING.md](docs/VERSIONING.md).
+
+### Platform
+- **Versioning**: `settings/versions.env` holds the platform version and one
+  semver per edition. ISOs are named `meimeios-<edition>-<version>-amd64.iso`;
+  `/etc/os-release` gains `IMAGE_VERSION`, `BUILD_ID` and GitHub URLs; new
+  `meimeios-version` command. The build-iso workflow tags releases `v<platform>`
+  (all editions) or `<edition>-v<version>` (one), never overwrites a published
+  release, and can publish drafts (`publish`, `publish_tag`).
+- **Offline wiki** (`wiki/`, Spanish): guides for every edition, app and workflow,
+  rendered to HTML into every ISO (`/usr/share/meimeios/wiki`), linked from the
+  desktop menu, Firefox bookmarks and the setup page (`:8731/wiki/`); readable on
+  GitHub in `wiki/`, and the `wiki` workflow publishes it to the repo's GitHub Wiki.
+
+### desktop 2.1.0 and device 1.0.0 (both)
+- tools chosen from BitCurator, AMIA Open Source, COPTR, IIPC and Archive Team
+  practice (hooks `0566`/`0568`, each package best-effort): siegfried, Brunnhilde,
+  bulk_extractor, disktype, dcfldd/dc3dd, xmount, GtkHash, diffoscope, Meld, GHex,
+  GParted, fsarchiver/partclone, legacy filesystems (HFS, FAT tools, UDF),
+  unar, HTTrack, warcio, FluxEngine + Greaseweazle (floppy flux imaging).
+- **default bookmarks** in toolbar folders, per edition (Firefox policy; Chromium
+  managed bookmarks on desktop): offline wiki/FMHY, Internet Archive, Wayback…
+
+### desktop 2.1.0 (archivist)
+- audio QC (Sonic Visualiser, Spek), Flacon, cyanrip, beets, Kdenlive, Calibre,
+  PDF Arranger, gThumb, lsdvd; grouped in the meimeios menu.
+- bookmarks: Música, Cine y TV, Discos y ripeo, Preservación AV, Web, Tracker Studio.
+- **Tracker Studio** ([SrJea/tracker-studio](https://github.com/SrJea/tracker-studio),
+  vendored in `apps/tracker-studio`):
+  - desktop: installed, runs offline (npm dependencies baked at build time), menu
+    entries to open it to the network with a password (starts at login) and back.
+  - media: container in the media stack (`:4747`), on by default, password from
+    the setup page; without local Whisper in low-memory mode.
+  - companion: optional, off by default; *Conectar → Tracker Studio* links to the
+    one on a desktop or media server (manual address or LAN search).
+  - nas: not included.
+  - **Jellyfin library** (its spec 5.10, implemented here): *Exportar → Biblioteca
+    para Jellyfin* writes tagged copies with embedded lyrics, `.lrc` and era covers
+    to `Artist/Era [Section]/` incrementally (manifest; never touches files it
+    didn't create), then creates the Jellyfin music library if missing and
+    refreshes it. On the server the setup page wires the folder
+    (`/DATA/Media/Tracker-Studio`), Jellyfin URL, API key and path.
+
+### device 1.0.0
 - **New `device` desktop edition** (`./build.sh device`): a software & device
   preservation workstation (XFCE), separate from the media `desktop`/archivist one.
   - build system: desktop now has variants carried in the same slot —
@@ -21,22 +69,18 @@
   - offline mirror of the Purpleproject guide, like the FMHY mirror.
   - not integrated: RootMe (Windows-only `.exe`) and 3uTools (Windows-only); the
     FOSS Linux equivalents ship instead. See `docs/APPS.md`.
+- more tools: installer/disc-image extractors (innoextract, unshield,
+  cabextract, msitools, ccd2iso/mdf2iso/nrg2iso/iat), firmware & hardware
+  (flashrom, binwalk, PulseView/sigrok, Android sparse/boot images), inspection
+  (radare2, gdb, strace, jadx), emulators (DOSBox, ScummVM, MAME, Hatari, FS-UAE);
+  "Software & emulation" menu; optional Flathub set (86Box, DOSBox Staging,
+  RetroArch, Bottles, ImHex, Ghidra, LocalSend).
+- bookmarks: iOS, Android, Forense, Emulación y VMs, Preservación de software.
 
-- **Tracker Studio** ([SrJea/tracker-studio](https://github.com/SrJea/tracker-studio),
-  vendored in `apps/tracker-studio`):
-  - desktop: installed, runs offline (npm dependencies baked at build time), menu
-    entries to open it to the network with a password (starts at login) and back.
-  - media: container in the media stack (`:4747`), on by default, password from
-    the setup page; without local Whisper in low-memory mode.
-  - companion: optional, off by default; *Conectar → Tracker Studio* links to the
-    one on a desktop or media server (manual address or LAN search).
-  - nas: not included.
-  - **Jellyfin library** (its spec 5.10, implemented here): *Exportar → Biblioteca
-    para Jellyfin* writes tagged copies with embedded lyrics, `.lrc` and era covers
-    to `Artist/Era [Section]/` incrementally (manifest; never touches files it
-    didn't create), then creates the Jellyfin music library if missing and
-    refreshes it. On the server the setup page wires the folder
-    (`/DATA/Media/Tracker-Studio`), Jellyfin URL, API key and path.
+### media 2.1.0, companion 2.1.0, nas 2.1.0
+- media: Tracker Studio in the stack + Jellyfin library wiring (see above).
+- companion: *Conectar → Tracker Studio* (remote instance, LAN search).
+- all three: offline wiki at `:8731/wiki/`, `meimeios-version`, versioned ISOs.
 
 ## 2.0.0 — “Birthday girl”
 

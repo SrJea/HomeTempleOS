@@ -317,7 +317,7 @@ async function pollJob() {
 }
 $("#jobClose").addEventListener("click", () => { $("#job").hidden = true; });
 
-$("#tabs").addEventListener("click", (e) => switchTab(e.target.dataset.tab));
+$("#tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) switchTab(e.target.dataset.tab); });
 $("#pwWarn").addEventListener("click", (e) => e.target.dataset.tab && switchTab(e.target.dataset.tab));
 function switchTab(t) {
   if (!t) return;
