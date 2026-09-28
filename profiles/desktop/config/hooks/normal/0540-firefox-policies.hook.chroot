@@ -47,6 +47,9 @@ archivist = [
     ("Web", "FetchV", "https://fetchv.net/es"),
     ("Web", "ReplayWeb.page (ver WARC/WACZ)", "https://replayweb.page"),
     ("Web", "yt-dlp: sitios soportados", "https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md"),
+    ("Jellyfin", "Guía de Jellyfin (offline)", "file:///opt/meimeios/jellyfindocs/index.html"),
+    ("Jellyfin", "Guía de Jellyfin (online)", "https://jellyfindocs.netlify.app/#intro"),
+    ("Jellyfin", "Documentación oficial de Jellyfin", "https://jellyfin.org/docs/"),
     ("meimeios", "Tracker Studio", "http://localhost:4747"),
 ]
 device = [

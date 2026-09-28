@@ -33,6 +33,12 @@ momento; `command -v <nombre>` te dice si está).
 | Web | yt-dlp, wget (WARC), HTTrack | [Flujos → web](Flujos-de-preservacion.md#sitios-web) |
 | Integridad | hashdeep, bagit, GtkHash | [Flujos → integridad](Flujos-de-preservacion.md#integridad-y-copias) |
 
+## Guía de Jellyfin
+
+*meimeios → Guía de Jellyfin* abre la copia offline de
+[jellyfindocs](https://jellyfindocs.netlify.app/#intro), la guía de Jellyfin de SrJea;
+también está en la carpeta *Jellyfin* de los marcadores.
+
 ## Descifrado de DVD/BD
 
 No viene activado. `sudo meimeios-setup` → *DVD/BD decryption* compila libdvdcss

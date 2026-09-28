@@ -39,6 +39,14 @@ Jellyfin lo muestra.
 La contraseña temporal de qBittorrent (usuario `admin`) aparece en *Conectar*;
 cámbiala en su web.
 
+## Guía de Jellyfin
+
+Para todo lo que es Jellyfin en sí (bibliotecas, usuarios, clientes, transcodificación…)
+está la **Guía de Jellyfin** de SrJea ([jellyfindocs](https://jellyfindocs.netlify.app/#intro)).
+Viene copiada dentro del servidor y se abre sin internet en
+`http://<ip>:8731/jellyfin-docs/` (enlace *Guía de Jellyfin* arriba a la derecha de la
+página de configuración).
+
 ## Carpetas
 
 ```

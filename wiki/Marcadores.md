@@ -17,6 +17,7 @@ meimeios Wiki (offline) · FMHY (offline) · Internet Archive · Wayback Machine
 | Discos y ripeo | Redump, AccurateRip, Hydrogenaudio Wiki, whipper, MakeMKV (foro) |
 | Preservación AV | ffmprovisr, AMIA Open Source, MediaArea, formatos de la Library of Congress, NDSA Levels, COPTR, PRONOM |
 | Web | FetchV, ReplayWeb.page, sitios soportados por yt-dlp |
+| Jellyfin | Guía de Jellyfin (offline y online), documentación oficial de Jellyfin |
 | meimeios | Tracker Studio (`http://localhost:4747`) |
 
 ## Device

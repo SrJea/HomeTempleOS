@@ -24,6 +24,7 @@ La misma wiki viene **dentro de cada ISO** y funciona sin internet:
 |---|---|
 | [Página de configuración (:8731)](Servidor-configuracion.md) | apps, desplegar, ajustes, contraseña |
 | [Edición media](Servidor-media.md) | Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent, Jellyseerr… |
+| [Guía de Jellyfin](https://jellyfindocs.netlify.app/#intro) | guía de SrJea, también offline en cada servidor (`:8731/jellyfin-docs/`) y en desktop |
 | [IPTV](IPTV.md) | Dispatcharr, listas públicas, meowtv |
 | [Edición NAS](Servidor-nas.md) | Immich, Samba, Syncthing, Duplicati, File Browser, Scrutiny |
 | [Edición companion](Companion.md) | equipo pequeño que ayuda a un Jellyfin remoto |

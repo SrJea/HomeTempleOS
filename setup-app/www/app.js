@@ -147,9 +147,11 @@ function renderConnect() {
   // a Jellyfin on another machine can't use "localhost": give it the LAN IP
   const host = /^(localhost|127\.|\[?::1\]?$)/.test(location.hostname) && S.ip ? S.ip : location.hostname;
   const jf = S.settings.jellyfin_url;
-  $("#jfHint").innerHTML = jf
+  $("#jfHint").innerHTML = (jf
     ? `Jellyfin: <code>${esc(jf)}</code> ${S.jellyfin_api_key_set ? "(con API key)" : "— falta la API key en Ajustes"}.`
-    : (app("jellyfin").enabled ? "" : "Sin Jellyfin configurado: ponlo en Ajustes para que se refresque solo tras cada descarga.");
+    : (app("jellyfin").enabled ? "" : "Sin Jellyfin configurado: ponlo en Ajustes para que se refresque solo tras cada descarga.")) +
+    (S.docs && S.docs.jellyfin ? ` <a href="/jellyfin-docs/" target="_blank" rel="noopener">Guía de Jellyfin (offline)</a>` : "");
+  $("#jfDocsLink").hidden = !(S.docs && S.docs.jellyfin);
   const d = app("dispatcharr"), m = app("meowtv");
   $("#iptvCard").hidden = !d.enabled && !m.enabled;
   $("#iptvHint").innerHTML = d.enabled

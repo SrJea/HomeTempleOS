@@ -94,6 +94,7 @@
 
     <Include>
       <Filename>meimeios-wiki.desktop</Filename>
+      <Filename>meimeios-jellyfin-docs.desktop</Filename>
     </Include>
 
     <Menu>

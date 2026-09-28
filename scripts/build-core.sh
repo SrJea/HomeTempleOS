@@ -136,7 +136,7 @@ if [ "$FLAVOR" = desktop ] && [ "$MEIMEIOS_STACK" = device ]; then
     for b in meimeios-m3u-editor meimeios-tracker-studio meimeios-mediainfo-report meimeios-scene-rename; do
         rm -f "$CFG/includes.chroot/usr/local/bin/$b"
     done
-    for d in meimeios-m3u-editor meimeios-iptv-player \
+    for d in meimeios-m3u-editor meimeios-iptv-player meimeios-jellyfin-docs \
              meimeios-tracker-studio meimeios-tracker-studio-red meimeios-tracker-studio-local; do
         rm -f "$CFG/includes.chroot/usr/share/applications/$d.desktop"
     done
@@ -190,8 +190,16 @@ if [ "$FLAVOR" = desktop ] && [ "$MEIMEIOS_STACK" = device ]; then
         rsync -a --exclude .git --exclude capturas --exclude '*.exe' --exclude '*.bat' "$REPO_DIR/apps/skankphone-qemu-ios/" \
               "$APPS_DIR/skankphone-qemu-ios/"
     # offline mirror of the Purpleproject guide (best-effort, like the FMHY mirror)
-    "$REPO_DIR/profiles/desktop-device/build-purpleproject.sh" "$WORK/config" \
-        || echo "!! purpleproject mirror failed (non-fatal; a placeholder ships instead)"
+    "$REPO_DIR/scripts/mirror-site.sh" "$MEIMEIOS_PURPLEPROJECT_URL" \
+        "$WORK/config/includes.chroot/opt/meimeios/purpleproject" purpleproject "Purpleproject" \
+        || echo "!! purpleproject mirror failed (non-fatal)"
+fi
+# offline copy of SrJea's Jellyfin guide (jellyfindocs): every server edition
+# and the archivist desktop (the device edition has no Jellyfin)
+if [ "$FLAVOR" = server ] || [ "$MEIMEIOS_STACK" = archivist ]; then
+    "$REPO_DIR/scripts/mirror-site.sh" "$MEIMEIOS_JELLYFIN_DOCS_URL" \
+        "$WORK/config/includes.chroot/opt/meimeios/jellyfindocs" jellyfindocs "Guía de Jellyfin" \
+        || echo "!! jellyfindocs mirror failed (non-fatal)"
 fi
 if [ "$FLAVOR" = server ]; then
     OPT="$WORK/config/includes.chroot/opt/meimeios"

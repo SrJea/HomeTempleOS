@@ -51,9 +51,14 @@ Puertos por defecto:
 
 Los cambios se aplican al volver a desplegar la pila.
 
-## Wiki
+## Wiki y guía de Jellyfin
 
-Esta misma wiki está en `http://<ip>:8731/wiki/` sin necesidad de internet.
+Sin necesidad de internet ni de iniciar sesión:
+
+- esta wiki: `http://<ip>:8731/wiki/`
+- la Guía de Jellyfin (jellyfindocs, de SrJea): `http://<ip>:8731/jellyfin-docs/`
+
+Los dos enlaces están arriba a la derecha de la página.
 
 ## Archivos que escribe
 

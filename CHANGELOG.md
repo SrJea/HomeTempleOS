@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Guía de Jellyfin** ([jellyfindocs](https://jellyfindocs.netlify.app/#intro), by SrJea)
+  mirrored offline at build time into every server edition and the desktop
+  (`/opt/meimeios/jellyfindocs`): setup page `:8731/jellyfin-docs/` (+ link in the
+  tab bar and the auto-connect card), desktop menu entry, *Jellyfin* bookmark folder,
+  wiki pages. `scripts/mirror-site.sh` is the shared mirror helper (Purpleproject
+  uses it too; it no longer treats one missing asset as a failed mirror).
+
 ## Platform 2.1.0 — 2026-09-28
 
 Editions: **nas 2.1.0 · media 2.1.0 · companion 2.1.0 · desktop 2.1.0 · device 1.0.0**

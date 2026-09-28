@@ -35,8 +35,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ETC = os.environ.get("MEIMEIOS_ETC", "/etc/meimeios")
 STACKS_DIR = os.environ.get("MEIMEIOS_STACKS", "/opt/meimeios/stacks")
-# offline wiki rendered at image build time (wiki/build-wiki.py), served at /wiki/
+# offline docs baked into the image, served without login:
+#   /wiki/           meimeios wiki (wiki/build-wiki.py)
+#   /jellyfin-docs/  SrJea's Jellyfin guide (jellyfindocs, scripts/mirror-site.sh)
 WIKI = os.environ.get("MEIMEIOS_WIKI", "/usr/share/meimeios/wiki")
+JELLYFIN_DOCS = os.environ.get("MEIMEIOS_JELLYFIN_DOCS", "/opt/meimeios/jellyfindocs")
+DOC_MOUNTS = {"/wiki/": WIKI, "/jellyfin-docs/": JELLYFIN_DOCS}
 WWW = os.environ.get("MEIMEIOS_SETUP_WWW", os.path.join(os.path.dirname(os.path.abspath(__file__)), "www"))
 PORT = int(os.environ.get("MEIMEIOS_SETUP_PORT", "8731"))
 SMB_CONF = os.environ.get("MEIMEIOS_SMB_CONF", "/etc/samba/smb.conf")
@@ -518,6 +522,7 @@ def state():
         "telegram": {"configured": bool(s["telegram_token"]), "chats": len(s["telegram_chats"]),
                      "pair_code": s["telegram_pair_code"], **BOT.info},
         "iptv_lists": {k: {"name": v["name"], "desc": v["desc"], "m3u": v["m3u"]} for k, v in IPTV_LISTS.items()},
+        "docs": {"jellyfin": os.path.isfile(os.path.join(JELLYFIN_DOCS, "index.html"))},
         "tracker": {"available": "tracker-studio" in APP_BY_ID, "password": s["tracker_password"],
                     "remote_url": s["tracker_remote_url"]},
         "job": {k: JOB[k] for k in ("running", "name", "ok")},
@@ -1201,7 +1206,10 @@ def check_token(tok):
 # http
 # --------------------------------------------------------------------------
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript",
-        ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".jpg": "image/jpeg"}
+        ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".json": "application/json",
+        ".txt": "text/plain; charset=utf-8", ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf",
+        ".mjs": "application/javascript", ".map": "application/json"}
 
 
 # --------------------------------------------------------------------------
@@ -1289,17 +1297,21 @@ class Handler(BaseHTTPRequestHandler):
             if not self.authed():
                 return self.send_json({"auth": False}, 401)
             return self.send_json({**{k: JOB[k] for k in ("running", "name", "ok")}, "log": JOB["log"]})
-        if path == "/wiki":
+        if path + "/" in DOC_MOUNTS:
             self.send_response(301)
-            self.send_header("Location", "/wiki/")
+            self.send_header("Location", path + "/")
             self.end_headers()
             return
         if path == "/":
             path = "/index.html"
         f = os.path.normpath(os.path.join(WWW, path.lstrip("/")))
-        if path.startswith("/wiki/"):   # public docs, no login needed
-            f = os.path.normpath(os.path.join(WIKI, path[len("/wiki/"):] or "index.html"))
-            if not f.startswith(os.path.normpath(WIKI) + os.sep):
+        mount = next((m for m in DOC_MOUNTS if path.startswith(m)), None)
+        if mount:   # public docs, no login needed
+            root = os.path.normpath(DOC_MOUNTS[mount])
+            f = os.path.normpath(os.path.join(root, urllib.parse.unquote(path[len(mount):]) or "index.html"))
+            if os.path.isdir(f):
+                f = os.path.join(f, "index.html")
+            if not f.startswith(root + os.sep):
                 f = ""
         elif path in ("/logo.png", "/favicon.png") and not os.path.isfile(f):
             f = "/usr/share/meimeios" + path     # written by branding/build-assets.sh

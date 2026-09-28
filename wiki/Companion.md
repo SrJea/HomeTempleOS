@@ -25,6 +25,8 @@ El Jellyfin remoto tiene que **ver** las carpetas `/DATA/Media` de este equipo:
 - monta aquí la carpeta de medios del servidor Jellyfin y apunta *Carpeta de
   datos* a ella.
 
+Para configurar el propio Jellyfin: *Guía de Jellyfin* en `http://<ip>:8731/jellyfin-docs/`.
+
 ## Tracker Studio remoto
 
 **Conectar → Tracker Studio**: escribe la dirección del equipo que lo tiene
