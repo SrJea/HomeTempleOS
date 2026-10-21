@@ -7,6 +7,17 @@
 - Desactiva *Secure Boot* en la BIOS.
 - Graba el USB en modo imagen (DD) o con Ventoy.
 
+## El instalador falla con "Package 'grub-pc' has no installation candidate"
+
+Pasaba en las ISOs de escritorio 2.0.0: el instalador (Calamares) intentaba
+descargar GRUB, no lo encontraba y fallaba con
+`/etc/default/grub: No such file or directory`. Desde desktop 2.1.0 y device
+1.0.0 los paquetes de GRUB (BIOS y UEFI) van dentro de la ISO y la instalación
+funciona sin red.
+
+Con una ISO 2.0.0 la solución es usar una ISO más nueva. Mientras tanto, la
+sesión live funciona igual desde el USB.
+
 ## No encuentro la IP del servidor
 
 En la consola del servidor inicia sesión (`archivist` / `live` en modo live) y

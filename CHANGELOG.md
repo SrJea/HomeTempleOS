@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **fix (desktop, device): the Calamares install failed offline** with
+  "Package 'grub-pc' has no installation candidate" (then `/etc/default/grub`
+  and `update-grub` missing). Debian's `bootloader-config` apt-installs GRUB
+  into the new system; the BIOS and UEFI package sets are now cached in the
+  image at build time (hook `0580`) and `meimeios-bootloader-config` installs
+  from them, using the network only as a fallback.
 - **website** (GitHub Pages): `site/build-site.py` builds a landing page
   (editions, versions, downloads) plus the wiki at `/wiki/` and the Jellyfin guide
   at `/jellyfin/` (web mode: links to the web wiki); the `pages` workflow pushes it
