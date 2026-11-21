@@ -3,13 +3,13 @@
 ## Qué versión tengo
 
 ```bash
-meimeios-version
+hometempleos-version
 ```
 
 ```
-meimeios 2.1.0 (birthday-girl)
-  edition:  server-media
-  platform: 2.1.0
+HomeTempleOS 3.0.0
+  edition:  server
+  platform: 3.0.0
   build:    1a2b3c4
 ```
 
@@ -22,16 +22,14 @@ Hay dos niveles, los dos con [versionado semántico](https://semver.org/lang/es/
 
 - **Plataforma**: la base común (sistema de construcción, página de
   configuración, wiki). Una release con todas las ediciones se etiqueta
-  `v<plataforma>` en GitHub, por ejemplo `v2.1.0`.
+  `v<plataforma>` en GitHub, por ejemplo `v3.0.0`.
 - **Edición**: cada ISO tiene la suya y solo sube si cambia su contenido:
 
 | Edición | Versión actual |
 |---|---|
-| nas | 2.1.0 |
-| media | 2.1.0 |
-| companion | 2.1.0 |
-| desktop | 2.1.0 |
-| device | 1.0.0 |
+| Server | 3.0.0 |
+| NAS | 3.0.0 |
+| Desktop | 3.0.0 |
 
 Qué número sube:
 
@@ -42,12 +40,19 @@ Qué número sube:
 El **build** (commit) identifica exactamente de qué código salió la ISO; no forma
 parte de la versión.
 
-## Releases antiguas
+## Historia
 
-| Release | Qué es |
+| Versión | Qué cambió |
 |---|---|
-| `meimeios-2.0.0-build-770625b` | 2.0.0 de nas, media, companion y desktop |
-| `meimeios-2.0.0-build-d8983f6` | vista previa de device (antes de la 1.0.0) |
+| **3.0.0** | el sistema pasa a llamarse **HomeTempleOS**; tres ediciones (Server, NAS y Desktop gratuita) con selector; marca nueva, escritorio tipo macOS, instalación guiada, asistente de configuración, pila Hogar (Nextcloud, Home Assistant, IA local), botón *Actualizar* |
+| 2.1.0 | versiones por edición, wiki offline, marcadores, más herramientas de preservación, guía de Jellyfin, instalación de escritorio sin internet (publicado como *meimeios*) |
+| 2.0.0 | tres ediciones de servidor, página de configuración, IPTV, bot de Telegram, Tracker Studio (publicado como *meimeios*) |
 
-Historial completo en el [CHANGELOG](https://github.com/SrJea/meimeios/blob/main/CHANGELOG.md);
-política detallada en [docs/VERSIONING.md](https://github.com/SrJea/meimeios/blob/main/docs/VERSIONING.md).
+Hasta la 2.1.0 el proyecto se llamaba **meimeios**. En la 3.0.0 cambiaron las
+rutas (`/opt/hometempleos`, `/etc/hometempleos`), los comandos
+(`hometempleos-*`) y las variables (`HOMETEMPLEOS_*`), y las cinco ediciones
+anteriores (nas, media, companion, desktop, device) se unificaron en tres; por
+eso todo subió de versión mayor.
+
+Historial completo en el [CHANGELOG](https://github.com/SrJea/HomeTempleOS/blob/main/CHANGELOG.md);
+política detallada en [docs/VERSIONING.md](https://github.com/SrJea/HomeTempleOS/blob/main/docs/VERSIONING.md).

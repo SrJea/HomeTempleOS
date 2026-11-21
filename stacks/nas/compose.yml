@@ -1,8 +1,8 @@
-# meimeios NAS stack - photos, files, sync, backups, disk health.
-# Managed by meimeios-setup (http://<host>:8731); see ../media/compose.yml
+# hometempleos NAS stack - photos, files, sync, backups, disk health.
+# Managed by hometempleos-setup (http://<host>:8731); see ../media/compose.yml
 # for how profiles/env work. Samba + NFS run on the host (not containers)
 # and are configured from the setup app too.
-name: meimeios-nas
+name: hometempleos-nas
 
 services:
   # --- Immich (photos) - mirrors upstream docker/docker-compose.yml --------
@@ -85,7 +85,7 @@ services:
     profiles: [syncthing]
     image: docker.io/syncthing/syncthing:latest
     container_name: syncthing
-    hostname: meimeios
+    hostname: hometempleos
     restart: unless-stopped
     environment:
       PUID: ${PUID:-1000}
@@ -110,7 +110,7 @@ services:
       PGID: "0"
       TZ: ${TZ:-Etc/UTC}
       SETTINGS_ENCRYPTION_KEY: ${DUPLICATI_KEY:-change-me}
-      DUPLICATI__WEBSERVICE_PASSWORD: ${DUPLICATI_PASSWORD:-meimeios}
+      DUPLICATI__WEBSERVICE_PASSWORD: ${DUPLICATI_PASSWORD:-hometempleos}
     ports: ["${DUPLICATI_PORT:-8200}:8200"]
     volumes:
       - ${APPDATA:-/DATA/AppData}/duplicati:/config
@@ -132,22 +132,22 @@ services:
       - ${APPDATA:-/DATA/AppData}/scrutiny/influxdb:/opt/scrutiny/influxdb
 
 # CasaOS reads this block to show the stack as one app on the dashboard; the
-# tile opens the setup page (meimeios-setup, :8731) where the stack is managed.
+# tile opens the setup page (hometempleos-setup, :8731) where the stack is managed.
 # Edit it from there, not from CasaOS' app settings (CasaOS doesn't know about
 # the env file / profiles and would re-create it without them).
 x-casaos:
-  author: meimeios
-  developer: meimeios
-  category: meimeios
+  author: hometempleos
+  developer: hometempleos
+  category: hometempleos
   architectures: [amd64]
   main: immich-server
-  icon: /meimeios-logo.png
+  icon: /hometempleos-logo.png
   scheme: http
   port_map: "8731"
   index: /
   title:
-    en_us: meimeios NAS
+    en_us: hometempleos NAS
   tagline:
-    en_us: "Immich, archivos, sync y copias - se configura desde meimeios setup."
+    en_us: "Immich, archivos, sync y copias - se configura desde hometempleos setup."
   description:
-    en_us: "Stack NAS de meimeios. Apps, rutas y Samba en http://<host>:8731."
+    en_us: "Stack NAS de hometempleos. Apps, rutas y Samba en http://<host>:8731."

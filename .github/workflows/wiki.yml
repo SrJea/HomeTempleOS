@@ -27,10 +27,11 @@ jobs:
           python3 - "$RUNNER_TEMP/wiki" <<'PY'
           import os, re, sys
           out = sys.argv[1]
-          order = ["README", "Ediciones", "Instalacion", "Versiones", "Servidor-configuracion",
-                   "Servidor-media", "IPTV", "Servidor-nas", "Companion", "Telegram",
-                   "Escritorio-archivist", "Escritorio-device", "Tracker-Studio", "Marcadores",
-                   "Flujos-de-preservacion", "Legal", "Problemas-frecuentes", "Compilar"]
+          order = ["README", "Primeros-pasos", "Ediciones", "Instalacion", "Asistente",
+                   "Servidor-configuracion", "Servidor-media", "IPTV", "Servidor-nas", "Hogar",
+                   "Jellyfin-en-otro-equipo", "Telegram", "Escritorio", "Escritorio-archivist", "Escritorio-device",
+                   "Tracker-Studio", "Marcadores", "Flujos-de-preservacion", "Seguridad-y-mantenimiento",
+                   "Problemas-frecuentes", "Garantia-y-soporte", "Legal", "Versiones", "Glosario", "Compilar"]
           pages = [f[:-3] for f in os.listdir("wiki") if f.endswith(".md")]
           pages = [p for p in order if p in pages] + sorted(p for p in pages if p not in order)
           titles = {}
@@ -46,7 +47,7 @@ jobs:
           side = ["**[Inicio](Home)**", ""] + [f"- [{titles[p]}]({p})" for p in pages if p != "README"]
           open(os.path.join(out, "_Sidebar.md"), "w", encoding="utf-8").write("\n".join(side) + "\n")
           open(os.path.join(out, "_Footer.md"), "w", encoding="utf-8").write(
-              "Wiki de meimeios · la misma wiki viene offline en cada ISO · fuente: `wiki/` del repositorio\n")
+              "Wiki de HomeTempleOS · la misma wiki viene offline en cada ISO · fuente: `wiki/` del repositorio\n")
           print(len(pages), "pages")
           PY
 

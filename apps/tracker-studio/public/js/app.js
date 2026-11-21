@@ -1404,7 +1404,7 @@
           <div class="field"><label>Nombre de la biblioteca</label><input class="input" name="jellyfinLibrary"></div>
           <div class="field"><label>&nbsp;</label><div class="row-flex"><button class="btn sm" data-a="jftest">Probar conexión</button><span class="hint" data-jf style="margin:0"></span></div></div>
         </div>
-        ${sys.library.libraryDir || sys.library.jellyfinUrl ? '<p class="hint">Los campos vacíos usan los valores que puso el servidor (meimeios).</p>' : ''}
+        ${sys.library.libraryDir || sys.library.jellyfinUrl ? '<p class="hint">Los campos vacíos usan los valores que puso el servidor (HomeTempleOS).</p>' : ''}
 
         <div class="section-title">Compartir</div>
         <div class="field"><label>catbox.moe userhash (opcional, para ver tus subidas en tu cuenta)</label><input class="input mono" name="catboxUserhash"></div>

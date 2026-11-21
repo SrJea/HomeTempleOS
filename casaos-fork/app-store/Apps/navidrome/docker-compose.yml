@@ -15,8 +15,8 @@ services:
 x-casaos:
   architectures: [amd64, arm64]
   main: navidrome
-  author: meimeios
-  category: meimeios
+  author: HomeTempleOS
+  category: hometempleos
   developer: deluan
   icon: https://raw.githubusercontent.com/navidrome/navidrome/master/resources/logo-192x192.png
   port_map: "8583"

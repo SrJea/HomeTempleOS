@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Android Toolkit
+Comment=GUI de adb para depurar/debloat Android, Fire TV, Google TV
+Exec=hometempleos-android-toolkit
+TryExec=hometempleos-android-toolkit
+Icon=phone
+Terminal=false
+Categories=System;Utility;hometempleos;

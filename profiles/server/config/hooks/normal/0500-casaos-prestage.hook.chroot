@@ -1,21 +1,21 @@
 #!/bin/sh
 set -e
-echo "P: meimeios: prestage CasaOS fork + setup page"
+echo "P: hometempleos: prestage CasaOS fork + setup page"
 
 # scripts land here via build-core.sh (rsync of casaos-fork/, stacks/, setup-app/)
-for d in /opt/meimeios/casaos /opt/meimeios/setup; do
+for d in /opt/hometempleos/casaos /opt/hometempleos/setup; do
     [ -d "$d" ] && find "$d" -maxdepth 1 -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 done
-[ -f /opt/meimeios/setup/meimeios-setup.py ] && chmod +x /opt/meimeios/setup/meimeios-setup.py
+[ -f /opt/hometempleos/setup/hometempleos-setup.py ] && chmod +x /opt/hometempleos/setup/hometempleos-setup.py
 
 # brand assets for rebrand.sh and the setup page (also written by build-assets.sh)
-mkdir -p /opt/meimeios/casaos-brand
+mkdir -p /opt/hometempleos/casaos-brand
 for f in logo.png favicon.png; do
-    [ -f /usr/share/meimeios/$f ] && cp -f /usr/share/meimeios/$f /opt/meimeios/casaos-brand/$f || true
+    [ -f /usr/share/hometempleos/$f ] && cp -f /usr/share/hometempleos/$f /opt/hometempleos/casaos-brand/$f || true
 done
 
 # docker data + stack settings
-mkdir -p /DATA /etc/meimeios/stacks
+mkdir -p /DATA /etc/hometempleos/stacks
 
-systemctl enable meimeios-casaos-firstboot.service 2>/dev/null || true
-systemctl enable meimeios-setup.service 2>/dev/null || true
+systemctl enable hometempleos-casaos-firstboot.service 2>/dev/null || true
+systemctl enable hometempleos-setup.service 2>/dev/null || true

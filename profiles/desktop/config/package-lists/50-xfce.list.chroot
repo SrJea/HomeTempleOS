@@ -1,4 +1,4 @@
-# meimeios desktop - Xorg + XFCE 4.20 + session plumbing
+# hometempleos desktop - Xorg + XFCE 4.20 + session plumbing
 xorg
 xserver-xorg-video-all
 xserver-xorg-input-all
@@ -36,7 +36,6 @@ fonts-dejavu
 fonts-noto
 fonts-noto-color-emoji
 fonts-ibm-plex
-fonts-comic-neue
 papirus-icon-theme
 greybird-gtk-theme
 # system installer

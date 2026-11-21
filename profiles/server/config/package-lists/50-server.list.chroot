@@ -1,4 +1,4 @@
-# meimeios server (headless) - containers, shares, web admin
+# hometempleos server (headless) - containers, shares, web admin
 # container stack (CasaOS fork uses the system Docker)
 # docker-cli is only a Recommends of docker.io, and --apt-recommends is
 # false here - without it there's no `docker` binary on PATH at all.
@@ -12,7 +12,7 @@ unzip
 udevil
 mergerfs
 net-tools
-# setup page (meimeios-setup, stdlib only)
+# setup page (hometempleos-setup, stdlib only)
 python3
 # network shares
 samba

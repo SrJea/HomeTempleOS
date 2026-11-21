@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>meimeios setup</title>
+<title>HomeTempleOS setup</title>
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -11,7 +11,7 @@
 <div id="login" class="login" hidden>
   <form id="loginForm" class="card login-card">
     <img src="logo.png" alt="" class="login-logo" onerror="this.remove()">
-    <h1>meimeios</h1>
+    <h1>HomeTempleOS</h1>
     <p class="muted">Contraseña de administración<br><small>(por defecto: <code>live</code>)</small></p>
     <input type="password" id="loginPw" autocomplete="current-password" autofocus>
     <button class="btn primary" type="submit">Entrar</button>
@@ -24,7 +24,7 @@
     <div class="brand">
       <img src="logo.png" alt="" onerror="this.remove()">
       <div>
-        <h1>meimeios <span id="ver" class="ver"></span></h1>
+        <h1>HomeTempleOS <span id="ver" class="ver"></span></h1>
         <p class="muted" id="sub">configuración del servidor</p>
       </div>
     </div>
@@ -79,7 +79,7 @@
         <div id="tsRemote" hidden>
           <p class="muted">Usa el Tracker Studio de tu escritorio o de tu servidor desde aquí. En el escritorio, ábrelo a la red:
             menú → <i>Tag &amp; Library</i> → <i>Tracker Studio: abrir a la red</i>
-            (o <code>meimeios-tracker-studio red</code>). Un servidor media ya lo tiene abierto con contraseña.</p>
+            (o <code>hometempleos-tracker-studio red</code>). Un servidor media ya lo tiene abierto con contraseña.</p>
           <form id="tsForm" class="grid2">
             <label>Dirección del equipo<input name="url" placeholder="http://192.168.1.30:4747" autocomplete="off"></label>
             <div class="stack-actions">
@@ -173,6 +173,22 @@
     <pre id="jobLog"></pre>
   </aside>
 </div>
+<!-- first-run assistant (wizard.js): welcome, password, goals, install, done -->
+<div id="wizard" class="wizard" hidden>
+  <div class="wiz-card" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
+    <div class="wiz-body" id="wizBody"></div>
+    <div class="wiz-foot">
+      <div class="wiz-dots" id="wizDots"></div>
+      <div class="wiz-actions">
+        <button class="btn link" id="wizSkip" type="button">Configurar a mano</button>
+        <button class="btn" id="wizBack" type="button">Atrás</button>
+        <button class="btn primary" id="wizNext" type="button">Continuar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="app.js"></script>
+<script src="wizard.js"></script>
 </body>
 </html>

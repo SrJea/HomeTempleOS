@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=hometempleos Wiki
+Name[es]=Wiki de HomeTempleOS
+Comment=Offline guide to every HomeTempleOS edition, app and workflow
+Comment[es]=Guía offline de las ediciones, apps y flujos de HomeTempleOS
+Exec=xdg-open /usr/share/hometempleos/wiki/index.html
+Icon=/usr/share/hometempleos/logo-128.png
+Categories=Documentation;hometempleos;
+Keywords=wiki;help;ayuda;guide;docs;

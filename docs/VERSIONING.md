@@ -1,14 +1,19 @@
 # Versioning
 
-meimeios uses [Semantic Versioning](https://semver.org/) at two levels. The single
+HomeTempleOS uses [Semantic Versioning](https://semver.org/) at two levels. The single
 source of truth is [`settings/versions.env`](../settings/versions.env).
 
 ## Platform version
 
 The shared base every edition is built from: build system, setup page, branding,
 docs and wiki. A release containing **every** edition is tagged `v<platform>` on
-GitHub (for example `v2.1.0`). The codename (`birthday-girl`) belongs to the
-platform's major line.
+GitHub (for example `v3.0.0`). An optional codename (`HOMETEMPLEOS_CODENAME`,
+empty since 3.0.0) is shown next to the version when set.
+
+3.0.0 is the rename from *meimeios* to **HomeTempleOS**: paths (`/opt/hometempleos`,
+`/etc/hometempleos`), commands (`hometempleos-*`) and variables (`HOMETEMPLEOS_*`)
+changed and the five editions (nas, media, companion, desktop, device) became
+three (server, nas, desktop), so everything took a major bump.
 
 ## Edition versions
 
@@ -16,14 +21,12 @@ Each ISO has its own version, because the editions change at different speeds:
 
 | Edition | Variable | ISO name |
 |---|---|---|
-| nas | `MEIMEIOS_VERSION_NAS` | `meimeios-server-nas-<v>-amd64.iso` |
-| media | `MEIMEIOS_VERSION_MEDIA` | `meimeios-server-media-<v>-amd64.iso` |
-| companion | `MEIMEIOS_VERSION_COMPANION` | `meimeios-server-companion-<v>-amd64.iso` |
-| desktop (archivist) | `MEIMEIOS_VERSION_DESKTOP` | `meimeios-desktop-xfce-<v>-amd64.iso` |
-| device | `MEIMEIOS_VERSION_DEVICE` | `meimeios-desktop-device-<v>-amd64.iso` |
+| server | `HOMETEMPLEOS_VERSION_SERVER` | `hometempleos-server-<v>-amd64.iso` |
+| nas | `HOMETEMPLEOS_VERSION_NAS` | `hometempleos-nas-<v>-amd64.iso` |
+| desktop | `HOMETEMPLEOS_VERSION_DESKTOP` | `hometempleos-desktop-<v>-amd64.iso` |
 
 The installed system reports it in `/etc/os-release` (`VERSION_ID`,
-`IMAGE_VERSION`, `BUILD_ID`), `/etc/meimeios/build.env` and `meimeios-version`.
+`IMAGE_VERSION`, `BUILD_ID`), `/etc/hometempleos/build.env` and `hometempleos-version`.
 
 ### When to bump
 
@@ -40,7 +43,7 @@ platform version, plus each edition whose image actually changes because of it.
 
 ## Builds and tags
 
-- Every image carries a **build id** (`MEIMEIOS_BUILD`): the short commit, with
+- Every image carries a **build id** (`HOMETEMPLEOS_BUILD`): the short commit, with
   `-dirty` if the tree had uncommitted changes. It is not part of the version.
 - `build-iso` workflow tags:
   - all editions → `v<platform>`
@@ -48,7 +51,7 @@ platform version, plus each edition whose image actually changes because of it.
   - a subset → `v<platform>-partial.<build>`
   - if that tag is already a **published** release, the run gets
     `-build.<build>` appended instead of overwriting it.
-- One-off local override: `MEIMEIOS_VERSION=2.1.1-rc1 ./build.sh nas`.
+- One-off local override: `HOMETEMPLEOS_VERSION=2.1.1-rc1 ./build.sh nas`.
 
 ## Release checklist
 
@@ -59,5 +62,5 @@ platform version, plus each edition whose image actually changes because of it.
 ## History
 
 Builds published before this scheme are named after their commit:
-`meimeios-2.0.0-build-770625b` is **2.0.0** of nas/media/companion/desktop, and
-`meimeios-2.0.0-build-d8983f6` was a **preview of device** (pre-1.0.0).
+`hometempleos-2.0.0-build-770625b` is **2.0.0** of nas/media/companion/desktop, and
+`hometempleos-2.0.0-build-d8983f6` was a **preview of device** (pre-1.0.0).

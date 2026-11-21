@@ -1,6 +1,6 @@
 # IPTV
 
-## Dispatcharr (servidor media / companion)
+## Dispatcharr (edición Server)
 
 Dispatcharr (puerto 9191) gestiona listas M3U y guías EPG y las sirve a Jellyfin
 como si fueran canales de TV.
@@ -34,5 +34,5 @@ en *Apps* y luego marca "Cámaras de comederos de gatos" en *Conectar → IPTV*.
 
 ## En el escritorio
 
-En la edición desktop hay **M3U Editor** e **IPTV Player** (menú *meimeios →
+En la edición desktop hay **M3U Editor** e **IPTV Player** (menú *HomeTempleOS →
 Play & Inspect*): editar, unir, comprobar y ordenar listas M3U, y ver canales.

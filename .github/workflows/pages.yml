@@ -1,4 +1,5 @@
-# Build the website (landing + wiki + Jellyfin guide, see site/build-site.py)
+# Build the website (landing + wiki (MkDocs Material) + Jellyfin guide +
+# booklet, see site/build-site.py)
 # and push it to the gh-pages branch. To publish it, once:
 #   Settings -> Pages -> Build and deployment -> Deploy from a branch -> gh-pages / (root)
 # The site is then at https://<owner>.github.io/<repo>/
@@ -11,8 +12,9 @@ on:
       - "wiki/**"
       - "site/**"
       - "apps/jellyfindocs/**"
-      - "apps/jellyfindocs-meimeios/**"
-      - "branding/src/boot-logo.png"
+      - "apps/jellyfindocs-hometempleos/**"
+      - "branding/src/**"
+      - "docs/booklet/**"
       - "settings/versions.env"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -30,7 +32,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: tools
+        run: pip install --quiet mkdocs-material
+
       - name: build site
+        env:
+          NO_MKDOCS_2_WARNING: "1"
         run: python3 site/build-site.py "$RUNNER_TEMP/site"
 
       - name: push to gh-pages

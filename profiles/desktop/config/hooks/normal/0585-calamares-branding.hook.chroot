@@ -1,0 +1,59 @@
+#!/bin/sh
+# A friendlier installer: HomeTempleOS branding + slideshow on top of
+# calamares-settings-debian (its config stays valid for the Calamares version
+# Debian ships: we copy Debian's branding and only swap names, images, colours
+# and the slideshow), "erase disk" preselected, and a Spanish launcher name.
+set -u
+[ -r /etc/hometempleos/build.env ] && . /etc/hometempleos/build.env
+VER="${HOMETEMPLEOS_VERSION:-}"
+echo "P: HomeTempleOS: installer branding"
+CAL=/etc/calamares
+SRC=/usr/share/hometempleos/calamares
+[ -d "$CAL/branding/debian" ] || { echo "  - no Debian Calamares branding, skipped"; exit 0; }
+
+B="$CAL/branding/hometempleos"
+rm -rf "$B"; cp -a "$CAL/branding/debian" "$B"
+cp "$SRC"/slide*.png "$SRC/show.qml" "$B/"
+cp /usr/share/hometempleos/logo-256.png "$B/hometempleos-logo.png"
+cp /usr/share/hometempleos/logo-128.png "$B/hometempleos-icon.png"
+cp "$SRC/slide1.png" "$B/hometempleos-welcome.png"
+D="$B/branding.desc"
+setkey() {  # <key> <value>: replace "  key: ..." keeping indentation (only if present)
+    sed -i -E "s|^([[:space:]]*$1:[[:space:]]*).*$|\1$2|" "$D"
+}
+setkey componentName hometempleos
+for k in productName shortProductName bootloaderEntryName; do setkey "$k" "HomeTempleOS"; done
+setkey version "\"$VER\""
+setkey shortVersion "\"${VER%.*}\""
+setkey versionedName "\"HomeTempleOS $VER\""
+setkey shortVersionedName "\"HomeTempleOS ${VER%.*}\""
+for k in productUrl supportUrl knownIssuesUrl releaseNotesUrl; do setkey "$k" "https://github.com/SrJea/HomeTempleOS"; done
+setkey productLogo '"hometempleos-logo.png"'
+setkey productIcon '"hometempleos-icon.png"'
+setkey productWelcome '"hometempleos-welcome.png"'
+setkey slideshow '"show.qml"'
+# sidebar colours (key names differ between Calamares 3.2 and 3.3)
+for k in sidebarBackground SidebarBackground; do setkey "$k" '"#22311A"'; done
+for k in sidebarText SidebarText sidebarTextSelect SidebarTextCurrent; do setkey "$k" '"#FFFFFF"'; done
+for k in sidebarTextHighlight SidebarBackgroundCurrent; do setkey "$k" '"#4E6A3B"'; done
+
+# use it
+sed -i -E 's/^([[:space:]]*branding:[[:space:]]*).*/\1hometempleos/' "$CAL/settings.conf"
+
+# "Erase disk" preselected: one click for the usual case, other options stay
+P="$CAL/modules/partition.conf"
+if [ -f "$P" ]; then
+    if grep -qE '^[[:space:]]*initialPartitioningChoice:' "$P"; then
+        sed -i -E 's/^([[:space:]]*initialPartitioningChoice:[[:space:]]*).*/\1erase/' "$P"
+    else
+        printf '\ninitialPartitioningChoice: erase\n' >> "$P"
+    fi
+fi
+
+# launcher: "Instalar HomeTempleOS"
+for f in /usr/share/applications/*.desktop; do
+    grep -q '^Exec=.*calamares' "$f" 2>/dev/null || continue
+    sed -i -E 's/^Name(\[[^]]*\])?=.*/Name\1=Instalar HomeTempleOS/; s/^Comment(\[[^]]*\])?=.*/Comment\1=Instala HomeTempleOS en este equipo/' "$f"
+    grep -q '^Icon=' "$f" && sed -i 's/^Icon=.*/Icon=hometempleos/' "$f"
+done
+exit 0

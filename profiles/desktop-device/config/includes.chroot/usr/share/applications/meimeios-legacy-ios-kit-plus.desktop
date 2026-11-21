@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Legacy iOS Kit (Internal Plus)
-Comment=Fork Internal Plus de Legacy iOS Kit
-Exec=sh -c 'MEIMEIOS_LIK_PLUS=1 meimeios-legacy-ios-kit'
-TryExec=sh
-Icon=phone
-Terminal=false
-Categories=System;meimeios;

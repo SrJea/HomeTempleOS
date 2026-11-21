@@ -1,14 +1,14 @@
 # Aviso legal
 
-meimeios reúne herramientas legítimas de preservación. Cómo las uses es cosa
+HomeTempleOS reúne herramientas legítimas de preservación. Cómo las uses es cosa
 tuya: comprueba lo que permite la ley de tu país. Resumen de lo importante:
 
 ## Descifrado de DVD/Blu-ray
 
 libdvdcss y MakeMKV **no vienen en la ISO**: se instalan solo si los activas
-(`sudo meimeios-setup`), desde su origen. Saltarse una protección anticopia puede
+(`sudo hometempleos-setup`), desde su origen. Saltarse una protección anticopia puede
 estar restringido o prohibido en tu jurisdicción aunque el disco sea tuyo (en
-muchos países la copia privada existe, pero con límites). meimeios no incluye
+muchos países la copia privada existe, pero con límites). HomeTempleOS no incluye
 herramientas para quitar el DRM de servicios de streaming.
 
 ## Dispositivos
@@ -37,4 +37,4 @@ recopilan canales de emisión libre.
 Cada programa mantiene su licencia (la mayoría libres: GPL, MIT, BSD…). Los
 programas propietarios opcionales (MakeMKV, tinyMediaManager, apps de Flathub
 marcadas como tales) solo se instalan si los eliges. Detalles en
-[docs/LEGAL.md](https://github.com/SrJea/meimeios/blob/main/docs/LEGAL.md).
+[docs/LEGAL.md](https://github.com/SrJea/HomeTempleOS/blob/main/docs/LEGAL.md).

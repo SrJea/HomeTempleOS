@@ -47,6 +47,7 @@ async function load() {
   renderSettings();
   renderConnect();
   if (S.job.running || jobTimer) pollJob();
+  if (!S.onboarded && window.Wizard && !Wizard.seen) Wizard.open();
 }
 
 function renderStacks() {
@@ -60,6 +61,7 @@ function renderStacks() {
           <p class="muted">${esc(S.stacks[st].desc)}</p></div>
         <div class="stack-actions">
           <button class="btn primary" data-deploy="${st}">Guardar y desplegar</button>
+          <button class="btn" data-update="${st}" title="Descarga las versiones nuevas de las apps activadas y las reinicia">Actualizar</button>
           <button class="btn" data-stop="${st}">Parar todo</button>
         </div>
       </div>
@@ -101,6 +103,9 @@ $("#stacks").addEventListener("click", async (e) => {
       await call("/api/settings", { enabled: enabledMap() });
       dirty = false;
       await startJob("/api/deploy", { stack: d.deploy });
+    } else if (d.update) {
+      if (!confirm("¿Buscar y aplicar versiones nuevas de las apps activadas? Se reiniciarán un momento; tus datos se conservan.")) return;
+      await startJob("/api/update", { stack: d.update });
     } else if (d.stop) {
       if (!confirm("¿Parar todos los contenedores de este stack? Los datos no se borran.")) return;
       await startJob("/api/stop", { stack: d.stop });
@@ -221,9 +226,10 @@ $("#listsForm").addEventListener("submit", async (e) => {
   } catch (err) { if (err.message !== "auth") alert(err.message); }
 });
 
-// Tracker Studio: the one on this box (media), or a remote one (companion)
+// Tracker Studio: the one on this box, or a remote one (when Jellyfin lives on
+// another machine this box is a helper and usually links to that one)
 function renderTracker(host, t, app) {
-  const ts = S.tracker, remote = S.edition === "companion";
+  const ts = S.tracker, remote = !!S.settings.jellyfin_url && !t.enabled;
   $("#tsCard").hidden = !ts.available && !remote;
   $("#tsLocal").innerHTML = t.enabled
     ? `En este equipo: <a href="http://${esc(host)}:${t.port}/" target="_blank" rel="noopener">http://${esc(host)}:${t.port}</a>
@@ -313,7 +319,7 @@ async function pollJob() {
   const pre = $("#jobLog"), atBottom = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 20;
   pre.textContent = j.log.join("\n");
   if (atBottom) pre.scrollTop = pre.scrollHeight;
-  $$("[data-deploy],[data-stop],#wireBtn").forEach((b) => (b.disabled = j.running));
+  $$("[data-deploy],[data-update],[data-stop],#wireBtn").forEach((b) => (b.disabled = j.running));
   if (j.running) jobTimer = setTimeout(pollJob, 1200);
   else { jobTimer = null; load(); }
 }

@@ -1,0 +1,23 @@
+# hometempleos device edition - disk imaging & forensics (kept from the archivist
+# edition) + consented mobile forensics helpers + backup/preservation.
+# --- disk imaging & forensics ---
+guymager
+gsmartcontrol
+sleuthkit
+ewf-tools
+gnome-disk-utility
+# (optical/DVD + testdisk/foremost/safecopy CLI come from the shared
+#  preservation core, profiles/common/20-preservation)
+# --- backup / dedupe / sync: keep software safe over time ---
+borgbackup
+restic
+rclone
+rmlint
+jdupes
+git-annex
+# --- integrity / metadata / secrets ---
+keepassxc
+mat2
+sqlite3
+# --- archives ---
+unzip

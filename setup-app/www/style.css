@@ -1,32 +1,33 @@
 :root {
-  --bg: #fbf8f1;
+  --bg: #f4f5f0;
   --card: #ffffff;
-  --ink: #2b2620;
-  --muted: #7a7064;
-  --line: #ebe3d3;
-  --accent: #f2c230;      /* birthday-hat yellow */
-  --accent-ink: #3a2c00;
+  --ink: #1f2a1c;
+  --muted: #66705f;
+  --line: #e1e5da;
+  --accent: #4e6a3b;      /* HomeTempleOS green */
+  --accent-ink: #ffffff;
   --ok: #2f9e5b;
   --warn: #d98a00;
   --bad: #c9453b;
-  --off: #b9afa1;
-  --shadow: 0 1px 2px rgb(60 45 20 / .06), 0 4px 16px rgb(60 45 20 / .06);
+  --off: #aeb5a6;
+  --shadow: 0 1px 2px rgb(30 42 28 / .06), 0 4px 16px rgb(30 42 28 / .06);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1a1814; --card: #24211c; --ink: #f1ebe0; --muted: #a79d8f; --line: #36312a;
-    --accent: #f2c230; --accent-ink: #2a2000; --off: #5d564c;
+    --bg: #141a12; --card: #1c2419; --ink: #e9eee4; --muted: #9aa591; --line: #2d3828;
+    --accent: #7a9a62; --accent-ink: #0f150c; --off: #4f5a49;
     --shadow: 0 1px 2px rgb(0 0 0 / .3); color-scheme: dark;
   }
 }
+@font-face { font-family: "Montserrat"; src: url("fonts/Montserrat-VF.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--bg); color: var(--ink);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
 }
-h1, h2, h3 { font-family: "Comic Neue", "Comic Sans MS", system-ui, sans-serif; font-weight: 700; margin: 0; }
+h1, h2, h3 { font-family: "Montserrat", system-ui, sans-serif; font-weight: 600; letter-spacing: .01em; margin: 0; }
 h2 { font-size: 1.25rem; margin-bottom: .5rem; }
 code { background: var(--line); padding: 0 .3em; border-radius: 4px; font-size: .9em; }
 .muted { color: var(--muted); }
@@ -38,7 +39,7 @@ code { background: var(--line); padding: 0 .3em; border-radius: 4px; font-size: 
   padding: 20px clamp(16px, 4vw, 40px) 8px; max-width: 1200px; margin: 0 auto;
 }
 .brand { display: flex; gap: 14px; align-items: center; }
-.brand img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); }
+.brand img { width: 52px; height: 52px; border-radius: 12px; object-fit: contain; }
 .brand h1 { font-size: 1.7rem; line-height: 1.1; }
 .brand p { margin: 0; }
 .ver { font-size: .9rem; color: var(--muted); font-weight: 400; }
@@ -76,7 +77,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 40px) 1
 .app.off { opacity: .62; }
 .avatar {
   width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-weight: 700;
-  font-family: "Comic Neue", system-ui, sans-serif; font-size: 1.1rem; color: var(--accent-ink); background: var(--accent);
+  font-family: "Montserrat", system-ui, sans-serif; font-size: 1.1rem; color: var(--accent-ink); background: var(--accent);
 }
 .app h3 { font-size: 1.05rem; }
 .app p { margin: 0; font-size: .85rem; color: var(--muted); grid-column: 2 / 4; }
@@ -127,8 +128,65 @@ input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
 
 .login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
 .login-card { width: min(360px, 100%); text-align: center; display: grid; gap: 10px; }
-.login-logo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin: 0 auto; border: 4px solid var(--accent); }
+.login-logo { width: 104px; height: 104px; border-radius: 24px; object-fit: contain; margin: 0 auto; }
 .login-card h1 { font-size: 2rem; }
 .card > .checks { margin: 4px 0 16px; }
 .found { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 6px; }
 .found li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* --- first-run assistant (wizard.js) -------------------------------------- */
+.wizard {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px;
+  background: color-mix(in srgb, #22311a 55%, transparent); backdrop-filter: blur(14px) saturate(1.2);
+}
+.wiz-card {
+  width: min(760px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column;
+  background: var(--card); border-radius: 20px; box-shadow: 0 30px 80px rgb(0 0 0 / .35);
+  overflow: hidden;
+}
+.wiz-body { padding: clamp(24px, 5vw, 48px); overflow: auto; text-align: center; }
+.wiz-body h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 6px 0 10px; }
+.wiz-body > .muted { max-width: 520px; margin: 0 auto 18px; }
+.wiz-lead { font-size: 1.15rem; color: var(--accent); font-weight: 600; margin: 0 0 14px; }
+.wiz-logo { width: 96px; height: 96px; border-radius: 22px; margin: 0 auto 8px; display: block; }
+.wiz-facts { font-size: .9rem; color: var(--muted); margin-top: 22px; }
+.wiz-ok { color: var(--ok); font-weight: 600; }
+.wiz-field { display: block; text-align: left; max-width: 420px; margin: 0 auto 14px; font-weight: 600; font-size: .9rem; }
+.wiz-field input { display: block; width: 100%; margin-top: 6px; font-size: 1rem; padding: 10px 12px; }
+.wiz-goals { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; text-align: left; }
+.wiz-goal {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left;
+  transition: border-color .15s, box-shadow .15s, transform .1s;
+}
+.wiz-goal:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.wiz-goal.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.wiz-goal small { display: block; color: var(--muted); font-size: .82rem; margin-top: 2px; line-height: 1.35; }
+.wiz-goal em { display: block; color: var(--warn); font-style: normal; margin-top: 4px; }
+.wiz-icon {
+  flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  color: #fff; font-family: "Montserrat", system-ui, sans-serif; font-weight: 700;
+}
+.wiz-bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; max-width: 420px; margin: 18px auto; }
+.wiz-bar span { display: block; height: 100%; width: 35%; border-radius: inherit; background: var(--accent); animation: wizbar 1.4s ease-in-out infinite; }
+@keyframes wizbar { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+.wiz-log { text-align: left; font-size: .78rem; max-height: 180px; overflow: auto; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 0; white-space: pre-wrap; }
+.wiz-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 18px 0; }
+.wiz-link { display: block; padding: 12px; border-radius: 12px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.wiz-link:hover { border-color: var(--accent); }
+.wiz-link small { display: block; color: var(--muted); }
+.wiz-foot {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 14px clamp(16px, 4vw, 28px); border-top: 1px solid var(--line); background: var(--bg);
+}
+.wiz-dots { display: flex; gap: 6px; }
+.wiz-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.wiz-dots span.past { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.wiz-dots span.on { background: var(--accent); width: 22px; border-radius: 99px; }
+.wiz-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.link { background: none; border-color: transparent; color: var(--muted); }
+.wiz-body a { color: var(--accent); font-weight: 600; }
+.wiz-check { display: flex; gap: 10px; align-items: flex-start; text-align: left; max-width: 420px; margin: 0 auto 14px; cursor: pointer; }
+.wiz-check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+.wiz-check small { display: block; color: var(--muted); font-size: .85rem; }

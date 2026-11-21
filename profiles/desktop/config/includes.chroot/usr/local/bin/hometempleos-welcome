@@ -1,0 +1,68 @@
+#!/bin/bash
+# HomeTempleOS desktop: "¿Para qué vas a usar este equipo?"
+# The same idea as the server's setup assistant: pick your uses, and the desktop
+# puts the right app in the dock and offers the matching extra apps (Flathub).
+# Every tool is already installed and in the menu whatever you choose.
+#
+# Runs once on the first login of an installed system (not in the live session);
+# re-run any time from the menu (HomeTempleOS → Bienvenida).
+set -u
+STATE="$HOME/.config/hometempleos"
+DONE="$STATE/welcome-done"
+if [ "${1:-}" != "--again" ]; then
+    [ -d /run/live/medium ] && exit 0      # live session: the installer welcome handles it
+    [ -e "$DONE" ] && exit 0
+    sleep 4
+fi
+mkdir -p "$STATE"
+
+# use | label | dock app candidates | Flathub pack
+USES=(
+  "medios|Digitalizar CD, DVD y Blu-ray|fr.handbrake.ghb.desktop asunder.desktop|medios"
+  "video|Capturar y editar vídeo (cintas VHS, DV)|com.obsproject.Studio.desktop org.kde.kdenlive.desktop|medios"
+  "musica|Música: etiquetar, catalogar, Tracker Studio|hometempleos-tracker-studio.desktop org.musicbrainz.Picard.desktop|musica"
+  "web|Vídeos, webs e IPTV|hometempleos-iptv-player.desktop vlc.desktop|web"
+  "moviles|Móviles: copias de iPhone y Android|hometempleos-idevice.desktop hometempleos-android.desktop|moviles"
+  "vm|Máquinas virtuales y emuladores|virt-manager.desktop hometempleos-macos-vm.desktop|emulacion"
+  "software|Software antiguo, disquetes y análisis|hometempleos-skankphone.desktop dosbox.desktop|analisis"
+)
+args=()
+for u in "${USES[@]}"; do
+    IFS='|' read -r id label _ _ <<<"$u"
+    args+=(FALSE "$id" "$label")
+done
+sel=$(zenity --list --checklist --title="Bienvenido a HomeTempleOS" --width=560 --height=440 \
+      --text="<big><b>¿Para qué vas a usar este equipo?</b></big>\nElige todo lo que quieras. Pondremos tu app principal en el dock y te ofreceremos programas extra. Todas las herramientas siguen en el menú." \
+      --column="" --column="id" --column="Uso" --hide-column=2 --print-column=2 --separator=" " \
+      --ok-label="Continuar" --cancel-label="Ahora no" "${args[@]}" 2>/dev/null) || { touch "$DONE"; exit 0; }
+[ -n "$sel" ] || { touch "$DONE"; exit 0; }
+echo "$sel" > "$STATE/uses"
+
+# dock: the first chosen use's main app becomes the "main" launcher
+main=""; packs=()
+for u in "${USES[@]}"; do
+    IFS='|' read -r id _ apps pack <<<"$u"
+    case " $sel " in *" $id "*) ;; *) continue ;; esac
+    packs+=("$pack")
+    if [ -z "$main" ]; then
+        for a in $apps; do
+            for d in /usr/share/applications "$HOME/.local/share/flatpak/exports/share/applications"; do
+                [ -f "$d/$a" ] && { main="$d/$a"; break 2; }
+            done
+        done
+    fi
+done
+L="$HOME/.config/xfce4/panel/launcher-14"
+if [ -n "$main" ] && [ -d "$L" ]; then
+    cp "$main" "$L/main.desktop"
+    xfce4-panel -r >/dev/null 2>&1 &
+fi
+touch "$DONE"
+
+mapfile -t packs < <(printf '%s\n' "${packs[@]}" | awk '!seen[$0]++')
+if zenity --question --title="HomeTempleOS" --width=440 \
+     --text="¿Instalamos también los programas extra para lo que has elegido?\n\nSe descargan de Flathub (necesita internet y unos minutos)." \
+     --ok-label="Instalar" --cancel-label="Más tarde" 2>/dev/null; then
+    x-terminal-emulator -e hometempleos-install-apps "${packs[@]}" &
+fi
+exit 0

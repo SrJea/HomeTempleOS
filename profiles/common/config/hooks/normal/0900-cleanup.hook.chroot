@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-echo "P: meimeios: cleanup"
+echo "P: hometempleos: cleanup"
 apt-get autoremove -y || true
 apt-get clean
 rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*

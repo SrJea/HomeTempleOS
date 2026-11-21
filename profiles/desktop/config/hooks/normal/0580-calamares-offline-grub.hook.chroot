@@ -1,0 +1,53 @@
+#!/bin/sh
+# Make the Calamares install work offline.
+#
+# calamares-settings-debian's bootloader-config installs grub-pc (BIOS) or
+# grub-efi-amd64 (UEFI) with apt inside the new system; they conflict, so the
+# live image can't carry both installed. Cache each set (with whatever
+# dependencies the live system lacks) in /opt/hometempleos/bootloader/{bios,uefi}
+# and point Calamares at hometempleos-bootloader-config, which installs from there.
+set -u
+export DEBIAN_FRONTEND=noninteractive
+echo "P: hometempleos: offline bootloader packages for Calamares"
+
+CACHE=/opt/hometempleos/bootloader
+apt-get update -qq >/dev/null 2>&1 || true
+
+fetch() {   # fetch <dir> <packages...>: download only, never install
+    dir="$CACHE/$1"; shift
+    mkdir -p "$dir/partial"
+    apt-get install -y -qq --download-only --no-install-recommends \
+        -o Dir::Cache::archives="$dir" "$@" >/dev/null 2>&1 \
+        || echo "  ! $dir: download failed for $*"
+    rm -rf "$dir/partial" "$dir/lock"
+    echo "  $dir: $(ls "$dir"/*.deb 2>/dev/null | wc -l) packages"
+}
+fetch bios grub-pc cryptsetup keyutils
+fetch uefi grub-efi-amd64 cryptsetup keyutils
+# Secure Boot: signed GRUB + shim, best effort (separate so a missing one can't
+# drop the whole set)
+mkdir -p "$CACHE/uefi/partial"
+for p in grub-efi-amd64-signed shim-signed; do
+    apt-get install -y -qq --download-only --no-install-recommends \
+        -o Dir::Cache::archives="$CACHE/uefi" "$p" >/dev/null 2>&1 || true
+done
+rm -rf "$CACHE/uefi/partial" "$CACHE/uefi/lock"
+
+# point every Calamares reference to bootloader-config at our script
+for f in $(grep -rlE 'bootloader-config' /etc/calamares /usr/share/calamares 2>/dev/null); do
+    for p in $(grep -ohE '/[^ "'\'']*bootloader-config' "$f" | sort -u); do
+        case "$p" in /usr/local/sbin/hometempleos-*) continue ;; */bin/*|*/sbin/*) ;; *) continue ;; esac
+        if [ -f "$p" ] && [ ! -L "$p" ]; then
+            dpkg-divert --local --rename --divert "$p.debian" --add "$p" >/dev/null
+        fi
+        ln -sf /usr/local/sbin/hometempleos-bootloader-config "$p"
+        echo "  $p -> hometempleos-bootloader-config"
+    done
+done
+# and the usual location even if no config mentions it by path
+if [ ! -e /usr/sbin/bootloader-config ] || [ ! -L /usr/sbin/bootloader-config ]; then
+    [ -f /usr/sbin/bootloader-config ] \
+        && dpkg-divert --local --rename --divert /usr/sbin/bootloader-config.debian --add /usr/sbin/bootloader-config >/dev/null
+    ln -sf /usr/local/sbin/hometempleos-bootloader-config /usr/sbin/bootloader-config
+fi
+chmod 0755 /usr/local/sbin/hometempleos-bootloader-config

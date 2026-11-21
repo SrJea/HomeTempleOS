@@ -1,0 +1,14 @@
+# hometempleos device edition - mobile device preservation (backup / extract apps /
+# restore devices you own). All FOSS from Debian.
+# --- iOS / iDevice: libimobiledevice family ---
+libimobiledevice-utils
+usbmuxd
+ideviceinstaller
+ifuse
+idevicerestore
+# --- Android: backup, sideload, flash (adb + fastboot) ---
+android-sdk-platform-tools
+android-sdk-platform-tools-common
+# (scrcpy, heimdall-flash, apktool, libirecovery: best-effort in hook 0565)
+# --- USB / device plumbing ---
+usbutils

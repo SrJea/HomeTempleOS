@@ -15,8 +15,8 @@ services:
 x-casaos:
   architectures: [amd64, arm64]
   main: jellyfin
-  author: meimeios
-  category: meimeios
+  author: HomeTempleOS
+  category: hometempleos
   developer: jellyfin
   icon: https://raw.githubusercontent.com/jellyfin/jellyfin-ux/master/branding/SVG/icon-transparent.svg
   port_map: "8096"

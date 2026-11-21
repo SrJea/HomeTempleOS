@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Guía de Jellyfin
-Comment=SrJea's Jellyfin guide in Spanish (jellyfindocs), offline
-Comment[es]=Guía de Jellyfin en español de SrJea (jellyfindocs), offline
-Exec=xdg-open /opt/meimeios/jellyfindocs/index.html
-Icon=/usr/share/meimeios/logo-128.png
-Categories=Documentation;meimeios;
-Keywords=jellyfin;guide;guia;docs;

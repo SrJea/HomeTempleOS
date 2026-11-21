@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=iPhone / iPad (iDevice)
-Comment=Copia, montaje y extracción de apps de iPhone/iPad/iPod que tengas
-Exec=meimeios-idevice
-TryExec=meimeios-idevice
-Icon=phone
-Terminal=false
-Categories=System;Utility;meimeios;

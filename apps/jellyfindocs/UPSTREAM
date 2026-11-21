@@ -1,6 +1,6 @@
 Source: https://github.com/SrJea/jellyfindocs  (site: https://jellyfindocs.netlify.app/)
 Commit: bb96d20
 Vendored as-is (static site, no build step, works over file:// and HTTP).
-Shipped to /opt/meimeios/jellyfindocs on every server edition and the archivist
+Shipped to /opt/hometempleos/jellyfindocs on every server edition and the archivist
 desktop; the setup page serves it at :8731/jellyfin-docs/.
 Update: copy the files from a newer checkout and bump the commit above.

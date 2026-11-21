@@ -1,0 +1,34 @@
+#!/bin/bash
+# Post-install menu: toggle the opt-in components and (re)run their installers.
+set -u
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+command -v whiptail >/dev/null || { echo "whiptail missing"; exit 1; }
+
+FB=/opt/hometempleos/first-boot
+mkdir -p /etc/hometempleos
+on()  { [ -e "/etc/hometempleos/$1" ] && echo ON || echo OFF; }
+
+while true; do
+CH=$(whiptail --title "hometempleos setup" --notags --separate-output \
+  --checklist "Space toggles, Enter applies. Enabled items install on next run." 20 74 10 \
+  optin-drm       "DVD/BD decryption helpers (libdvdcss, MakeMKV)"   "$(on optin-drm)" \
+  optin-vpn       "Proton VPN + Mullvad (official repos)"            "$(on optin-vpn)" \
+  optin-supclone  "OpenSuperClone (failing-drive imaging, kmod)"    "$(on optin-supclone)" \
+  optin-tmm       "tinyMediaManager (proprietary Java)"             "$(on optin-tmm)" \
+  optin-dcp       "DCP-o-matic (digital cinema packages)"           "$(on optin-dcp)" \
+  3>&1 1>&2 2>&3) || break
+
+for f in optin-drm optin-vpn optin-supclone optin-tmm optin-dcp; do
+    if echo "$CH" | grep -qx "$f"; then : > "/etc/hometempleos/$f"; else rm -f "/etc/hometempleos/$f"; fi
+done
+
+if whiptail --yesno "Run the installers for the enabled items now?" 8 60; then
+    [ -e /etc/hometempleos/optin-drm ]      && { "$FB/10-libdvdcss.sh"; "$FB/20-makemkv.sh"; }
+    [ -e /etc/hometempleos/optin-vpn ]      && "$FB/40-vpn.sh"
+    [ -e /etc/hometempleos/optin-supclone ] && "$FB/50-supclone.sh"
+    [ -e /etc/hometempleos/optin-tmm ]      && "$FB/60-tinymediamanager.sh"
+    [ -e /etc/hometempleos/optin-dcp ]      && "$FB/80-dcp.sh"
+    whiptail --msgbox "Done. See /var/log/hometempleos-firstboot.log" 8 50
+fi
+break
+done

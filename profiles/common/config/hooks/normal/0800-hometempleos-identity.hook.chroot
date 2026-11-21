@@ -1,0 +1,100 @@
+#!/bin/sh
+set -e
+# values from the build host don't survive into the chroot - read them back
+[ -r /etc/hometempleos/build.env ] && . /etc/hometempleos/build.env
+VER="${HOMETEMPLEOS_VERSION:-0.0.0}"
+PLATFORM="${HOMETEMPLEOS_PLATFORM_VERSION:-$VER}"
+BUILD="${HOMETEMPLEOS_BUILD:-local}"
+CODENAME="${HOMETEMPLEOS_CODENAME:-}"
+VERFULL="$VER${CODENAME:+ ($CODENAME)}"
+FLAVOR="${HOMETEMPLEOS_FLAVOR:-server}"
+EDITION="${HOMETEMPLEOS_EDITION:-$FLAVOR}"
+echo "P: hometempleos: identity (v$VER, $FLAVOR)"
+
+# --- os-release ------------------------------------------------------------
+rm -f /etc/os-release
+cat > /etc/os-release <<EOF
+PRETTY_NAME="HomeTempleOS ${VERFULL} - ${EDITION}"
+NAME="HomeTempleOS"
+VERSION="${VERFULL}"
+VERSION_ID="${VER}"
+ID=hometempleos
+ID_LIKE=debian
+BUILD_ID="${BUILD}"
+IMAGE_ID="hometempleos-${EDITION}"
+IMAGE_VERSION="${VER}"
+HOME_URL="https://github.com/SrJea/HomeTempleOS"
+DOCUMENTATION_URL="https://github.com/SrJea/HomeTempleOS/tree/main/wiki"
+SUPPORT_URL="https://github.com/SrJea/HomeTempleOS/tree/main/wiki"
+BUG_REPORT_URL="https://github.com/SrJea/HomeTempleOS/issues"
+LOGO=hometempleos
+DEBIAN_BASE="trixie"
+HOMETEMPLEOS_EDITION="${EDITION}"
+HOMETEMPLEOS_PLATFORM_VERSION="${PLATFORM}"
+EOF
+ln -sf ../etc/os-release /usr/lib/os-release 2>/dev/null || true
+
+cat > /etc/issue <<EOF
+HomeTempleOS ${VER} \\n \\l  (${EDITION})
+
+EOF
+printf 'HomeTempleOS %s (%s)\n' "$VER" "$EDITION" > /etc/issue.net
+
+# --- motd ----------------------------------------------------------------
+rm -f /etc/motd
+cat > /etc/update-motd.d/10-hometempleos <<'EOF'
+#!/bin/sh
+cat /usr/share/hometempleos/motd 2>/dev/null || true
+EOF
+chmod +x /etc/update-motd.d/10-hometempleos
+mkdir -p /usr/share/hometempleos
+if [ "$FLAVOR" = server ]; then
+cat > /usr/share/hometempleos/motd <<EOF
+  HomeTempleOS - home server & preservation
+  edition : ${EDITION}      version : ${VERFULL}
+  setup   : http://<this-host>:8731   (apps, paths, Samba, *arr auto-connect)
+$( [ "${HOMETEMPLEOS_CASAOS:-1}" = 1 ] && echo "  dashboard: http://<this-host>        (CasaOS, installed offline on first boot)" )
+  docs    : /usr/share/hometempleos/docs     fmhy : http://localhost:${HOMETEMPLEOS_FMHY_PORT:-8730}
+  logs    : /var/log/hometempleos-firstboot.log  /var/log/hometempleos-casaos.log
+
+  console : auto-logs in as 'archivist'
+  ssh / cockpit (:9090) : user 'archivist', password 'live' - change it: passwd
+  setup page password   : 'live' - change it from the page itself
+EOF
+else
+cat > /usr/share/hometempleos/motd <<EOF
+  hometempleos - media ripping & preservation
+  edition : ${FLAVOR}      version : ${VER}
+  docs    : /usr/share/hometempleos/docs     fmhy : http://localhost:${HOMETEMPLEOS_FMHY_PORT:-8730}
+  first-boot setup log : /var/log/hometempleos-firstboot.log
+EOF
+fi
+
+# --- hardware access for the default user ------------------------------------
+for u in archivist user; do
+    id "$u" >/dev/null 2>&1 || continue
+    usermod -aG cdrom,disk,plugdev,video,audio,scanner "$u" 2>/dev/null || true
+done
+
+# --- executables / symlinks -------------------------------------------------
+chmod +x /opt/hometempleos/first-boot/*.sh 2>/dev/null || true
+chmod +x /usr/local/sbin/hometempleos-* 2>/dev/null || true
+ln -sf /opt/hometempleos/first-boot/hometempleos-firstboot.sh /usr/local/sbin/hometempleos-firstboot
+
+# --- services -----------------------------------------------------------------
+systemctl enable ssh 2>/dev/null || true
+systemctl enable avahi-daemon 2>/dev/null || true
+systemctl enable hometempleos-firstboot.service 2>/dev/null || true
+systemctl enable hometempleos-fmhy.service 2>/dev/null || true
+
+if [ "$FLAVOR" = server ]; then
+    systemctl set-default multi-user.target || true
+    systemctl enable docker 2>/dev/null || true
+    systemctl enable cockpit.socket 2>/dev/null || true
+    systemctl enable hometempleos-casaos-firstboot.service 2>/dev/null || true
+else
+    systemctl set-default graphical.target || true
+fi
+
+# --- default editor / QoL -------------------------------------------------
+update-alternatives --set editor /usr/bin/vim.basic 2>/dev/null || true

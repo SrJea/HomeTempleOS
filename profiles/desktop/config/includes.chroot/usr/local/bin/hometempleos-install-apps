@@ -1,0 +1,56 @@
+#!/bin/bash
+# Install GUI apps Debian doesn't package, from Flathub, by pack.
+#
+#   hometempleos-install-apps                 every pack
+#   hometempleos-install-apps medios web      only those packs
+#   hometempleos-install-apps --proprietary   also Spotify and Discord
+#
+# Packs follow the uses offered by hometempleos-welcome. Re-runnable: apps
+# already installed are skipped by flatpak.
+set -u
+
+declare -A PACK
+PACK[medios]="no.mifi.losslesscut org.kde.audex org.kde.subtitlecomposer"
+PACK[musica]="org.js.nuclear.Nuclear com.github.th_ch.youtube_music"
+PACK[web]="io.freetubeapp.FreeTube org.nickvision.tubeconverter dev.4gray.IPTVnator org.jdownloader.JDownloader io.gitlab.librewolf-community"
+PACK[moviles]="org.localsend.localsend_app"
+PACK[emulacion]="net._86box._86Box io.github.dosbox-staging org.libretro.RetroArch com.usebottles.bottles"
+PACK[analisis]="net.werwolv.ImHex org.ghidra_sre.Ghidra"
+PACK[base]="com.github.qarmin.czkawka com.github.tchx84.Flatseal"
+PROP="com.spotify.Client com.discordapp.Discord"
+
+want_prop=0; packs=()
+for a in "$@"; do
+    case "$a" in
+        --proprietary) want_prop=1 ;;
+        *) [ -n "${PACK[$a]:-}" ] && packs+=("$a") || echo "unknown pack: $a (${!PACK[*]})" >&2 ;;
+    esac
+done
+[ ${#packs[@]} -gt 0 ] || packs=("${!PACK[@]}")
+LIST=()
+for p in base "${packs[@]}"; do LIST+=(${PACK[$p]}); done
+[ "$want_prop" = 1 ] && LIST+=($PROP)
+mapfile -t LIST < <(printf '%s\n' "${LIST[@]}" | awk '!seen[$0]++')
+
+command -v flatpak >/dev/null || { echo "flatpak not installed"; exit 1; }
+flatpak remote-add --if-not-exists --user flathub \
+    https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
+
+progress() { command -v yad >/dev/null && { yad --progress --pulsate --auto-close \
+   --title="HomeTempleOS" --text="$1" --no-buttons & echo $!; }; }
+pid=$(progress "Descargando ${#LIST[@]} aplicaciones de Flathub…" || true)
+ok=0; fail=0
+for app in "${LIST[@]}"; do
+    echo ":: $app"
+    # --user: flathub exists both system-wide (build hook) and per-user (above);
+    # without an explicit installation flatpak stops to ask which one to use.
+    if flatpak install --user -y --noninteractive flathub "$app" 2>/dev/null; then
+        ok=$((ok+1))
+    else
+        fail=$((fail+1)); echo "   (skipped: $app)"
+    fi
+done
+[ -n "${pid:-}" ] && kill "$pid" 2>/dev/null || true
+echo "done: $ok installed, $fail skipped"
+command -v notify-send >/dev/null && notify-send "HomeTempleOS" "Apps extra: $ok instaladas, $fail omitidas"
+exit 0

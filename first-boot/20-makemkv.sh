@@ -4,8 +4,8 @@
 # locally. OPT-IN only.
 set -e
 
-if [ ! -e /etc/meimeios/optin-drm ]; then
-    echo "MakeMKV: not enabled. Run 'sudo meimeios-enable-drm' first."
+if [ ! -e /etc/hometempleos/optin-drm ]; then
+    echo "MakeMKV: not enabled. Run 'sudo hometempleos-enable-drm' first."
     exit 0
 fi
 if command -v makemkv >/dev/null 2>&1 || [ -x /usr/bin/makemkvcon ]; then
@@ -13,7 +13,7 @@ if command -v makemkv >/dev/null 2>&1 || [ -x /usr/bin/makemkvcon ]; then
     exit 0
 fi
 
-VER_FILE=/etc/meimeios/makemkv-version
+VER_FILE=/etc/hometempleos/makemkv-version
 VER=$(cat "$VER_FILE" 2>/dev/null || echo "")
 if [ -z "$VER" ]; then
     # discover latest from the forum announcement page

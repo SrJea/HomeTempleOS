@@ -2,7 +2,7 @@
 # vrecord (AMIA Open Source) - the standard tool for capturing analog video to
 # FFV1/Matroska with QC. Not packaged; install from GitHub. Best-effort.
 set -e
-echo "P: meimeios: vrecord"
+echo "P: hometempleos: vrecord"
 DEST=/opt/vrecord
 if git clone --depth 1 https://github.com/amiaopensource/vrecord "$DEST" 2>/dev/null; then
     for b in vrecord vrecord_dv; do

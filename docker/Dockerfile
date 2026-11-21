@@ -1,4 +1,4 @@
-# meimeios build environment. Run privileged; live-build needs mount/chroot.
+# hometempleos build environment. Run privileged; live-build needs mount/chroot.
 FROM debian:trixie
 
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8

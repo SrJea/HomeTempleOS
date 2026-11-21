@@ -1,7 +1,7 @@
 #!/bin/sh
 # Inventory optical drives and record capabilities for the ripping tools.
 set -e
-OUT=/var/lib/meimeios/optical.txt
+OUT=/var/lib/hometempleos/optical.txt
 : > "$OUT"
 
 found=0

@@ -6,22 +6,19 @@ Hace falta Linux con Docker, un Debian con `live-build` como root, o Windows con
 WSL (distro `Debian`). `build.sh` elige solo.
 
 ```bash
-./build.sh nas         # meimeios-server-nas-<v>-amd64.iso
-./build.sh media
-./build.sh companion
-./build.sh server      # las tres de servidor
-./build.sh desktop     # meimeios-desktop-xfce-<v>-amd64.iso
-./build.sh device      # meimeios-desktop-device-<v>-amd64.iso
-./build.sh all         # todas
+./build.sh server      # hometempleos-server-<v>-amd64.iso
+./build.sh nas         # hometempleos-nas-<v>-amd64.iso
+./build.sh desktop     # hometempleos-desktop-<v>-amd64.iso
+./build.sh all         # las tres
 ```
 
 Las ISOs quedan en `out/` con su `.sha256`. Tarda 20-70 minutos por edición la
 primera vez (luego reutiliza caché).
 
-Variables útiles: `MEIMEIOS_SKIP_FMHY=1` (sin espejo FMHY), `MEIMEIOS_SKIP_MVT=1`,
-`MEIMEIOS_PREBAKE_IMAGES=1` (imágenes de contenedores dentro de la ISO),
-`MEIMEIOS_VERSION=x.y.z` (forzar versión). Lista completa en
-[docs/BUILD.md](https://github.com/SrJea/meimeios/blob/main/docs/BUILD.md).
+Variables útiles: `HOMETEMPLEOS_SKIP_FMHY=1` (sin espejo FMHY), `HOMETEMPLEOS_SKIP_MVT=1`,
+`HOMETEMPLEOS_PREBAKE_IMAGES=1` (imágenes de contenedores dentro de la ISO),
+`HOMETEMPLEOS_VERSION=x.y.z` (forzar versión). Lista completa en
+[docs/BUILD.md](https://github.com/SrJea/HomeTempleOS/blob/main/docs/BUILD.md).
 
 ## En GitHub (Actions)
 
@@ -29,7 +26,7 @@ Variables útiles: `MEIMEIOS_SKIP_FMHY=1` (sin espejo FMHY), `MEIMEIOS_SKIP_MVT=
 
 | Opción | Qué hace |
 |---|---|
-| `editions` | lista JSON de ediciones, p. ej. `["device"]` |
+| `editions` | lista JSON de ediciones, p. ej. `["nas"]` |
 | `publish` | `true` publica la release al terminar |
 | `latest` | marcarla como la última release del repositorio |
 | `publish_tag` | publicar además un borrador que ya exista |
@@ -46,7 +43,7 @@ ediciones, `<edición>-v<versión>` con una sola. Ver [Versiones](Versiones.md).
 ## Esta wiki
 
 Está en `wiki/` (Markdown). Al compilar, `wiki/build-wiki.py` la convierte a HTML
-en `/usr/share/meimeios/wiki` de cada ISO. Para verla en tu equipo:
+en `/usr/share/hometempleos/wiki` de cada ISO. Para verla en tu equipo:
 
 ```bash
 python3 wiki/build-wiki.py /tmp/wiki && xdg-open /tmp/wiki/index.html
@@ -58,7 +55,7 @@ python3 wiki/build-wiki.py /tmp/wiki && xdg-open /tmp/wiki/index.html
 wiki en `/wiki/` y la Guía de Jellyfin en `/jellyfin/`. El workflow `pages` la
 publica en la rama `gh-pages` cada vez que cambian la wiki, la guía, el sitio o
 las versiones. Para activarla (una vez): *Settings → Pages → Deploy from a
-branch → `gh-pages` / (root)*. Queda en `https://srjea.github.io/meimeios/`.
+branch → `gh-pages` / (root)*. Queda en `https://srjea.github.io/HomeTempleOS/`.
 
 GitHub Pages en un repositorio privado necesita GitHub Pro (o hacerlo público);
 la web publicada es pública en cualquier caso.

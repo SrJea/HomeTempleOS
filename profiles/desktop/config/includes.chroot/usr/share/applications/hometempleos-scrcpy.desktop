@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pantalla Android (scrcpy)
+Comment=Ver y grabar la pantalla de un Android por USB/Wi-Fi
+Exec=hometempleos-scrcpy
+TryExec=hometempleos-scrcpy
+Icon=video-display
+Terminal=false
+Categories=System;Utility;hometempleos;

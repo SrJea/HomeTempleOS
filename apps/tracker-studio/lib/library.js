@@ -19,7 +19,7 @@ const store = require('./store');
 const MANIFEST = '.tracker-studio.json';
 const AUDIO_EXT = /\.(mp3|m4a|mp4|alac|flac|ogg|oga|opus|wav|aiff?|wma|aac)$/i;
 
-// Valores por defecto que puede fijar quien arranca la app (meimeios los pone en el
+// Valores por defecto que puede fijar quien arranca la app (HomeTempleOS los pone en el
 // servidor): lo guardado en Ajustes manda; vacío = el de entorno.
 const ENV = {
   libraryDir: process.env.TRACKER_LIBRARY_DIR || '',

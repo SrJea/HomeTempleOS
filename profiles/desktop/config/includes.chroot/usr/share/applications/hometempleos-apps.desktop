@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install extra apps (Flathub)
+Name[es]=Instalar apps extra (Flathub)
+Comment=LosslessCut, FreeTube, IPTVnator, 86Box, DOSBox Staging, RetroArch, Ghidra, LocalSend…
+Exec=x-terminal-emulator -e hometempleos-install-apps
+TryExec=hometempleos-install-apps
+Icon=/usr/share/hometempleos/logo-128.png
+Terminal=false
+Categories=System;hometempleos;

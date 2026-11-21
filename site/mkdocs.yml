@@ -1,0 +1,97 @@
+# Web version of the wiki (GitHub Pages, /wiki/). The same wiki/*.md files are
+# rendered offline into every ISO by wiki/build-wiki.py.
+site_name: Wiki de HomeTempleOS
+site_description: Documentación oficial de HomeTempleOS, el sistema de los equipos de HomeLab Temple.
+site_author: HomeLab Temple
+site_url: https://srjea.github.io/HomeTempleOS/wiki/
+repo_url: https://github.com/SrJea/HomeTempleOS
+repo_name: SrJea/HomeTempleOS
+edit_uri: edit/main/wiki/
+docs_dir: ../wiki
+# same page URLs as the offline wiki (Page.html), which other pages link to
+use_directory_urls: false
+copyright: HomeTempleOS · HomeLab Temple · código abierto (MIT)
+
+theme:
+  name: material
+  language: es
+  logo: img/icono.png
+  favicon: img/icono.png
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Modo oscuro }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Modo claro }
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight
+
+plugins:
+  - search:
+      lang: es
+
+not_in_nav: |
+  /stylesheets/*
+
+nav:
+  - Inicio:
+      - README.md
+      - Primeros pasos: Primeros-pasos.md
+      - Ediciones: Ediciones.md
+      - Instalación: Instalacion.md
+      - Asistente de configuración: Asistente.md
+  - Servidores:
+      - Página de configuración: Servidor-configuracion.md
+      - Series, películas y música: Servidor-media.md
+      - Televisión (IPTV): IPTV.md
+      - Fotos, archivos y copias: Servidor-nas.md
+      - "Hogar: nube, domótica e IA": Hogar.md
+      - Jellyfin en otro equipo: Jellyfin-en-otro-equipo.md
+      - Bot de Telegram: Telegram.md
+  - Escritorios:
+      - El escritorio: Escritorio.md
+      - "Escritorio: medios": Escritorio-archivist.md
+      - "Escritorio: móviles y software": Escritorio-device.md
+      - Tracker Studio: Tracker-Studio.md
+      - Marcadores: Marcadores.md
+  - Cuidar tu equipo:
+      - Seguridad y mantenimiento: Seguridad-y-mantenimiento.md
+      - Flujos de preservación: Flujos-de-preservacion.md
+      - Problemas frecuentes: Problemas-frecuentes.md
+      - Garantía y soporte: Garantia-y-soporte.md
+      - Aviso legal: Legal.md
+  - Referencia:
+      - Versiones: Versiones.md
+      - Glosario: Glosario.md
+      - Compilar las ISOs: Compilar.md
+
+extra:
+  generator: false

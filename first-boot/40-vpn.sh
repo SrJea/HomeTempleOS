@@ -1,8 +1,8 @@
 #!/bin/sh
 # Proton VPN + Mullvad from their official repos. Opt-in.
-#   sudo touch /etc/meimeios/optin-vpn   (or use `meimeios-setup`)
+#   sudo touch /etc/hometempleos/optin-vpn   (or use `hometempleos-setup`)
 set -e
-[ -e /etc/meimeios/optin-vpn ] || { echo "vpn: not enabled"; exit 0; }
+[ -e /etc/hometempleos/optin-vpn ] || { echo "vpn: not enabled"; exit 0; }
 export DEBIAN_FRONTEND=noninteractive
 
 # --- Proton VPN ---

@@ -1,17 +1,19 @@
 # Server stacks
 
-Two docker compose stacks, shipped on every server ISO; the edition (nas, media,
-companion) only decides what the setup page turns on by default.
+Three docker compose stacks, shipped on every server ISO. The **server** edition
+offers all of them; **nas** only the nas stack and Nextcloud. The setup
+assistant decides what runs.
 
 | stack | edition | apps |
 |---|---|---|
 | [`media/`](media/compose.yml) | `media` | Jellyfin, Sonarr, Radarr, Lidarr (off by default), Prowlarr, Bazarr, qBittorrent, FlareSolverr, Jellyseerr, Dispatcharr, meowtv (off by default), Tracker Studio |
-| [`media/`](media/compose.yml) + [`lite.yml`](media/lite.yml) | `companion` | same stack without Jellyfin/FlareSolverr/Lidarr, low-memory mode on |
-| [`nas/`](nas/compose.yml) | `nas` | Immich, File Browser, Syncthing, Duplicati, Scrutiny (+ Samba on the host) |
+| [`media/`](media/compose.yml) + [`lite.yml`](media/lite.yml) | `server` as a helper | *Jellyfin en otro equipo* + *Modo ligero*: no Jellyfin, low-memory limits |
+| [`nas/`](nas/compose.yml) | `nas`, `server` | Immich, File Browser, Syncthing, Duplicati, Scrutiny (+ Samba on the host) |
+| [`home/`](home/compose.yml) | `server` (`nas`: Nextcloud only), off by default | Nextcloud (+ MariaDB, Valkey) on :8090, Home Assistant (host network, :8123), local AI: Ollama + Open WebUI on :3000 |
 
-## meimeios setup (`http://<host>:8731`)
+## HomeTempleOS setup (`http://<host>:8731`)
 
-`setup-app/meimeios-setup.py` (Python stdlib, `meimeios-setup.service`). Default
+`setup-app/hometempleos-setup.py` (Python stdlib, `hometempleos-setup.service`). Default
 password `live`; the page asks you to change it.
 
 - **Apps**: switch apps on/off per stack → *Guardar y desplegar* runs
@@ -28,7 +30,7 @@ password `live`; the page asks you to change it.
     URLs to give a Jellyfin.
   - *Telegram*: paste a @BotFather token, send the bot `/vincular <code>`. See below.
   - *Tracker Studio*: its address and password, and where its Jellyfin library goes;
-    on companion, connect to the one on a desktop/server (type the address or
+    on a helper box, connect to the one on a desktop/server (type the address or
     *Buscar en la red*).
 - **Ajustes**: data folder (default `/DATA`), time zone, PUID/PGID, ports, Duplicati
   password, *Modo ligero* (applies `media/lite.yml`: fewer workers, lean .NET GC,
@@ -39,11 +41,11 @@ password `live`; the page asks you to change it.
 ## Offline wiki
 
 `http://<host>:8731/wiki/` serves the wiki rendered into the image
-(`/usr/share/meimeios/wiki`, from `wiki/*.md`); no login needed.
+(`/usr/share/hometempleos/wiki`, from `wiki/*.md`); no login needed.
 
 ## Telegram bot
 
-Runs inside meimeios-setup (no extra service). Only chats linked with the one-time
+Runs inside hometempleos-setup (no extra service). Only chats linked with the one-time
 `/vincular <code>` shown on the setup page can use it.
 
 | command | |
@@ -56,15 +58,15 @@ Runs inside meimeios-setup (no extra service). Only chats linked with the one-ti
 
 It also sends a message when a deploy / auto-connect job finishes, and auto-connect
 adds Telegram as a "Connect" target in Sonarr/Radarr/Lidarr (grabs, downloads,
-health errors). Token and chats live in `/etc/meimeios/setup.json` (0600).
+health errors). Token and chats live in `/etc/hometempleos/setup.json` (0600).
 
-## Companion edition
+## Helper for a remote Jellyfin (formerly the companion edition)
 
-For an old/small PC (2-4 GB DDR3) that feeds a Jellyfin running elsewhere:
-- no CasaOS; the setup page is the UI
-- zram 75 % with lz4, `vm.swappiness=100`
-- media stack with Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent, Jellyseerr,
-  Dispatcharr and *Modo ligero* on; Jellyfin itself off
+A server edition box on an old/small PC (2-4 GB DDR3) that feeds a Jellyfin
+running elsewhere: tick *Mi Jellyfin está en otro equipo* in the assistant.
+- Jellyfin is not installed; the *arr apps notify the remote one
+- with 4 GB or less, `hometempleos-lowmem.service` sets zram 75 % with lz4 and
+  `vm.swappiness=100` at boot, and the assistant preselects *Modo ligero*
 - the remote Jellyfin must see `/DATA/Media`: share it from here (Samba card), or
   mount the Jellyfin server's media folder here and point *Carpeta de datos* at it
 
@@ -104,18 +106,18 @@ Tracker Studio's Ajustes (e.g. the server's *Media* share mounted locally).
 
 | path | what |
 |---|---|
-| `/etc/meimeios/setup.json` | settings (0600, includes generated DB/encryption secrets) |
-| `/etc/meimeios/stacks/<stack>.env` | `COMPOSE_PROFILES`, paths, ports: the compose `--env-file` |
-| `/etc/meimeios/stacks/<stack>.hw.yml` | generated: `/dev/dri` for Jellyfin/Dispatcharr when present |
-| `/etc/meimeios/stacks/<stack>.override.yml` | yours, optional: any compose override (images, extra volumes, …) |
-| `/etc/meimeios/setup-password` | page password |
-| `/etc/meimeios/telegram-offset` | last Telegram update handled (a restart never replays a command) |
+| `/etc/hometempleos/setup.json` | settings (0600, includes generated DB/encryption secrets) |
+| `/etc/hometempleos/stacks/<stack>.env` | `COMPOSE_PROFILES`, paths, ports: the compose `--env-file` |
+| `/etc/hometempleos/stacks/<stack>.hw.yml` | generated: `/dev/dri` for Jellyfin/Dispatcharr when present |
+| `/etc/hometempleos/stacks/<stack>.override.yml` | yours, optional: any compose override (images, extra volumes, …) |
+| `/etc/hometempleos/setup-password` | page password |
+| `/etc/hometempleos/telegram-offset` | last Telegram update handled (a restart never replays a command) |
 
 By hand:
 
 ```bash
-docker compose -p meimeios-media --env-file /etc/meimeios/stacks/media.env \
-    -f /opt/meimeios/stacks/media/compose.yml up -d
+docker compose -p hometempleos-media --env-file /etc/hometempleos/stacks/media.env \
+    -f /opt/hometempleos/stacks/media/compose.yml up -d
 ```
 
 ## Data layout
@@ -132,5 +134,5 @@ docker compose -p meimeios-media --env-file /etc/meimeios/stacks/media.env \
 ## Offline
 
 CasaOS installs with no network. Container images are pulled on the first
-deploy, unless the ISO was built with `MEIMEIOS_PREBAKE_IMAGES=1`: then they
-are on the ISO (`/opt/meimeios/images`) and the first deploy `docker load`s them.
+deploy, unless the ISO was built with `HOMETEMPLEOS_PREBAKE_IMAGES=1`: then they
+are on the ISO (`/opt/hometempleos/images`) and the first deploy `docker load`s them.

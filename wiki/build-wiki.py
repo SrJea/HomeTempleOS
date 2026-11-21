@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the meimeios wiki (wiki/*.md) to a self-contained offline HTML site.
+"""Render the HomeTempleOS wiki (wiki/*.md) to a self-contained offline HTML site.
 
     wiki/build-wiki.py <output dir> [--version 2.1.0] [--edition server-media] [--logo logo.png]
 
@@ -17,11 +17,11 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # navigation order (README first); any other page is appended alphabetically
-ORDER = ["README", "Ediciones", "Instalacion", "Versiones",
-         "Servidor-configuracion", "Servidor-media", "IPTV", "Servidor-nas",
-         "Companion", "Telegram", "Escritorio-archivist", "Escritorio-device",
-         "Tracker-Studio", "Marcadores", "Flujos-de-preservacion", "Legal",
-         "Problemas-frecuentes", "Compilar"]
+ORDER = ["README", "Primeros-pasos", "Ediciones", "Instalacion", "Asistente",
+         "Servidor-configuracion", "Servidor-media", "IPTV", "Servidor-nas", "Hogar",
+         "Jellyfin-en-otro-equipo", "Telegram", "Escritorio", "Escritorio-archivist", "Escritorio-device",
+         "Tracker-Studio", "Marcadores", "Flujos-de-preservacion", "Seguridad-y-mantenimiento",
+         "Problemas-frecuentes", "Garantia-y-soporte", "Legal", "Versiones", "Glosario", "Compilar"]
 
 
 def slug(text):
@@ -45,6 +45,11 @@ def inline(text):
         return f"\x00{len(codes) - 1}\x00"
     text = re.sub(r"`([^`]+)`", keep, text)
     text = html.escape(text, quote=False)
+
+    def image(m):
+        codes.append(f'<img src="{html.escape(m.group(2))}" alt="{html.escape(m.group(1))}" loading="lazy">')
+        return f"\x00{len(codes) - 1}\x00"
+    text = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", image, text)
 
     def link(m):
         label, url = m.group(1), m.group(2)
@@ -100,6 +105,14 @@ def render(md):
             i += 1
             cls = f' class="lang-{lang}"' if lang else ""
             out.append(f"<pre><code{cls}>" + html.escape("\n".join(code)) + "</code></pre>")
+            continue
+        # blockquote (tips and warnings: "> **Consejo:** ...")
+        if line.startswith(">"):
+            flush_para()
+            quote = []
+            while i < len(lines) and lines[i].startswith(">"):
+                quote.append(lines[i][1:].strip()); i += 1
+            out.append("<blockquote><p>" + inline(" ".join(q for q in quote if q)) + "</p></blockquote>")
             continue
         # heading
         m = re.match(r"^(#{1,6})\s+(.*)$", line)
@@ -171,20 +184,23 @@ def render(md):
 
 
 CSS = """
-:root{--bg:#fffaf0;--fg:#2b2622;--muted:#6f655c;--line:#eadfce;--card:#fff;--accent:#c98a00;--code:#f4ecdf;--link:#9a5b00}
-@media (prefers-color-scheme:dark){:root{--bg:#1c1917;--fg:#ede6dc;--muted:#a89e93;--line:#3a332d;--card:#25211d;--accent:#f0b429;--code:#2f2a25;--link:#f0b429}}
+:root{--bg:#f4f1e9;--fg:#1f2a1c;--muted:#5f6a58;--line:#e1ddd1;--card:#fff;--accent:#4e6a3b;--code:#ebe7dc;--link:#3f5a2e;--warm:#c28a2f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a12;--fg:#e9eee4;--muted:#9aa591;--line:#2d3828;--card:#1c2419;--accent:#7a9a62;--code:#222c1e;--link:#a9c98f;--warm:#d9a64a}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--link)}header{border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header img{width:36px;height:36px;border-radius:50%}header b{font-size:18px}header .v{color:var(--muted);font-size:13px}
-.wrap{display:flex;max-width:1180px;margin:0 auto}nav{flex:0 0 250px;padding:16px;border-right:1px solid var(--line);font-size:14px}
-nav ul{list-style:none;margin:0;padding:0}nav li a{display:block;padding:4px 8px;border-radius:6px;text-decoration:none;color:var(--fg)}
-nav li a.on{background:var(--code);font-weight:600}main{flex:1;min-width:0;padding:8px 24px 48px}
-h1{font-size:28px;margin:18px 0 8px}h2{font-size:21px;margin-top:32px;padding-top:8px;border-top:1px solid var(--line)}h3{font-size:17px}
-code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto}
-pre code{padding:0;background:none}.table{overflow-x:auto}table{border-collapse:collapse;margin:12px 0;font-size:15px}
-th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}th{background:var(--code)}
-.toc{font-size:14px;color:var(--muted)}footer{color:var(--muted);font-size:13px;margin-top:40px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--link)}header{background:#22311a;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header img{width:36px;height:36px;border-radius:9px}header b{font:600 18px Montserrat,system-ui,sans-serif;letter-spacing:.02em}header .v{color:#c9d6bd;font-size:13px}
+.wrap{display:flex;max-width:1200px;margin:0 auto}nav{flex:0 0 260px;padding:16px;border-right:1px solid var(--line);font-size:14px}
+nav ul{list-style:none;margin:0;padding:0}nav li a{display:block;padding:5px 10px;border-radius:8px;text-decoration:none;color:var(--fg)}
+nav li a.on{background:var(--accent);color:#fff;font-weight:600}main{flex:1;min-width:0;padding:8px 32px 56px;max-width:900px}
+h1,h2,h3{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:600;line-height:1.25}
+h1{font-size:30px;margin:22px 0 10px}h2{font-size:22px;margin-top:36px;padding-top:10px;border-top:1px solid var(--line)}h3{font-size:18px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}pre{background:var(--code);padding:12px;border-radius:10px;overflow-x:auto}
+pre code{padding:0;background:none}.table{overflow-x:auto}table{border-collapse:collapse;margin:14px 0;font-size:15px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}th{background:var(--code)}
+blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid var(--warm);background:var(--card);border-radius:0 10px 10px 0}
+blockquote p{margin:0}main img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:14px 0}main img[src$="wordmark.png"]{border:0;border-radius:0;max-width:520px}
+.toc{font-size:14px;color:var(--muted)}footer{color:var(--muted);font-size:13px;margin-top:44px;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:760px){.wrap{display:block}nav{border-right:0;border-bottom:1px solid var(--line)}nav ul{display:flex;flex-wrap:wrap;gap:4px}main{padding:8px 16px 40px}}
 """
 
@@ -209,6 +225,11 @@ def main():
         titles[p] = (m.group(1).strip() if m else p).replace("`", "")
         bodies[p] = render(md)
 
+    # screenshots and diagrams used by the pages
+    img = os.path.join(HERE, "img")
+    if os.path.isdir(img):
+        import shutil
+        shutil.copytree(img, os.path.join(outdir, "img"), dirs_exist_ok=True)
     # logo next to the pages so it works over file:// and http:// alike
     logo_src = opts.get("--logo", "")
     logo = ""
@@ -229,12 +250,12 @@ def main():
         doc = f"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{"Wiki de meimeios" if p == "README" else html.escape(titles[p]) + " · Wiki de meimeios"}</title>
+<title>{"Wiki de HomeTempleOS" if p == "README" else html.escape(titles[p]) + " · Wiki de HomeTempleOS"}</title>
 <style>{CSS}</style></head><body>
-<header>{f'<img src="{logo}" alt="">' if logo else ""}<b>Wiki de meimeios</b><span class="v">{html.escape(stamp)}</span></header>
+<header>{f'<img src="{logo}" alt="">' if logo else ""}<b>Wiki de HomeTempleOS</b><span class="v">{html.escape(stamp)}</span></header>
 <div class="wrap"><nav><ul>{nav}</ul></nav>
 <main>{toc_html if p != "README" else ""}{body}
-<footer>Wiki offline de meimeios · también en <a href="https://github.com/SrJea/meimeios/tree/main/wiki" rel="noopener">GitHub</a></footer>
+<footer>Wiki offline de HomeTempleOS · también en <a href="https://github.com/SrJea/HomeTempleOS/tree/main/wiki" rel="noopener">GitHub</a></footer>
 </main></div></body></html>
 """
         with open(os.path.join(outdir, page_file(p)), "w", encoding="utf-8") as f:

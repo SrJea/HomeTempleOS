@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Mirror a static website into the image so it works offline (the FMHY mirror's
 # little sibling, for small doc sites). Best-effort: on failure a placeholder
-# page with the online link ships instead. Cached under $MEIMEIOS_CACHE.
+# page with the online link ships instead. Cached under $HOMETEMPLEOS_CACHE.
 #
 #   scripts/mirror-site.sh <url> <dest dir> <name> <title>
 #
@@ -9,7 +9,7 @@
 # mirrored hosts next to it; assets from common CDNs are fetched too.
 set -uo pipefail
 URL="${1:?url}"; DEST="${2:?dest dir}"; NAME="${3:?name}"; TITLE="${4:-$NAME}"
-CACHE="${MEIMEIOS_CACHE:-/var/tmp/meimeios-build/cache}/mirror/$NAME"
+CACHE="${HOMETEMPLEOS_CACHE:-/var/tmp/hometempleos-build/cache}/mirror/$NAME"
 host=$(printf '%s' "$URL" | sed -E 's#^[a-z]+://([^/]+).*#\1#')
 path=$(printf '%s' "$URL" | sed -E 's#^[a-z]+://[^/]+/?##; s/[?#].*//')
 entry="$host/${path:+${path%/}/}index.html"

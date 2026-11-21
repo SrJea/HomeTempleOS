@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+### 3.0.0 — meimeios is now HomeTempleOS
+- **new name and brand**: HomeTempleOS, with the green rack icon and the
+  HOMETEMPLE OS wordmark (`branding/src/*.svg`, Montserrat). Boot menu, Plymouth,
+  wallpaper, login screen, CasaOS and the setup page use it. The previous
+  branding (photo wallpapers, Comic Neue, startup sound, codename) is gone.
+- **renamed everywhere**: ISOs `hometempleos-<edition>-<version>-amd64.iso`,
+  `/opt/hometempleos`, `/etc/hometempleos`, `hometempleos-*` commands, services
+  and menus, `HOMETEMPLEOS_*` build variables, hostname `hometempleos`.
+- **home stack** (`stacks/home`, setup page → *Hogar*), off by default on every
+  server: **Nextcloud** (personal cloud, :8090), **Home Assistant** (home
+  automation, :8123) and **local AI** (Ollama + Open WebUI, :3000).
+- **macOS-style desktop**: menu bar at the top, dock at the bottom, WhiteSur
+  theme with green icons, window buttons on the left, Inter font.
+- **macOS-style installation**: desktops get a branded installer (HomeTempleOS
+  name, logo, green sidebar, five-slide slideshow, "erase disk" preselected,
+  "Instalar HomeTempleOS" launcher) and a "probar o instalar" welcome in the
+  live session; servers install automatically from the boot menu (preseed:
+  only the disk and one confirmation are asked, no internet needed), and the
+  setup page opens with a **first-run assistant** (password, what you want to
+  do, install, done).
+- live system in Spanish by default (es_ES, Spanish keyboard, Europe/Madrid).
+- **documentation**: the wiki grows to 25 pages (first steps, setup assistant,
+  home stack, desktop, security and maintenance, warranty, glossary) with
+  screenshots and diagrams; the web version uses MkDocs Material; new
+  **user booklet** (`docs/booklet`, 24 A5 pages, PDF) and a new landing page.
+- setup page: **Actualizar** button per stack (pull newer images, recreate).
+- **three editions instead of five**: **Server** (every app; the setup
+  assistant picks the role, including *Mi Jellyfin está en otro equipo* for the
+  old companion use and *Modo ligero*), **NAS** (NAS apps + Nextcloud only) and
+  **Desktop** (free; archivist + device merged, with a first-login selector that
+  sets the dock app and offers Flathub packs). Low-memory tuning now applies at
+  boot on machines with 4 GB or less. ISOs `hometempleos-{server,nas,desktop}-<v>`.
+- versions: platform, server, nas and desktop **3.0.0** (major: paths, commands
+  and editions changed).
+
+- **fix (desktop, device): the Calamares install failed offline** with
+  "Package 'grub-pc' has no installation candidate" (then `/etc/default/grub`
+  and `update-grub` missing). Debian's `bootloader-config` apt-installs GRUB
+  into the new system; the BIOS and UEFI package sets are now cached in the
+  image at build time (hook `0580`) and `meimeios-bootloader-config` installs
+  from them, using the network only as a fallback.
 - **website** (GitHub Pages): `site/build-site.py` builds a landing page
   (editions, versions, downloads) plus the wiki at `/wiki/` and the Jellyfin guide
   at `/jellyfin/` (web mode: links to the web wiki); the `pages` workflow pushes it

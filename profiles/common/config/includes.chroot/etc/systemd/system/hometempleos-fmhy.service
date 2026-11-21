@@ -1,0 +1,17 @@
+[Unit]
+Description=hometempleos - offline FMHY mirror (http://localhost:8730)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/hometempleos/fmhy/site
+ExecStart=/usr/bin/python3 -m http.server 8730 --bind 127.0.0.1
+Restart=on-failure
+RestartSec=3
+# harmless if the directory is the placeholder
+ProtectSystem=strict
+ReadOnlyPaths=/opt/hometempleos/fmhy
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

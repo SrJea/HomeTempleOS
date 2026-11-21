@@ -1,14 +1,10 @@
 #!/bin/sh
-# meimeios image builder - dispatcher.
+# HomeTempleOS image builder - dispatcher.
 #
-#   ./build.sh nas         server edition: Immich, Samba, files, sync, backups
-#   ./build.sh media       server edition: *arr stack, Jellyfin, Dispatcharr
-#   ./build.sh companion   server edition: light helper box for a Jellyfin on
-#                          another machine (*arr, Dispatcharr, Jellyseerr; no CasaOS)
-#   ./build.sh server      all server editions (nas + media + companion)
-#   ./build.sh desktop     XFCE archivist workstation (capture/rip/preserve media)
-#   ./build.sh device      XFCE software & device preservation workstation
-#                          (mobile backup/restore, consented forensics, VMs)
+#   ./build.sh server      every server app; the setup assistant picks the role
+#                          (media box, light helper for a remote Jellyfin, home cloud…)
+#   ./build.sh nas         NAS only: photos, files, sync, backups, Nextcloud
+#   ./build.sh desktop     the free desktop (media + software/device preservation)
 #   ./build.sh all         everything
 #
 # Picks a Linux builder automatically:
@@ -23,21 +19,20 @@ set -eu
 REPO_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$REPO_DIR/settings/common.env"
 # build id for every edition of this run (docker/wsl builders can't see .git reliably)
-MEIMEIOS_BUILD="${MEIMEIOS_BUILD:-$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo local)}"
-export MEIMEIOS_BUILD
+HOMETEMPLEOS_BUILD="${HOMETEMPLEOS_BUILD:-$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo local)}"
+export HOMETEMPLEOS_BUILD
 
-usage() { echo "usage: $0 {nas|media|companion|server|desktop|device|all}" >&2; exit 2; }
+usage() { echo "usage: $0 {server|nas|desktop|all}" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 TARGET=$1
 
-# prints "<flavor>:<stack>" words; stack is empty for desktop
+# prints "<flavor>:<edition>" words
 flavors_for() {
     case "$1" in
-        nas|media|companion) echo "server:$1" ;;
-        server) echo "server:nas server:media server:companion" ;;
-        desktop) echo "desktop:archivist" ;;
-        device) echo "desktop:device" ;;
-        all|both) echo "server:nas server:media server:companion desktop:archivist desktop:device" ;;
+        server|media|companion) echo "server:server" ;;   # media/companion: pre-3.0 names
+        nas) echo "server:nas" ;;
+        desktop|device) echo "desktop:desktop" ;;
+        all|both) echo "server:server server:nas desktop:desktop" ;;
         *) usage ;;
     esac
 }
@@ -54,25 +49,25 @@ have_wsl() { command -v wsl.exe >/dev/null 2>&1 && wsl.exe -l -q 2>/dev/null | t
 run_native() {
     echo "==> builder: native (root + live-build on this host)"
     for fs in $(flavors_for "$TARGET"); do
-        MEIMEIOS_FLAVOR="${fs%%:*}" MEIMEIOS_STACK="${fs#*:}" "$REPO_DIR/scripts/build-core.sh"
+        HOMETEMPLEOS_FLAVOR="${fs%%:*}" HOMETEMPLEOS_STACK="${fs#*:}" "$REPO_DIR/scripts/build-core.sh"
     done
 }
 
 run_docker() {
     echo "==> builder: docker"
-    IMG="meimeios-builder:$MEIMEIOS_SUITE"
+    IMG="hometempleos-builder:$HOMETEMPLEOS_SUITE"
     docker build -t "$IMG" "$REPO_DIR/docker"
     mkdir -p "$REPO_DIR/out"
     for fs in $(flavors_for "$TARGET"); do
         docker run --rm --privileged \
-            -e MEIMEIOS_FLAVOR="${fs%%:*}" \
-            -e MEIMEIOS_STACK="${fs#*:}" \
-            -e MEIMEIOS_PREBAKE_IMAGES="${MEIMEIOS_PREBAKE_IMAGES:-0}" \
-            -e MEIMEIOS_VERSION="${MEIMEIOS_VERSION:-}" \
-            -e MEIMEIOS_BUILD="$MEIMEIOS_BUILD" \
-            -e MEIMEIOS_SUITE="$MEIMEIOS_SUITE" \
-            -e MEIMEIOS_WORK=/build \
-            -e MEIMEIOS_SKIP_FMHY="${MEIMEIOS_SKIP_FMHY:-0}" \
+            -e HOMETEMPLEOS_FLAVOR="${fs%%:*}" \
+            -e HOMETEMPLEOS_STACK="${fs#*:}" \
+            -e HOMETEMPLEOS_PREBAKE_IMAGES="${HOMETEMPLEOS_PREBAKE_IMAGES:-0}" \
+            -e HOMETEMPLEOS_VERSION="${HOMETEMPLEOS_VERSION:-}" \
+            -e HOMETEMPLEOS_BUILD="$HOMETEMPLEOS_BUILD" \
+            -e HOMETEMPLEOS_SUITE="$HOMETEMPLEOS_SUITE" \
+            -e HOMETEMPLEOS_WORK=/build \
+            -e HOMETEMPLEOS_SKIP_FMHY="${HOMETEMPLEOS_SKIP_FMHY:-0}" \
             -v "$REPO_DIR:/repo" \
             -w /repo \
             "$IMG" /repo/scripts/build-core.sh
@@ -84,20 +79,20 @@ run_wsl() {
     WREPO=$(to_wsl_path "$REPO_DIR")
     for fs in $(flavors_for "$TARGET"); do
         wsl.exe -d Debian -u root -- env \
-            MEIMEIOS_FLAVOR="${fs%%:*}" \
-            MEIMEIOS_STACK="${fs#*:}" \
-            MEIMEIOS_PREBAKE_IMAGES="${MEIMEIOS_PREBAKE_IMAGES:-0}" \
-            MEIMEIOS_VERSION="${MEIMEIOS_VERSION:-}" \
-            MEIMEIOS_BUILD="$MEIMEIOS_BUILD" \
-            MEIMEIOS_SUITE="$MEIMEIOS_SUITE" \
-            MEIMEIOS_SKIP_FMHY="${MEIMEIOS_SKIP_FMHY:-0}" \
-            MEIMEIOS_REPO_IS_DRVFS=1 \
+            HOMETEMPLEOS_FLAVOR="${fs%%:*}" \
+            HOMETEMPLEOS_STACK="${fs#*:}" \
+            HOMETEMPLEOS_PREBAKE_IMAGES="${HOMETEMPLEOS_PREBAKE_IMAGES:-0}" \
+            HOMETEMPLEOS_VERSION="${HOMETEMPLEOS_VERSION:-}" \
+            HOMETEMPLEOS_BUILD="$HOMETEMPLEOS_BUILD" \
+            HOMETEMPLEOS_SUITE="$HOMETEMPLEOS_SUITE" \
+            HOMETEMPLEOS_SKIP_FMHY="${HOMETEMPLEOS_SKIP_FMHY:-0}" \
+            HOMETEMPLEOS_REPO_IS_DRVFS=1 \
             bash "$WREPO/scripts/build-core.sh"
     done
 }
 
-if [ "${MEIMEIOS_BUILDER:-auto}" != auto ]; then
-    "run_${MEIMEIOS_BUILDER}"
+if [ "${HOMETEMPLEOS_BUILDER:-auto}" != auto ]; then
+    "run_${HOMETEMPLEOS_BUILDER}"
 elif have_native_lb; then run_native
 elif have_docker;   then run_docker
 elif have_wsl;      then run_wsl

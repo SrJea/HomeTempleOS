@@ -1,0 +1,108 @@
+#!/bin/sh
+# macOS-style look for both desktops: WhiteSur GTK/xfwm4 theme, WhiteSur icons
+# in the brand green, WhiteSur cursors, Inter as the UI font, window buttons on
+# the left, a menu bar at the top and a dock at the bottom (the panel layout is
+# /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml).
+#
+# Everything is best effort: if a download fails the image keeps Greybird +
+# Papirus (the static defaults in /etc/skel) and still builds.
+set -u
+[ -r /etc/hometempleos/build.env ] && . /etc/hometempleos/build.env
+export DEBIAN_FRONTEND=noninteractive
+echo "P: HomeTempleOS: macOS-style desktop"
+
+T=$(mktemp -d)
+get() {  # <url> <out>
+    curl -fsSL --retry 3 --connect-timeout 20 -o "$2" "$1" 2>/dev/null \
+        || wget -q -O "$2" "$1" 2>/dev/null
+}
+command -v git >/dev/null || apt-get install -y -qq --no-install-recommends git >/dev/null 2>&1 || true
+apt-get install -y -qq --no-install-recommends fonts-inter >/dev/null 2>&1 \
+    && echo "  + fonts-inter" || echo "  - fonts-inter (not available)"
+
+GTK=""; ICONS=""; CURSORS=""
+# GTK + xfwm4: prebuilt release tarballs (GPL-3.0, vinceliuice/WhiteSur-gtk-theme)
+for v in Light Dark; do
+    if get "https://raw.githubusercontent.com/vinceliuice/WhiteSur-gtk-theme/master/release/WhiteSur-$v.tar.xz" "$T/ws-$v.tar.xz" \
+       && tar -xJf "$T/ws-$v.tar.xz" -C /usr/share/themes 2>/dev/null; then
+        echo "  + WhiteSur-$v"
+    fi
+done
+[ -d /usr/share/themes/WhiteSur-Light/gtk-3.0 ] && GTK=WhiteSur-Light
+# icons in the brand green
+if git clone -q --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme "$T/icons" 2>/dev/null \
+   && (cd "$T/icons" && bash ./install.sh -d /usr/share/icons -t green >/dev/null 2>&1); then
+    [ -d /usr/share/icons/WhiteSur-green ] && ICONS=WhiteSur-green && echo "  + WhiteSur-green icons"
+fi
+# cursors
+if git clone -q --depth 1 https://github.com/vinceliuice/WhiteSur-cursors "$T/cursors" 2>/dev/null \
+   && [ -d "$T/cursors/dist" ]; then
+    rm -rf /usr/share/icons/WhiteSur-cursors
+    cp -r "$T/cursors/dist" /usr/share/icons/WhiteSur-cursors && CURSORS=WhiteSur-cursors && echo "  + WhiteSur cursors"
+fi
+rm -rf "$T"
+for d in /usr/share/icons/WhiteSur-green*; do
+    [ -d "$d" ] && gtk-update-icon-cache -q -f "$d" 2>/dev/null || true
+done
+
+FONT="Noto Sans 10"; MONO="DejaVu Sans Mono 10"
+fc-list 2>/dev/null | grep -qi "Inter" && FONT="Inter 10"
+
+# --- per-user defaults (/etc/skel) ----------------------------------------------
+X=/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+set_xml() {  # <file> <property name> <value>
+    sed -i "s#\(<property name=\"$2\" type=\"string\" value=\"\)[^\"]*\"#\1$3\"#" "$1"
+}
+[ -n "$GTK" ] && set_xml $X/xsettings.xml ThemeName "$GTK"
+[ -n "$ICONS" ] && set_xml $X/xsettings.xml IconThemeName "$ICONS"
+[ -n "$CURSORS" ] && set_xml $X/xsettings.xml CursorThemeName "$CURSORS"
+set_xml $X/xsettings.xml FontName "$FONT"
+set_xml $X/xsettings.xml MonospaceFontName "$MONO"
+# window buttons on the left: close, minimise, maximise
+set_xml $X/xsettings.xml DecorationLayout "close,minimize,maximize:"
+[ -n "$GTK" ] && set_xml $X/xfwm4.xml theme "$GTK"
+set_xml $X/xfwm4.xml title_font "${FONT% *} Bold 10"
+set_xml $X/xfwm4.xml button_layout "CHM|O"
+for f in /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settings.ini; do
+    [ -f "$f" ] || continue
+    [ -n "$GTK" ] && sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$GTK/" "$f"
+    [ -n "$ICONS" ] && sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$ICONS/" "$f"
+    [ -n "$CURSORS" ] && sed -i "s/^gtk-cursor-theme-name=.*/gtk-cursor-theme-name=$CURSORS/" "$f"
+    sed -i "s/^gtk-font-name=.*/gtk-font-name=$FONT/; s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=0/" "$f"
+    grep -q '^gtk-decoration-layout' "$f" || echo "gtk-decoration-layout=close,minimize,maximize:" >> "$f"
+done
+# default cursor for X apps that read the icon theme fallback
+if [ -n "$CURSORS" ]; then
+    mkdir -p /usr/share/icons/default
+    printf '[Icon Theme]\nInherits=%s\n' "$CURSORS" > /usr/share/icons/default/index.theme
+fi
+
+# --- dock launchers: fixed names, chosen per variant -----------------------------
+L=/etc/skel/.config/xfce4/panel
+dock() {  # <launcher id> <name> <candidate .desktop files...>
+    id=$1 name=$2; shift 2
+    mkdir -p "$L/launcher-$id"
+    for c in "$@"; do
+        if [ -f "/usr/share/applications/$c" ]; then
+            cp "/usr/share/applications/$c" "$L/launcher-$id/$name.desktop"; return 0
+        fi
+    done
+    echo "  ! dock $id: none of $*"
+}
+dock 11 files    thunar.desktop
+dock 12 web      firefox-esr.desktop chromium.desktop
+dock 13 terminal xfce4-terminal.desktop
+# the "main" app; the first-run welcome replaces it with the user's choice
+dock 14 main hometempleos-welcome.desktop hometempleos-tracker-studio.desktop
+dock 15 wiki     hometempleos-wiki.desktop
+dock 19 settings xfce-settings-manager.desktop
+
+# --- login screen in the same style ----------------------------------------------
+G=/etc/lightdm/lightdm-gtk-greeter.conf.d/90-hometempleos.conf
+if [ -f "$G" ]; then
+    [ -n "$GTK" ] && sed -i "s/^theme-name = .*/theme-name = WhiteSur-Dark/" "$G"
+    [ -n "$ICONS" ] && sed -i "s/^icon-theme-name = .*/icon-theme-name = $ICONS-dark/" "$G"
+    [ -n "$CURSORS" ] && { grep -q '^cursor-theme-name' "$G" || echo "cursor-theme-name = $CURSORS" >> "$G"; }
+    sed -i "s/^font-name = .*/font-name = $FONT/" "$G"
+fi
+exit 0

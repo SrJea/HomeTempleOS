@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=hometempleos wallpaper
+Exec=hometempleos-set-wallpaper
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

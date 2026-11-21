@@ -1,8 +1,0 @@
-# meimeios device edition - browser + desktop bits (the media 60-apps.list was
-# dropped for this edition, so the pieces still wanted are re-added here).
-firefox-esr
-flatpak
-zenity
-git
-python3-venv
-pipx

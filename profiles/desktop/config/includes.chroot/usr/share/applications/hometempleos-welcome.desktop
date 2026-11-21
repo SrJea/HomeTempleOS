@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bienvenida: ¿para qué usas este equipo?
+Comment=Elige tus usos: app principal en el dock y programas extra
+Exec=hometempleos-welcome --again
+Icon=hometempleos
+Terminal=false
+Categories=Settings;

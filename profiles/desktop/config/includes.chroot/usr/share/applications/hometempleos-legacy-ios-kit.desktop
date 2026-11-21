@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Legacy iOS Kit
+Comment=Restaurar/downgrade, SHSH y jailbreak de iDevices legacy tuyos
+Exec=hometempleos-legacy-ios-kit
+TryExec=hometempleos-legacy-ios-kit
+Icon=phone
+Terminal=false
+Categories=System;hometempleos;

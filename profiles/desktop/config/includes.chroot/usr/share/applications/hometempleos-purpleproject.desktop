@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Purpleproject (offline)
+Comment=Guía offline de preservación de iOS/dispositivos (Purpleproject)
+Exec=xdg-open /opt/hometempleos/purpleproject/index.html
+TryExec=xdg-open
+Icon=text-html
+Terminal=false
+Categories=Network;Documentation;hometempleos;

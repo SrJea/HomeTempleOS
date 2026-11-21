@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=HomeTempleOS: bienvenida
+Comment=First login on an installed system: choose what this computer is for
+Exec=hometempleos-welcome
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

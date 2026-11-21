@@ -1,9 +1,9 @@
 #!/bin/sh
 # tinyMediaManager (proprietary Java; free tier is source-limited). Opt-in.
 # Prefer MediaElch / Kodi (open source, unlimited) - see 70-mediaelch.sh.
-#   sudo touch /etc/meimeios/optin-tmm
+#   sudo touch /etc/hometempleos/optin-tmm
 set -e
-[ -e /etc/meimeios/optin-tmm ] || { echo "tmm: not enabled (use MediaElch instead)"; exit 0; }
+[ -e /etc/hometempleos/optin-tmm ] || { echo "tmm: not enabled (use MediaElch instead)"; exit 0; }
 DEST=/opt/tinyMediaManager
 [ -x "$DEST/tinyMediaManager" ] && { echo "tmm: present"; exit 0; }
 

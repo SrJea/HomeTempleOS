@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Tracker Studio: solo este equipo
-Comment=Close Tracker Studio to the network again
-Exec=meimeios-tracker-studio local
-Icon=/opt/meimeios/apps/tracker-studio/public/favicon.svg
-Categories=AudioVideo;Audio;meimeios;

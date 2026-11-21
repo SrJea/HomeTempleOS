@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>HomeTempleOS · Guía de uso</title>
+<style>
+@font-face { font-family: "Inter"; src: url("../../branding/fonts/Inter-VF.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Montserrat"; src: url("../../branding/fonts/Montserrat-VF.ttf"); font-weight: 100 900; }
+@page { size: 148mm 210mm; margin: 0; }
+:root { --green: #4e6a3b; --green2: #5e7d49; --dark: #22311a; --ink: #1f2a1c; --muted: #5f6a58;
+        --cream: #f4f1e9; --line: #e1ddd1; --ochre: #c28a2f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font: 8.6pt/1.5 Inter, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 148mm; height: 210mm; padding: 13mm 12mm 15mm; position: relative; overflow: hidden;
+        page-break-after: always; break-after: page; background: #fff; }
+.page.cream { background: var(--cream); }
+.foot { position: absolute; left: 12mm; right: 12mm; bottom: 7mm; display: flex; justify-content: space-between;
+        font-size: 6.5pt; color: var(--muted); border-top: .3mm solid var(--line); padding-top: 2mm; }
+.foot b { color: var(--green); font-weight: 700; }
+h1, h2, h3 { font-family: Montserrat, Inter, sans-serif; font-weight: 600; line-height: 1.15; margin: 0; color: var(--ink); }
+h1 { font-size: 19pt; margin: 1mm 0 4mm; letter-spacing: -.005em; }
+h2 { font-size: 11.5pt; margin: 5mm 0 2mm; }
+h3 { font-size: 9.5pt; margin: 3mm 0 1mm; }
+p { margin: 0 0 2.4mm; }
+.kicker { font: 700 6.6pt/1 Inter, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--green); }
+.lead { font-size: 10pt; color: var(--muted); }
+code, .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 7.4pt; background: #efece3; padding: .2mm 1mm; border-radius: 1mm; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.2pt; background: #efece3; padding: 2.5mm 3mm; border-radius: 2mm; margin: 2mm 0 3mm; white-space: pre-wrap; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 7.8pt; }
+th, td { text-align: left; vertical-align: top; padding: 1.6mm 2mm; border-bottom: .3mm solid var(--line); }
+th { font-weight: 700; color: var(--green); font-size: 7pt; text-transform: uppercase; letter-spacing: .06em; border-bottom: .5mm solid var(--green); }
+img.shot { width: 100%; border-radius: 2.5mm; border: .3mm solid var(--line); display: block; margin: 2mm 0 3mm; }
+.caption { font-size: 6.8pt; color: var(--muted); margin: -2mm 0 3mm; }
+ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 2mm 0 3mm; }
+ol.steps > li { counter-increment: s; position: relative; padding: 0 0 2.6mm 9mm; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: -.4mm; width: 6mm; height: 6mm; border-radius: 50%;
+  background: var(--green); color: #fff; font: 700 7.6pt/6mm Montserrat, sans-serif; text-align: center; }
+ul { margin: 1mm 0 3mm; padding-left: 4.5mm; } li { margin-bottom: 1mm; }
+.tip { background: #faf3e4; border-left: 1.2mm solid var(--ochre); border-radius: 0 2mm 2mm 0; padding: 2.4mm 3mm; margin: 3mm 0; font-size: 8pt; }
+.tip b:first-child { color: #8a5f17; }
+.note { background: #eef3ea; border-left: 1.2mm solid var(--green); border-radius: 0 2mm 2mm 0; padding: 2.4mm 3mm; margin: 3mm 0; font-size: 8pt; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; margin: 3mm 0; }
+.tile { background: #fff; border: .3mm solid var(--line); border-radius: 2.5mm; padding: 3mm; display: flex; gap: 2.5mm; }
+.tile i { flex: none; width: 7mm; height: 7mm; border-radius: 2mm; color: #fff; font: 700 8pt/7mm Montserrat, sans-serif; text-align: center; font-style: normal; }
+.tile b { display: block; font-size: 8.6pt; } .tile span { color: var(--muted); font-size: 7.4pt; line-height: 1.35; display: block; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.box { border: .3mm solid var(--line); border-radius: 2.5mm; padding: 3mm; background: #fff; }
+.chip { display: inline-block; background: var(--green); color: #fff; border-radius: 10mm; padding: .5mm 2.5mm; font-size: 7pt; font-weight: 600; }
+.toc { list-style: none; padding: 0; margin: 3mm 0; }
+.toc li { display: flex; justify-content: space-between; border-bottom: .3mm dotted #c9c3b4; padding: 1.3mm 0; margin: 0; font-size: 8.4pt; }
+.toc li span:last-child { color: var(--green); font-weight: 700; }
+/* cover + back */
+.cover { background: radial-gradient(circle at 50% -10%, #5e7d49, var(--dark) 72%); color: #fff; padding: 0; }
+.cover .in { position: absolute; inset: 0; padding: 22mm 14mm; display: flex; flex-direction: column; }
+.cover img.icon { width: 34mm; height: 34mm; border-radius: 8mm; box-shadow: 0 6mm 14mm rgb(0 0 0 / .35); }
+.cover img.wm { width: 100mm; margin-top: 12mm; }
+.cover .title { font: 600 26pt/1.1 Montserrat, sans-serif; margin-top: 16mm; }
+.cover .sub { font-size: 11pt; color: #dfe8d6; margin-top: 4mm; }
+.cover .bar { width: 18mm; height: 1mm; background: #7a9a62; border-radius: .5mm; margin: 7mm 0 5mm; }
+.cover .quote { font-style: italic; color: #c9d6bd; font-size: 10pt; }
+.cover .bottom { margin-top: auto; font-size: 7.5pt; color: #c9d6bd; display: flex; justify-content: space-between; align-items: end; }
+.cover .bottom b { color: #fff; font-size: 9pt; display: block; }
+.qr { width: 24mm; height: 24mm; background: #fff; padding: 1.5mm; border-radius: 2mm; }
+.lines div { border-bottom: .3mm solid #d6d1c3; height: 8mm; }
+.field { border-bottom: .3mm solid #bdb7a8; height: 9mm; display: flex; align-items: end; padding-bottom: 1mm; font-size: 7pt; color: var(--muted); margin-bottom: 2mm; }
+</style>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="page cover"><div class="in">
+  <img class="icon" src="../../branding/src/icon-1024.png" alt="">
+  <img class="wm" src="../../branding/src/wordmark-light.png" alt="HomeTempleOS">
+  <div class="title">Guía de uso</div>
+  <div class="sub">Tu servidor en casa, paso a paso</div>
+  <div class="bar"></div>
+  <div class="quote">Tus series, tus datos, tu servidor.</div>
+  <div class="bottom"><div><b>HomeLab Temple</b>HomeTempleOS 3.0 · ediciones Server y NAS</div></div>
+</div></section>
+
+<!-- 2 · welcome + contents -->
+<section class="page cream">
+  <div class="kicker">Bienvenida</div>
+  <h1>Gracias por elegir HomeTempleOS</h1>
+  <p class="lead">Tienes en tus manos un equipo reacondicionado, revisado y con los discos borrados de forma segura, que a partir de hoy trabaja solo para ti.</p>
+  <p>Con él puedes ver tus series y películas en cualquier pantalla de casa, guardar las fotos del móvil sin pagar una nube, tener tus archivos, calendario y contactos a mano, automatizar luces y enchufes o charlar con una inteligencia artificial que no envía nada fuera de casa.</p>
+  <p>Esta guía te acompaña desde que sacas el equipo de la caja hasta que lo tienes funcionando. No hace falta saber de informática: todo se hace desde el navegador, con un asistente que pregunta qué quieres hacer.</p>
+  <h2>Contenido</h2>
+  <ul class="toc">
+    <li><span>Qué puedes hacer</span><span>3</span></li>
+    <li><span>Las ediciones</span><span>4</span></li>
+    <li><span>Antes de empezar</span><span>5</span></li>
+    <li><span>El primer encendido</span><span>6</span></li>
+    <li><span>El asistente de configuración</span><span>7</span></li>
+    <li><span>La página de configuración</span><span>9</span></li>
+    <li><span>Ejemplos: series, fotos, nube, domótica, IA</span><span>10</span></li>
+    <li><span>Desde el móvil</span><span>15</span></li>
+    <li><span>Reinstalar el sistema</span><span>16</span></li>
+    <li><span>Seguridad y copias de seguridad</span><span>17</span></li>
+    <li><span>Mantenimiento</span><span>18</span></li>
+    <li><span>Problemas frecuentes</span><span>19</span></li>
+    <li><span>Garantía y soporte</span><span>20</span></li>
+    <li><span>Glosario</span><span>21</span></li>
+    <li><span>Mis datos</span><span>23</span></li>
+  </ul>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>2</span></div>
+</section>
+
+<!-- 3 · what you can do -->
+<section class="page">
+  <div class="kicker">Qué puedes hacer</div>
+  <h1>Un solo equipo, muchas cosas</h1>
+  <div class="tiles">
+    <div class="tile"><i style="background:#4e6a3b">S</i><div><b>Series y películas</b><span>Tu propio "Netflix" con Jellyfin en la tele, el móvil y el navegador.</span></div></div>
+    <div class="tile"><i style="background:#6b3b52">F</i><div><b>Fotos del móvil</b><span>Copia automática con Immich, con búsqueda y reconocimiento de caras.</span></div></div>
+    <div class="tile"><i style="background:#3b4f6b">N</i><div><b>Tu nube</b><span>Archivos, calendario y contactos con Nextcloud.</span></div></div>
+    <div class="tile"><i style="background:#c28a2f">D</i><div><b>Domótica</b><span>Luces, enchufes y sensores con Home Assistant, sin depender de la nube.</span></div></div>
+    <div class="tile"><i style="background:#3b6b5e">I</i><div><b>IA local</b><span>Un chat de inteligencia artificial privado, en tu servidor.</span></div></div>
+    <div class="tile"><i style="background:#6b4a3b">C</i><div><b>Copias de seguridad</b><span>Copias cifradas y avisos si un disco empieza a fallar.</span></div></div>
+  </div>
+  <h2>Cómo encaja en tu casa</h2>
+  <img class="shot" src="../../wiki/img/como-funciona.svg" alt="">
+  <p class="caption">Tus dispositivos se conectan al servidor por la red de casa. Internet solo se usa para descargar y actualizar.</p>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>3</span></div>
+</section>
+
+<!-- 4 · editions -->
+<section class="page">
+  <div class="kicker">Las ediciones</div>
+  <h1>¿Qué equipo tienes?</h1>
+  <p>Tu servidor lleva una de estas dos ediciones de HomeTempleOS. Las dos se manejan desde el navegador y tienen el mismo asistente: solo cambia lo que ofrece.</p>
+  <div class="two">
+    <div class="box">
+      <h3 style="margin-top:0">Server</h3>
+      <p>El servidor para todo: series y películas, música, televisión, fotos, tu nube, domótica e IA local.</p>
+      <p style="margin:0;color:var(--muted);font-size:7.6pt">También puede trabajar como ayudante de un Jellyfin que ya tengas en otro equipo.</p>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">NAS</h3>
+      <p>Para guardar y compartir: fotos del móvil, carpetas compartidas, sincronización, copias de seguridad y tu nube.</p>
+      <p style="margin:0;color:var(--muted);font-size:7.6pt">Sencillo y centrado: no trae nada más.</p>
+    </div>
+  </div>
+  <div class="note"><b>Un asistente para las dos.</b> La primera vez te pregunta qué quieres hacer y solo instala eso. Puedes cambiarlo cuando quieras.</div>
+  <h2>Cómo saber la edición y la versión</h2>
+  <p>En la cabecera de la página de configuración, o en una terminal:</p>
+  <pre>$ hometempleos-version
+HomeTempleOS 3.0.0
+  edition:  server
+  platform: 3.0.0</pre>
+  <h2>Qué necesitas</h2>
+  <ul>
+    <li>Un router con un puerto de red libre.</li>
+    <li>Un móvil, tablet u ordenador conectado a la misma red.</li>
+    <li>Internet para descargar las apps la primera vez y para actualizarlas.</li>
+  </ul>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>4</span></div>
+</section>
+
+<!-- 5 · before you start -->
+<section class="page">
+  <div class="kicker">Antes de empezar</div>
+  <h1>Colocación y conexión</h1>
+  <h2>En la caja</h2>
+  <table>
+    <tr><th>Equipo</th><th>Contenido habitual</th></tr>
+    <tr><td>Servidor</td><td>el equipo, el cable de alimentación, un cable de red y esta guía</td></tr>
+  </table>
+  <h2>Dónde colocarlo</h2>
+  <ul>
+    <li>En un lugar ventilado, sin tapar las rejillas y lejos de fuentes de calor.</li>
+    <li>El servidor puede ir junto al router. <b>Conéctalo por cable</b>: es más rápido y estable que el wifi, sobre todo para vídeo en 4K.</li>
+    <li>Si guardas datos importantes, un <b>SAI</b> (batería) evita que un corte de luz dañe los discos.</li>
+  </ul>
+  <h2>Conexiones</h2>
+  <ol class="steps">
+    <li>Cable de red entre el servidor y un puerto libre del router.</li>
+    <li>Cable de alimentación al enchufe.</li>
+  </ol>
+  <div class="tip"><b>Consejo:</b> el servidor no necesita pantalla. Si quieres verla la primera vez para leer su dirección, conecta una y quítala después.</div>
+  <h2>Consumo</h2>
+  <p>Un servidor doméstico típico consume entre 10 y 40 W en reposo: puede estar encendido todo el día.</p>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>5</span></div>
+</section>
+
+<!-- 6 · first boot -->
+<section class="page">
+  <div class="kicker">El primer encendido</div>
+  <h1>Enciende y abre la página</h1>
+  <ol class="steps">
+    <li>Pulsa el botón de encendido. En dos o tres minutos el servidor ya está en la red.</li>
+    <li>En un ordenador, móvil o tablet de casa, abre el navegador.</li>
+    <li>Escribe la dirección del servidor seguida de <code>:8731</code>, por ejemplo <code>http://192.168.1.50:8731</code>. En la mayoría de redes también funciona <code>http://hometempleos.local:8731</code>.</li>
+    <li>Entra con la contraseña de fábrica <code>live</code>.</li>
+  </ol>
+  <img class="shot" src="img/login.png" alt="" style="width:34%;margin-left:auto;margin-right:auto">
+  <h2>¿Cuál es la dirección del servidor?</h2>
+  <table>
+    <tr><th>Dónde mirarla</th><th>Cómo</th></tr>
+    <tr><td>El router</td><td>en su página de administración, lista de dispositivos: aparece como <b>hometempleos</b></td></tr>
+    <tr><td>La pantalla del servidor</td><td>conecta una: la dirección aparece al iniciar sesión en la consola</td></tr>
+    <tr><td>Por nombre</td><td><code>http://hometempleos.local:8731</code></td></tr>
+  </table>
+  <div class="tip"><b>Guárdala en favoritos.</b> <code>http://&lt;ip&gt;:8731</code> es el panel de control de todo tu servidor.</div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>6</span></div>
+</section>
+
+<!-- 7 · assistant 1 -->
+<section class="page">
+  <div class="kicker">El asistente de configuración</div>
+  <h1>Cuatro preguntas y listo</h1>
+  <p>La primera vez que entras aparece un asistente, como en un ordenador nuevo. Hace una pregunta por pantalla.</p>
+  <h3>1 · Bienvenida</h3>
+  <p>Muestra la edición, la versión, la dirección y la memoria del equipo. Pulsa <b>Empezar</b>.</p>
+  <h3>2 · Contraseña</h3>
+  <p>Elige una contraseña nueva para la página (mínimo 6 caracteres). La de fábrica la conoce todo el mundo, así que el asistente no deja seguir sin cambiarla.</p>
+  <h3>3 · Qué quieres hacer</h3>
+  <p>Marca todo lo que te interese. Cada opción instala y conecta las apps necesarias.</p>
+  <img class="shot" src="../../wiki/img/asistente-3-que-quieres.png" alt="">
+  <div class="tip"><b>Consejo:</b> empieza por lo que más vayas a usar. Puedes añadir más cosas cuando quieras desde la página de configuración.</div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>7</span></div>
+</section>
+
+<!-- 8 · assistant 2 -->
+<section class="page">
+  <div class="kicker">El asistente de configuración</div>
+  <h1>Instalación y primeras apps</h1>
+  <h3>4 · Casi listo</h3>
+  <p>Revisa la zona horaria y la carpeta de datos (<code>/DATA</code>). Normalmente no hay que tocar nada. Pulsa <b>Instalar</b>.</p>
+  <h3>5 · Instalando</h3>
+  <p>El servidor descarga y arranca las apps. La primera vez tarda unos minutos, según tu conexión.</p>
+  <h3>6 · Todo listo</h3>
+  <p>Aparecen los accesos a cada app con su número de puerto.</p>
+  <img class="shot" src="../../wiki/img/asistente-5-listo.png" alt="" style="height:58mm;object-fit:cover;object-position:center">
+  <table>
+    <tr><th>Pregunta</th><th>Respuesta</th></tr>
+    <tr><td>¿Puedo saltármelo?</td><td>Sí: <i>Configurar a mano</i> lo cierra y no vuelve a salir.</td></tr>
+    <tr><td>¿Y si me equivoco?</td><td>Activa o desactiva apps en la página y pulsa <i>Guardar y desplegar</i>. Desactivar no borra datos.</td></tr>
+    <tr><td>Terminó con errores</td><td>Comprueba internet y vuelve a pulsar <i>Guardar y desplegar</i>.</td></tr>
+    <tr><td>Ya tengo Jellyfin en otro equipo</td><td>En el paso 4 marca <i>Mi Jellyfin está en otro equipo</i> (edición Server).</td></tr>
+  </table>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>8</span></div>
+</section>
+
+<!-- 9 · setup page -->
+<section class="page">
+  <div class="kicker">La página de configuración</div>
+  <h1>El panel de control</h1>
+  <img class="shot" src="../../wiki/img/setup-apps.png" alt="" style="height:52mm;object-fit:cover;object-position:top">
+  <table>
+    <tr><th>Pestaña</th><th>Qué hace</th></tr>
+    <tr><td><b>Apps</b></td><td>un interruptor por app; <i>Guardar y desplegar</i> las pone en marcha, <i>Actualizar</i> instala versiones nuevas, <i>Parar todo</i> las apaga</td></tr>
+    <tr><td><b>Conectar</b></td><td>une las apps de descargas entre sí, listas de TV, Samba, bot de Telegram</td></tr>
+    <tr><td><b>Ajustes</b></td><td>carpeta de datos, zona horaria, modo ligero, puertos</td></tr>
+      </table>
+  <h2>Direcciones de las apps</h2>
+  <table>
+    <tr><th>App</th><th>Puerto</th><th>App</th><th>Puerto</th></tr>
+    <tr><td>Jellyfin</td><td>8096</td><td>Immich</td><td>2283</td></tr>
+    <tr><td>Jellyseerr</td><td>5055</td><td>Nextcloud</td><td>8090</td></tr>
+    <tr><td>Sonarr / Radarr</td><td>8989 / 7878</td><td>Home Assistant</td><td>8123</td></tr>
+    <tr><td>qBittorrent</td><td>8080</td><td>IA local</td><td>3000</td></tr>
+  </table>
+  <p>Se abre cada una con <code>http://&lt;ip&gt;:&lt;puerto&gt;</code>, o con el enlace <i>Abrir</i> de su tarjeta.</p>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>9</span></div>
+</section>
+
+<!-- 10 · example jellyfin -->
+<section class="page">
+  <div class="kicker">Ejemplo 1 · edición Server</div>
+  <h1>Tu "Netflix" en casa</h1>
+  <p class="lead">Ver tus películas y series en la tele del salón, el móvil o el portátil.</p>
+  <ol class="steps">
+    <li>En el asistente marca <b>Series y películas</b> (o activa Jellyfin en <i>Apps</i>).</li>
+    <li>Abre <b>Jellyfin</b> en <code>http://&lt;ip&gt;:8096</code>, elige idioma y crea tu usuario.</li>
+    <li>Añade una biblioteca: tipo <i>Películas</i>, carpeta <code>/data/Media/Movies</code>. Repite con <i>Series</i> y <code>/data/Media/TV Shows</code>.</li>
+    <li>Copia tus películas a la carpeta compartida <b>Media/Movies</b> desde el ordenador, o pídelas desde <b>Jellyseerr</b> (<code>:5055</code>) y se descargarán solas.</li>
+    <li>En la tele, instala la app <b>Jellyfin</b>, escribe la dirección del servidor y entra con tu usuario.</li>
+  </ol>
+  <h2>Apps de Jellyfin para cada pantalla</h2>
+  <table>
+    <tr><th>Dispositivo</th><th>Dónde conseguirla</th></tr>
+    <tr><td>Android TV, Google TV, Fire TV</td><td>su tienda de apps: "Jellyfin"</td></tr>
+    <tr><td>Smart TV LG (webOS)</td><td>LG Content Store: "Jellyfin"</td></tr>
+    <tr><td>iPhone, iPad, Apple TV</td><td>App Store: "Jellyfin" o "Swiftfin"</td></tr>
+    <tr><td>Android</td><td>Google Play o F-Droid</td></tr>
+    <tr><td>Ordenador</td><td>el navegador, o Jellyfin Media Player</td></tr>
+  </table>
+  <div class="tip"><b>Subtítulos automáticos:</b> con Bazarr activado, las series y películas descargadas reciben subtítulos solos; elige los idiomas una vez en Bazarr (<code>:6767</code>).</div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>10</span></div>
+</section>
+
+<!-- 11 · example immich -->
+<section class="page">
+  <div class="kicker">Ejemplo 2 · Server y NAS</div>
+  <h1>Las fotos del móvil, en casa</h1>
+  <p class="lead">Copia automática de fotos y vídeos, sin pagar almacenamiento en la nube.</p>
+  <ol class="steps">
+    <li>Activa <b>Fotos del móvil</b> en el asistente (Immich).</li>
+    <li>Abre <code>http://&lt;ip&gt;:2283</code> y crea la cuenta de administrador.</li>
+    <li>En el móvil instala la app <b>Immich</b> (Google Play, F-Droid o App Store).</li>
+    <li>Escribe la dirección del servidor, <code>http://&lt;ip&gt;:2283</code>, y entra con tu cuenta.</li>
+    <li>Activa la <b>copia de seguridad</b> y elige los álbumes. A partir de ahí, cada foto nueva se sube sola cuando estés en casa.</li>
+  </ol>
+  <h2>Lo que puedes hacer después</h2>
+  <ul>
+    <li>Buscar por lo que aparece en la foto ("playa", "perro") o por persona.</li>
+    <li>Crear álbumes compartidos con tu familia: cada uno con su usuario.</li>
+    <li>Ver tus recuerdos de "hace un año" y el mapa de dónde hiciste cada foto.</li>
+  </ul>
+  <div class="note"><b>Importante:</b> las fotos guardadas solo en el servidor son el original, no una copia. Inclúyelas en tu copia de seguridad (página 17).</div>
+  <h2>Carpetas compartidas</h2>
+  <p>Con <b>Samba</b> (pestaña <i>Conectar</i>) el servidor aparece en la red de Windows, macOS y Linux. Desde Windows: <code>\\hometempleos</code> en el explorador; desde macOS: <i>Ir → Conectarse al servidor</i>, <code>smb://hometempleos.local</code>.</p>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>11</span></div>
+</section>
+
+<!-- 12 · example nextcloud -->
+<section class="page">
+  <div class="kicker">Ejemplo 3 · Server y NAS</div>
+  <h1>Tu propia nube</h1>
+  <p class="lead">Archivos, calendario y contactos en tu servidor, como Google Drive o iCloud pero en casa.</p>
+  <ol class="steps">
+    <li>Activa <b>Tu nube</b> en el asistente o <i>Nextcloud</i> en <i>Apps → Hogar</i>.</li>
+    <li>Abre <code>http://&lt;ip&gt;:8090</code>. Elige un usuario administrador y una contraseña; la base de datos ya está rellenada. Pulsa <i>Instalar</i>.</li>
+    <li>Crea un usuario para cada persona de casa (<i>Usuarios → Nuevo usuario</i>).</li>
+    <li>Instala las apps en cada dispositivo y apunta a <code>http://&lt;ip&gt;:8090</code>.</li>
+  </ol>
+  <table>
+    <tr><th>Dispositivo</th><th>App</th><th>Para qué</th></tr>
+    <tr><td>Móvil</td><td>Nextcloud</td><td>ver archivos, subir fotos</td></tr>
+    <tr><td>Ordenador</td><td>Nextcloud Desktop</td><td>sincronizar una carpeta</td></tr>
+    <tr><td>Android</td><td>DAVx5</td><td>calendario y contactos</td></tr>
+    <tr><td>iPhone</td><td>Ajustes → Cuentas (CalDAV/CardDAV)</td><td>calendario y contactos</td></tr>
+  </table>
+  <div class="tip"><b>Ejemplo:</b> crea una carpeta <i>Familia</i>, compártela con todos los usuarios de casa y usadla para documentos, recetas o los papeles del coche.</div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>12</span></div>
+</section>
+
+<!-- 13 · example home assistant -->
+<section class="page">
+  <div class="kicker">Ejemplo 4 · edición Server</div>
+  <h1>Una casa que se adapta a ti</h1>
+  <p class="lead">Luces, enchufes, persianas, termostatos y sensores de casi cualquier marca, controlados desde casa.</p>
+  <ol class="steps">
+    <li>Activa <b>Domótica</b> en el asistente (Home Assistant).</li>
+    <li>Abre <code>http://&lt;ip&gt;:8123</code>, crea tu cuenta e indica dónde está tu casa.</li>
+    <li>Home Assistant <b>descubre solo</b> muchos aparatos de tu red (televisores, Chromecast, luces Philips Hue…). Acepta los que quieras.</li>
+    <li>Instala la app <b>Home Assistant</b> en el móvil para controlar la casa y recibir avisos.</li>
+  </ol>
+  <h2>Ideas de automatizaciones</h2>
+  <table>
+    <tr><th>Cuando…</th><th>Entonces…</th></tr>
+    <tr><td>se pone el sol</td><td>enciende la luz del salón al 40 %</td></tr>
+    <tr><td>no queda nadie en casa</td><td>apaga los enchufes inteligentes</td></tr>
+    <tr><td>la lavadora deja de consumir</td><td>te avisa en el móvil</td></tr>
+    <tr><td>son las 7:30 de un día laborable</td><td>sube las persianas</td></tr>
+  </table>
+  <p>Se crean en <i>Ajustes → Automatizaciones y escenas</i>, con un editor visual: sin escribir código.</p>
+  <div class="note"><b>Zigbee o Z-Wave:</b> para sensores de estas tecnologías hace falta un adaptador USB; conéctalo al servidor y añádelo en <i>Ajustes → Dispositivos</i>.</div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>13</span></div>
+</section>
+
+<!-- 14 · example AI -->
+<section class="page">
+  <div class="kicker">Ejemplo 5 · edición Server</div>
+  <h1>Una IA que no sale de casa</h1>
+  <p class="lead">Un chat de inteligencia artificial que funciona dentro de tu servidor: lo que escribes es solo tuyo.</p>
+  <ol class="steps">
+    <li>Activa <b>IA local</b> en el asistente.</li>
+    <li>Abre <code>http://&lt;ip&gt;:3000</code> y crea tu cuenta (la primera es la de administrador).</li>
+    <li>Descarga un modelo desde los ajustes de modelos, escribiendo su nombre (por ejemplo <code>llama3.2:3b</code>).</li>
+    <li>Elige el modelo arriba a la izquierda y escribe tu pregunta.</li>
+  </ol>
+  <h2>Qué modelo elegir</h2>
+  <table>
+    <tr><th>Memoria del servidor</th><th>Modelos orientativos</th></tr>
+    <tr><td>8 GB</td><td><code>llama3.2:3b</code>, <code>qwen2.5:3b</code></td></tr>
+    <tr><td>16 GB</td><td><code>llama3.1:8b</code>, <code>mistral:7b</code></td></tr>
+    <tr><td>32 GB o más</td><td><code>qwen2.5:14b</code></td></tr>
+  </table>
+  <h2>Para qué usarla</h2>
+  <ul>
+    <li>Resumir un documento largo o un correo.</li>
+    <li>Corregir y mejorar un texto, o traducirlo.</li>
+    <li>Explicar un error de un programa.</li>
+    <li>Ayudarte a escribir una automatización de Home Assistant.</li>
+  </ul>
+  <div class="tip"><b>Paciencia:</b> sin tarjeta gráfica responde más despacio que un servicio en la nube, pero es privada y sin cuotas.</div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>14</span></div>
+</section>
+
+<!-- 15 · from the phone -->
+<section class="page">
+  <div class="kicker">Desde el móvil</div>
+  <h1>Tu servidor en el bolsillo</h1>
+  <p>Casi todas las apps tienen su versión para móvil. Instálalas desde la tienda de tu teléfono y escribe la dirección del servidor (según tu edición, tendrás unas u otras).</p>
+  <table>
+    <tr><th>App del móvil</th><th>Para qué</th><th>Dirección</th></tr>
+    <tr><td><b>Jellyfin</b></td><td>ver series, películas y música</td><td><code>http://&lt;ip&gt;:8096</code></td></tr>
+    <tr><td><b>Immich</b></td><td>subir las fotos solas</td><td><code>http://&lt;ip&gt;:2283</code></td></tr>
+    <tr><td><b>Nextcloud</b></td><td>archivos y carpetas</td><td><code>http://&lt;ip&gt;:8090</code></td></tr>
+    <tr><td><b>Home Assistant</b></td><td>controlar la casa y recibir avisos</td><td><code>http://&lt;ip&gt;:8123</code></td></tr>
+    <tr><td><b>Navegador</b></td><td>pedir películas en Jellyseerr, la página de configuración</td><td><code>:5055</code>, <code>:8731</code></td></tr>
+  </table>
+  <h2>El bot de Telegram</h2>
+  <p>En la pestaña <i>Conectar</i> puedes enlazar un bot de Telegram. Desde el chat podrás:</p>
+  <ul>
+    <li>ver si todo está en marcha y cuánta memoria y disco quedan;</li>
+    <li>reiniciar una app o desplegar las apps;</li>
+    <li>pedir una película o una serie;</li>
+    <li>recibir un aviso cuando termina una descarga.</li>
+  </ul>
+  <h2>Fuera de casa</h2>
+  <p>Para usar las apps cuando no estás en casa, instala una <b>VPN</b> como WireGuard o Tailscale en el servidor y en el móvil: entrarás en tu red como si estuvieras en el sofá. <b>No abras puertos del router.</b></p>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>15</span></div>
+</section>
+
+<!-- 16 · reinstall -->
+<section class="page">
+  <div class="kicker">Reinstalar el sistema</div>
+  <h1>Del USB al disco</h1>
+  <p>Tu equipo ya viene instalado. Esta página sirve si algún día quieres empezar de cero o instalar HomeTempleOS en otro servidor.</p>
+  <img class="shot" src="../../wiki/img/instalacion.svg" alt="">
+  <ol class="steps">
+    <li>Descarga la ISO de tu edición (Server o NAS) desde <b>github.com/SrJea/HomeTempleOS/releases</b> y comprueba su hash.</li>
+    <li>Grábala en un USB con Ventoy, balenaEtcher o Rufus (modo DD).</li>
+    <li>Arranca desde el USB (tecla <code>F12</code>, <code>F11</code>, <code>F8</code> o <code>Esc</code> al encender, según la marca).</li>
+    <li>Elige <b>Install</b> en el menú de arranque. Solo pregunta el disco y confirma el borrado; el resto es automático.</li>
+    <li>Al reiniciar, abre <code>http://&lt;ip&gt;:8731</code>: el asistente hace el resto.</li>
+  </ol>
+  <div class="note"><b>Atención:</b> la instalación borra el disco elegido. Haz antes una copia de tus datos (página 17).</div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>16</span></div>
+</section>
+
+<!-- 17 · security + backups -->
+<section class="page">
+  <div class="kicker">Seguridad</div>
+  <h1>Tu servidor, protegido</h1>
+  <table>
+    <tr><th>Contraseña</th><th>Cómo cambiarla</th><th>De fábrica</th></tr>
+    <tr><td>Página de configuración</td><td>el asistente la pide</td><td><code>live</code></td></tr>
+    <tr><td>Usuario del sistema</td><td>terminal: <code>passwd</code></td><td><code>live</code></td></tr>
+    <tr><td>Cada app</td><td>dentro de la app</td><td>la eliges tú</td></tr>
+  </table>
+  <div class="note"><b>El primer día:</b> cambia también la contraseña del usuario del sistema con <code>passwd</code>. El acceso remoto por SSH está activado.</div>
+  <h2>Copias de seguridad: la regla 3-2-1</h2>
+  <div class="two">
+    <div class="box" style="text-align:center"><span class="chip">3</span><p style="margin-top:2mm">copias de lo importante</p></div>
+    <div class="box" style="text-align:center"><span class="chip">2</span><p style="margin-top:2mm">soportes distintos</p></div>
+  </div>
+  <div class="box" style="text-align:center;margin-top:3mm"><span class="chip">1</span> <span>copia fuera de casa (un familiar o una nube cifrada)</span></div>
+  <ol class="steps" style="margin-top:4mm">
+    <li>Activa <b>Copias de seguridad</b> (Duplicati y Scrutiny).</li>
+    <li>En Duplicati (<code>:8200</code>) crea una copia de <code>/source/Photos</code> y <code>/source/Documents</code>, cifrada, a un segundo disco o a la nube.</li>
+    <li>Prográmala cada noche y prueba a restaurar un archivo.</li>
+  </ol>
+  <h2>Desde fuera de casa</h2>
+  <p><b>No abras puertos del router.</b> Usa una VPN (WireGuard o Tailscale): el móvil entra en tu red como si estuvieras en casa.</p>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>17</span></div>
+</section>
+
+<!-- 18 · maintenance -->
+<section class="page">
+  <div class="kicker">Mantenimiento</div>
+  <h1>Unos minutos al mes</h1>
+  <table>
+    <tr><th>Cada…</th><th>Haz esto</th><th>Dónde</th></tr>
+    <tr><td>mes</td><td>actualiza las apps</td><td>página → <i>Actualizar</i></td></tr>
+    <tr><td>mes</td><td>actualiza el sistema</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
+    <tr><td>mes</td><td>mira la salud de los discos</td><td>Scrutiny (<code>:8086</code>)</td></tr>
+    <tr><td>trimestre</td><td>restaura un archivo de prueba</td><td>Duplicati (<code>:8200</code>)</td></tr>
+    <tr><td>año</td><td>limpia el polvo de las rejillas</td><td>con el equipo apagado</td></tr>
+  </table>
+  <h2>Apagar y reiniciar</h2>
+  <ul>
+    <li>Desde <b>Cockpit</b>: <code>https://&lt;ip&gt;:9090</code>, usuario <code>archivist</code>, botón de apagado.</li>
+    <li>Desde la terminal: <code>sudo poweroff</code> o <code>sudo reboot</code>.</li>
+    <li>No lo desenchufes encendido: puedes dañar los datos.</li>
+  </ul>
+  <h2>Controlarlo desde el móvil</h2>
+  <p>El <b>bot de Telegram</b> (pestaña <i>Conectar</i>) te deja ver el estado, reiniciar apps, desplegar y pedir películas desde el móvil, y te avisa cuando termina una descarga.</p>
+  <div class="tip"><b>Versiones nuevas</b> de HomeTempleOS se publican en GitHub con su lista de novedades.</div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>18</span></div>
+</section>
+
+<!-- 19 · troubleshooting -->
+<section class="page">
+  <div class="kicker">Problemas frecuentes</div>
+  <h1>Si algo no va</h1>
+  <table>
+    <tr><th>Qué pasa</th><th>Qué hacer</th></tr>
+    <tr><td>No encuentro la dirección del servidor</td><td>Mira la lista de dispositivos del router (<b>hometempleos</b>) o prueba <code>http://hometempleos.local:8731</code>.</td></tr>
+    <tr><td>La página no carga</td><td>Espera tres minutos tras encender. Comprueba que estás en la misma red. Reinicia el servidor.</td></tr>
+    <tr><td>Una app sale "sin desplegar"</td><td>Actívala y pulsa <i>Guardar y desplegar</i>; mira el registro que aparece.</td></tr>
+    <tr><td>El asistente terminó con errores</td><td>Suele ser la conexión. Comprueba internet y vuelve a desplegar.</td></tr>
+    <tr><td>Jellyfin no ve las películas</td><td>Revisa que la biblioteca apunte a <code>/data/Media/Movies</code> y pulsa <i>Escanear</i>.</td></tr>
+    <tr><td>Nextcloud dice "dominio no de confianza"</td><td>Entra por la dirección IP del servidor.</td></tr>
+    <tr><td>La IA va muy lenta</td><td>Usa un modelo más pequeño (página 14).</td></tr>
+    <tr><td>Olvidé la contraseña de la página</td><td>En el servidor: <code>sudo rm /etc/hometempleos/setup-password</code> y vuelve a entrar con <code>live</code>.</td></tr>
+  </table>
+  <div class="note"><b>Más ayuda:</b> la wiki completa está en tu servidor (<code>:8731/wiki/</code>) y en internet. Escanea el código de la última página.</div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>19</span></div>
+</section>
+
+<!-- 20 · warranty -->
+<section class="page">
+  <div class="kicker">Garantía y soporte</div>
+  <h1>Estamos para ayudarte</h1>
+  <h2>Cómo se prepara tu equipo</h2>
+  <ol class="steps">
+    <li><b>Selección:</b> equipos usados de empresas y centros educativos.</li>
+    <li><b>Revisión</b> del hardware y de los discos.</li>
+    <li><b>Borrado seguro</b> de los discos: no queda ningún dato del dueño anterior.</li>
+    <li><b>Instalación</b> de HomeTempleOS y prueba final.</li>
+  </ol>
+  <h2>Tus garantías</h2>
+  <table>
+    <tr><td><b>Garantía</b></td><td>3 años, según la ley de consumidores para equipos reacondicionados</td></tr>
+    <tr><td><b>Devolución</b></td><td>14 días naturales desde la entrega en compras a distancia</td></tr>
+    <tr><td><b>Datos</b></td><td>los discos se entregan borrados</td></tr>
+    <tr><td><b>Entrega</b></td><td>a domicilio, o configuración en persona si la distancia lo permite</td></tr>
+  </table>
+  <p style="font-size:7.4pt;color:var(--muted)">Las condiciones exactas son las de tu factura y la legislación vigente.</p>
+  <h2>Antes de escribirnos</h2>
+  <ul>
+    <li>Consulta los problemas frecuentes (página 19) y la wiki.</li>
+    <li>Apunta la versión (<code>hometempleos-version</code>) y qué estabas haciendo.</li>
+    <li>Si una app falla, copia el registro que muestra la página al desplegar.</li>
+  </ul>
+  <p><b>Errores y propuestas:</b> github.com/SrJea/HomeTempleOS/issues. <b>Tu equipo, la garantía o una devolución:</b> el contacto de HomeLab Temple que figura en tu factura.</p>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>20</span></div>
+</section>
+
+<!-- 21 · glossary -->
+<section class="page">
+  <div class="kicker">Glosario</div>
+  <h1>Palabras que verás</h1>
+  <table>
+    <tr><td><b>App</b></td><td>programa que funciona en el servidor y se usa desde el navegador.</td></tr>
+    <tr><td><b>Biblioteca</b></td><td>en Jellyfin, una carpeta de películas, series o música.</td></tr>
+    <tr><td><b>Desplegar</b></td><td>poner en marcha las apps activadas.</td></tr>
+    <tr><td><b>Modo ligero</b></td><td>ajuste para servidores de 2 a 4 GB de memoria.</td></tr>
+    <tr><td><b>Edición</b></td><td>variante de HomeTempleOS: Server o NAS.</td></tr>
+    <tr><td><b>IP</b></td><td>dirección de un aparato en la red, como <code>192.168.1.50</code>.</td></tr>
+    <tr><td><b>IPTV</b></td><td>canales de televisión por internet, a partir de listas.</td></tr>
+    <tr><td><b>ISO</b></td><td>archivo con el sistema, para grabarlo en un USB.</td></tr>
+    <tr><td><b>Modo live</b></td><td>usar el sistema desde el USB, sin instalarlo.</td></tr>
+    <tr><td><b>NAS</b></td><td>servidor para guardar y compartir archivos en la red.</td></tr>
+    <tr><td><b>Puerto</b></td><td>número que identifica una app: <code>:8096</code> es Jellyfin.</td></tr>
+    <tr><td><b>SAI</b></td><td>batería que mantiene el equipo encendido si se va la luz.</td></tr>
+    <tr><td><b>Samba</b></td><td>carpetas compartidas con Windows, macOS, Linux y teles.</td></tr>
+    <tr><td><b>SMART</b></td><td>datos de salud de los discos.</td></tr>
+    <tr><td><b>VPN</b></td><td>túnel cifrado para entrar en tu red desde fuera.</td></tr>
+    <tr><td><b>/DATA</b></td><td>carpeta del servidor donde se guarda todo.</td></tr>
+  </table>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>21</span></div>
+</section>
+
+<!-- 22 · notes -->
+<section class="page">
+  <div class="kicker">Notas</div>
+  <h1>Tus apuntes</h1>
+  <div class="lines">
+    <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+    <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+  </div>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>22</span></div>
+</section>
+
+<!-- 23 · my data -->
+<section class="page cream">
+  <div class="kicker">Mis datos</div>
+  <h1>Datos de tu equipo</h1>
+  <p>Rellena esta página y guárdala en un sitio seguro. <b>No apuntes aquí contraseñas completas</b>: una pista que solo entiendas tú es suficiente.</p>
+  <div class="field">Edición y versión</div>
+  <div class="field">Dirección del servidor (IP)</div>
+  <div class="field">Fecha de compra y número de factura</div>
+  <div class="field">Usuario del sistema</div>
+  <div class="field">Pista de la contraseña de la página de configuración</div>
+  <h2>Mis apps</h2>
+  <table>
+    <tr><th>App</th><th>Dirección</th><th>Usuario</th></tr>
+    <tr><td>Jellyfin</td><td>http://&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:8096</td><td></td></tr>
+    <tr><td>Immich</td><td>http://&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:2283</td><td></td></tr>
+    <tr><td>Nextcloud</td><td>http://&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:8090</td><td></td></tr>
+    <tr><td>Home Assistant</td><td>http://&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:8123</td><td></td></tr>
+    <tr><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td></tr>
+  </table>
+  <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>23</span></div>
+</section>
+
+<!-- 24 · back cover -->
+<section class="page cover"><div class="in">
+  <img class="wm" src="../../branding/src/wordmark-light.png" alt="HomeTempleOS" style="margin-top:0;width:90mm">
+  <div class="sub" style="margin-top:10mm;max-width:100mm">La documentación completa, siempre actualizada, con buscador y en tu servidor sin internet.</div>
+  <div style="display:flex;gap:10mm;margin-top:14mm">
+    <div><img class="qr" src="img/qr-wiki.svg" alt=""><div style="font-size:7.5pt;margin-top:2mm;color:#dfe8d6">Wiki</div></div>
+    <div><img class="qr" src="img/qr-github.svg" alt=""><div style="font-size:7.5pt;margin-top:2mm;color:#dfe8d6">Código y descargas</div></div>
+  </div>
+  <div style="margin-top:8mm;font-size:8pt;color:#c9d6bd;line-height:1.7">
+    srjea.github.io/HomeTempleOS/wiki<br>github.com/SrJea/HomeTempleOS<br>En tu servidor: http://&lt;ip&gt;:8731/wiki/
+  </div>
+  <div class="bottom"><div><b>HomeLab Temple</b>Servidores reacondicionados para tus medios y tu hogar</div>
+    <img src="../../branding/src/icon-1024.png" alt="" style="width:14mm;height:14mm;border-radius:3.5mm"></div>
+</div></section>
+
+</body>
+</html>
