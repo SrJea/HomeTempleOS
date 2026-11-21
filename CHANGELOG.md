@@ -15,6 +15,14 @@
   automation, :8123) and **local AI** (Ollama + Open WebUI, :3000).
 - **macOS-style desktop**: menu bar at the top, dock at the bottom, WhiteSur
   theme with green icons, window buttons on the left, Inter font.
+- **macOS-style installation**: desktops get a branded installer (HomeTempleOS
+  name, logo, green sidebar, five-slide slideshow, "erase disk" preselected,
+  "Instalar HomeTempleOS" launcher) and a "probar o instalar" welcome in the
+  live session; servers install automatically from the boot menu (preseed:
+  only the disk and one confirmation are asked, no internet needed), and the
+  setup page opens with a **first-run assistant** (password, what you want to
+  do, install, done).
+- live system in Spanish by default (es_ES, Spanish keyboard, Europe/Madrid).
 - versions: platform and nas/media/companion/desktop **3.0.0**, device **2.0.0**
   (major: paths and commands changed).
 

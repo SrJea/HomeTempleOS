@@ -1,0 +1,35 @@
+#!/bin/sh
+# Live session only: "Probar o instalar", like a macOS installer. Puts an
+# "Instalar HomeTempleOS" icon on the desktop and offers to start the installer.
+# Does nothing on an installed system or once dismissed.
+[ -d /run/live/medium ] || exit 0
+STATE="$HOME/.cache/hometempleos-live-welcome"
+LAUNCHER=""
+for f in /usr/share/applications/*.desktop; do
+    grep -q '^Exec=.*calamares' "$f" 2>/dev/null && { LAUNCHER=$f; break; }
+done
+[ -n "$LAUNCHER" ] || exit 0
+
+DESK=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
+mkdir -p "$DESK"
+if [ ! -e "$DESK/instalar-hometempleos.desktop" ]; then
+    cp "$LAUNCHER" "$DESK/instalar-hometempleos.desktop"
+    chmod +x "$DESK/instalar-hometempleos.desktop"
+    # trust it so XFCE opens it without the "untrusted launcher" prompt
+    gio set "$DESK/instalar-hometempleos.desktop" metadata::xfce-exe-checksum \
+        "$(sha256sum "$DESK/instalar-hometempleos.desktop" | cut -d' ' -f1)" 2>/dev/null || true
+fi
+[ -e "$STATE" ] && exit 0
+sleep 3
+if zenity --question --title="HomeTempleOS" --width=440 \
+    --text="<big><b>Bienvenido a HomeTempleOS</b></big>
+
+Estás usando el sistema desde el USB: puedes probarlo todo sin tocar tu disco.
+
+Cuando quieras quedártelo, instálalo en este equipo. Son unos pocos pasos y tardas unos minutos." \
+    --ok-label="Instalar HomeTempleOS" --cancel-label="Seguir probando"; then
+    touch "$STATE"
+    exo-open "$LAUNCHER" 2>/dev/null || gtk-launch "$(basename "$LAUNCHER" .desktop)" 2>/dev/null &
+else
+    touch "$STATE"
+fi

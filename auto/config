@@ -17,7 +17,7 @@ else
     BOOTAPPEND="${HOMETEMPLEOS_BOOTAPPEND:-boot=live components quiet}"
 fi
 # live-config sets hostname / live user (there is no lb config --hostname option)
-LIVE_APPEND="$BOOTAPPEND live-config.hostname=hometempleos live-config.username=archivist live-config.user-fullname=archivist live-config.locales=en_US.UTF-8 live-config.keyboard-layouts=us"
+LIVE_APPEND="$BOOTAPPEND live-config.hostname=hometempleos live-config.username=archivist live-config.user-fullname=archivist live-config.locales=es_ES.UTF-8 live-config.keyboard-layouts=es live-config.timezone=Europe/Madrid"
 
 lb config noauto \
     --mode debian \

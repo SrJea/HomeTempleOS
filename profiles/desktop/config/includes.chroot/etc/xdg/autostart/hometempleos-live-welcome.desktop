@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=HomeTempleOS: probar o instalar
+Comment=Only in the live session: offers to install HomeTempleOS
+Exec=hometempleos-live-welcome
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
