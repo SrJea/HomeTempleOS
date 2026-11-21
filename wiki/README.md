@@ -31,6 +31,7 @@ equipo** y funciona sin internet:
 | vas a instalarlo tú en otro equipo | [Instalación](Instalacion.md) |
 | es la primera vez que abres la página del servidor | [Asistente de configuración](Asistente.md) |
 | buscas una palabra que no conoces | [Glosario](Glosario.md) |
+| prefieres leerlo en papel | [Guía de uso en PDF](https://srjea.github.io/HomeTempleOS/booklet/HomeTempleOS-guia.pdf) |
 
 ## Servidores
 

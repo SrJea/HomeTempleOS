@@ -23,6 +23,11 @@
   setup page opens with a **first-run assistant** (password, what you want to
   do, install, done).
 - live system in Spanish by default (es_ES, Spanish keyboard, Europe/Madrid).
+- **documentation**: the wiki grows to 25 pages (first steps, setup assistant,
+  home stack, desktop, security and maintenance, warranty, glossary) with
+  screenshots and diagrams; the web version uses MkDocs Material; new
+  **user booklet** (`docs/booklet`, 24 A5 pages, PDF) and a new landing page.
+- setup page: **Actualizar** button per stack (pull newer images, recreate).
 - versions: platform and nas/media/companion/desktop **3.0.0**, device **2.0.0**
   (major: paths and commands changed).
 
