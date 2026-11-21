@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="branding/src/icon-1024.png" alt="" width="128">
-
 <img src="branding/src/wordmark.png" alt="HomeTempleOS" width="440">
 
 # HomeTempleOS
