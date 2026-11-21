@@ -1,6 +1,6 @@
 # Server stacks
 
-Two docker compose stacks, shipped on every server ISO; the edition (nas, media,
+Three docker compose stacks, shipped on every server ISO; the edition (nas, media,
 companion) only decides what the setup page turns on by default.
 
 | stack | edition | apps |
@@ -8,6 +8,7 @@ companion) only decides what the setup page turns on by default.
 | [`media/`](media/compose.yml) | `media` | Jellyfin, Sonarr, Radarr, Lidarr (off by default), Prowlarr, Bazarr, qBittorrent, FlareSolverr, Jellyseerr, Dispatcharr, meowtv (off by default), Tracker Studio |
 | [`media/`](media/compose.yml) + [`lite.yml`](media/lite.yml) | `companion` | same stack without Jellyfin/FlareSolverr/Lidarr, low-memory mode on |
 | [`nas/`](nas/compose.yml) | `nas` | Immich, File Browser, Syncthing, Duplicati, Scrutiny (+ Samba on the host) |
+| [`home/`](home/compose.yml) | any (off by default) | Nextcloud (+ MariaDB, Valkey) on :8090, Home Assistant (host network, :8123), local AI: Ollama + Open WebUI on :3000 |
 
 ## HomeTempleOS setup (`http://<host>:8731`)
 

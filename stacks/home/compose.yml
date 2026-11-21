@@ -1,0 +1,84 @@
+# HomeTempleOS home stack - personal cloud, home automation and local AI.
+# Managed by hometempleos-setup (http://<host>:8731); every app is a compose
+# profile switched on from the setup page (see ../media/compose.yml).
+name: hometempleos-home
+
+services:
+  # --- Nextcloud: files, calendar, contacts. First visit creates the admin
+  # account; the database is already filled in.
+  nextcloud:
+    profiles: [nextcloud]
+    container_name: nextcloud
+    image: docker.io/library/nextcloud:stable-apache
+    depends_on: [nextcloud-db, nextcloud-redis]
+    environment:
+      MYSQL_HOST: nextcloud-db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: ${NEXTCLOUD_DB_PASSWORD:-nextcloud}
+      REDIS_HOST: nextcloud-redis
+      NEXTCLOUD_TRUSTED_DOMAINS: "${HOST_IP:-localhost} localhost hometempleos hometempleos.local"
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/nextcloud/html:/var/www/html
+    ports: ["${NEXTCLOUD_PORT:-8090}:80"]
+    restart: unless-stopped
+
+  nextcloud-db:
+    profiles: [nextcloud]
+    container_name: nextcloud_db
+    image: docker.io/library/mariadb:11
+    command: --transaction-isolation=READ-COMMITTED
+    environment:
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: ${NEXTCLOUD_DB_PASSWORD:-nextcloud}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/nextcloud/db:/var/lib/mysql
+    restart: unless-stopped
+
+  nextcloud-redis:
+    profiles: [nextcloud]
+    container_name: nextcloud_redis
+    image: docker.io/valkey/valkey:9
+    restart: unless-stopped
+
+  # --- Home Assistant: needs the host network to discover devices (mDNS,
+  # UPnP, Bluetooth), so it always listens on :8123
+  homeassistant:
+    profiles: [homeassistant]
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    network_mode: host
+    privileged: true
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    restart: unless-stopped
+
+  # --- local AI: Ollama runs the models, Open WebUI is the chat page. Nothing
+  # leaves the house. Models are downloaded from Open WebUI (Ajustes > Modelos).
+  ollama:
+    profiles: [open-webui]
+    container_name: ollama
+    image: docker.io/ollama/ollama:latest
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/ollama:/root/.ollama
+    restart: unless-stopped
+
+  open-webui:
+    profiles: [open-webui]
+    container_name: open-webui
+    image: ghcr.io/open-webui/open-webui:main
+    depends_on: [ollama]
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      WEBUI_NAME: HomeTempleOS IA
+    volumes:
+      - ${APPDATA:-/DATA/AppData}/open-webui:/app/backend/data
+    ports: ["${OPENWEBUI_PORT:-3000}:8080"]
+    restart: unless-stopped

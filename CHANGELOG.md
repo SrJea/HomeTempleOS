@@ -10,6 +10,11 @@
 - **renamed everywhere**: ISOs `hometempleos-<edition>-<version>-amd64.iso`,
   `/opt/hometempleos`, `/etc/hometempleos`, `hometempleos-*` commands, services
   and menus, `HOMETEMPLEOS_*` build variables, hostname `hometempleos`.
+- **home stack** (`stacks/home`, setup page → *Hogar*), off by default on every
+  server: **Nextcloud** (personal cloud, :8090), **Home Assistant** (home
+  automation, :8123) and **local AI** (Ollama + Open WebUI, :3000).
+- **macOS-style desktop**: menu bar at the top, dock at the bottom, WhiteSur
+  theme with green icons, window buttons on the left, Inter font.
 - versions: platform and nas/media/companion/desktop **3.0.0**, device **2.0.0**
   (major: paths and commands changed).
 

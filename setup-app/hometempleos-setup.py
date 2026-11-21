@@ -90,6 +90,13 @@ APPS = [
          desc="Copias de seguridad cifradas a disco externo o nube."),
     dict(id="scrutiny", stack="nas", name="Scrutiny", port=("SCRUTINY_PORT", 8086),
          desc="Salud de los discos (SMART) con avisos."),
+    # home stack
+    dict(id="nextcloud", stack="home", name="Nextcloud", port=("NEXTCLOUD_PORT", 8090),
+         desc="Tu nube: archivos, calendario, contactos y fotos desde el móvil y el PC."),
+    dict(id="homeassistant", stack="home", name="Home Assistant", port=("HOMEASSISTANT_PORT", 8123),
+         desc="Domótica: luces, enchufes, sensores y automatizaciones, sin depender de la nube."),
+    dict(id="open-webui", stack="home", name="IA local", port=("OPENWEBUI_PORT", 3000),
+         desc="Un chat de IA (Ollama + Open WebUI) que funciona en tu servidor. Mejor con 16 GB de RAM."),
 ]
 # apps built from source shipped under /opt/hometempleos/apps (not on every ISO:
 # the NAS edition ships without Tracker Studio, so it is hidden there)
@@ -99,6 +106,7 @@ APP_BY_ID = {a["id"]: a for a in APPS}
 STACKS = {
     "media": dict(name="Media", desc="Stack *arr + Jellyfin + Dispatcharr"),
     "nas": dict(name="NAS", desc="Immich, archivos, sincronización, copias y Samba"),
+    "home": dict(name="Hogar", desc="Nube (Nextcloud), domótica (Home Assistant) e IA local"),
 }
 # an edition = which stack is preconfigured + its defaults. "companion" is a
 # light helper box for a Jellyfin that runs on another machine.
@@ -108,8 +116,12 @@ EDITIONS = {
     "companion": dict(stack="media", name="Companion", low_memory=True),
 }
 # containers belonging to each app (for status) and its compose services
-CONTAINERS = {"immich": ["immich_server", "immich_machine_learning", "immich_redis", "immich_postgres"]}
-SERVICES = {"immich": ["immich-server", "immich-machine-learning", "immich-redis", "immich-database"]}
+CONTAINERS = {"immich": ["immich_server", "immich_machine_learning", "immich_redis", "immich_postgres"],
+              "nextcloud": ["nextcloud", "nextcloud_db", "nextcloud_redis"],
+              "open-webui": ["open-webui", "ollama"]}
+SERVICES = {"immich": ["immich-server", "immich-machine-learning", "immich-redis", "immich-database"],
+            "nextcloud": ["nextcloud", "nextcloud-db", "nextcloud-redis"],
+            "open-webui": ["open-webui", "ollama"]}
 DEFAULT_ENABLED = {   # per edition; an app may belong to the other stack
     "media": ["jellyfin", "sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
               "flaresolverr", "jellyseerr", "dispatcharr", "tracker-studio"],
@@ -175,6 +187,7 @@ def default_settings():
         "telegram_chats": [],
         "telegram_pair_code": f"{secrets.randbelow(10**6):06d}",
         "immich_db_password": secrets.token_hex(12),
+        "nextcloud_db_password": secrets.token_hex(12),
         "duplicati_key": secrets.token_hex(16),
         "duplicati_password": "hometempleos",
         # Tracker Studio: editor password (any user name); a remote instance
@@ -194,6 +207,9 @@ def load_settings():
             saved = json.load(f)
         s.update({k: v for k, v in saved.items() if k in s})
         s["ports"] = {**default_settings()["ports"], **saved.get("ports", {})}
+        s["enabled"] = {st: s["enabled"].get(st, []) for st in STACKS}
+        if any(k not in saved for k in s):
+            save_settings(s)   # a newer version added settings (e.g. a generated password): keep them stable
     except (OSError, ValueError):
         save_settings(s)   # persist generated secrets on first run
     return s
@@ -225,6 +241,8 @@ def write_env(stack, s):
         f"PUID={int(s['puid'])}",
         f"PGID={int(s['pgid'])}",
         f"IMMICH_DB_PASSWORD={s['immich_db_password']}",
+        f"NEXTCLOUD_DB_PASSWORD={s['nextcloud_db_password']}",
+        f"HOST_IP={host_ip()}",
         f"DUPLICATI_KEY={s['duplicati_key']}",
         f"DUPLICATI_PASSWORD={s['duplicati_password']}",
         f"DISPATCHARR_LEGACY_NUMPY={'true' if s['legacy_cpu'] else 'false'}",
