@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- HomeTempleOS: macOS-style layout. panel-1 = menu bar at the top, panel-2 =
+     dock at the bottom (centred, auto-sized, hides when a window covers it).
+     Dock launchers live in ~/.config/xfce4/panel/launcher-<id>/ (hook 0510). -->
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <value type="int" value="2"/>
+    <property name="dark-mode" type="bool" value="false"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="uint" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="28"/>
+      <property name="icon-size" type="uint" value="16"/>
+      <property name="enter-opacity" type="uint" value="100"/>
+      <property name="leave-opacity" type="uint" value="100"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.97"/><value type="double" value="0.97"/>
+        <value type="double" value="0.95"/><value type="double" value="0.82"/>
+      </property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/>
+        <value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/>
+        <value type="int" value="7"/><value type="int" value="8"/>
+      </property>
+    </property>
+    <property name="panel-2" type="empty">
+      <property name="position" type="string" value="p=10;x=0;y=0"/>
+      <property name="length" type="uint" value="1"/>
+      <property name="length-adjust" type="bool" value="true"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="60"/>
+      <property name="icon-size" type="uint" value="44"/>
+      <property name="autohide-behavior" type="uint" value="1"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.96"/><value type="double" value="0.96"/>
+        <value type="double" value="0.93"/><value type="double" value="0.70"/>
+      </property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="11"/><value type="int" value="12"/><value type="int" value="13"/>
+        <value type="int" value="14"/><value type="int" value="15"/><value type="int" value="16"/>
+        <value type="int" value="17"/><value type="int" value="18"/><value type="int" value="19"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <!-- menu bar -->
+    <property name="plugin-1" type="string" value="applicationsmenu">
+      <property name="button-icon" type="string" value="hometempleos"/>
+      <property name="show-button-title" type="bool" value="true"/>
+      <property name="button-title" type="string" value="HomeTempleOS"/>
+    </property>
+    <property name="plugin-2" type="string" value="windowmenu">
+      <property name="style" type="uint" value="1"/>
+    </property>
+    <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-4" type="string" value="systray">
+      <property name="square-icons" type="bool" value="true"/>
+    </property>
+    <property name="plugin-5" type="string" value="pulseaudio"/>
+    <property name="plugin-6" type="string" value="power-manager-plugin"/>
+    <property name="plugin-7" type="string" value="clock">
+      <property name="mode" type="uint" value="2"/>
+      <property name="digital-layout" type="uint" value="3"/>
+      <property name="digital-time-format" type="string" value="%a %-d %b  %H:%M"/>
+    </property>
+    <property name="plugin-8" type="string" value="actions">
+      <property name="appearance" type="uint" value="1"/>
+      <property name="button-title" type="uint" value="3"/>
+      <property name="items" type="array">
+        <value type="string" value="+lock-screen"/>
+        <value type="string" value="+separator"/>
+        <value type="string" value="+suspend"/>
+        <value type="string" value="+restart"/>
+        <value type="string" value="+shutdown"/>
+        <value type="string" value="+separator"/>
+        <value type="string" value="+logout"/>
+      </property>
+    </property>
+    <!-- dock -->
+    <property name="plugin-11" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="files.desktop"/></property>
+    </property>
+    <property name="plugin-12" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="web.desktop"/></property>
+    </property>
+    <property name="plugin-13" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="terminal.desktop"/></property>
+    </property>
+    <property name="plugin-14" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="main.desktop"/></property>
+    </property>
+    <property name="plugin-15" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="wiki.desktop"/></property>
+    </property>
+    <property name="plugin-16" type="string" value="separator">
+      <property name="style" type="uint" value="1"/>
+    </property>
+    <property name="plugin-17" type="string" value="tasklist">
+      <property name="show-labels" type="bool" value="false"/>
+      <property name="flat-buttons" type="bool" value="true"/>
+      <property name="show-handle" type="bool" value="false"/>
+      <property name="grouping" type="uint" value="1"/>
+      <property name="include-all-workspaces" type="bool" value="true"/>
+    </property>
+    <property name="plugin-18" type="string" value="separator">
+      <property name="style" type="uint" value="1"/>
+    </property>
+    <property name="plugin-19" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="settings.desktop"/></property>
+    </property>
+  </property>
+</channel>
