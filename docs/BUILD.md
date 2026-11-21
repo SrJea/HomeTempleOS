@@ -15,13 +15,10 @@ desktop ≈ 35–70 min (first run; the apt cache is reused after).
 ## Run
 
 ```bash
-./build.sh nas        # -> out/hometempleos-server-nas-2.1.0-amd64.iso
-./build.sh media      # -> out/hometempleos-server-media-2.1.0-amd64.iso
-./build.sh companion  # -> out/hometempleos-server-companion-2.1.0-amd64.iso
-./build.sh server     # all three of the above
-./build.sh desktop    # -> out/hometempleos-desktop-xfce-2.1.0-amd64.iso
-./build.sh device     # -> out/hometempleos-desktop-device-1.0.0-amd64.iso
-./build.sh all
+./build.sh server     # -> out/hometempleos-server-3.0.0-amd64.iso
+./build.sh nas        # -> out/hometempleos-nas-3.0.0-amd64.iso
+./build.sh desktop    # -> out/hometempleos-desktop-3.0.0-amd64.iso
+./build.sh all        # the three
 ```
 
 Output: `out/hometempleos-<version>-<edition>-amd64.iso` (+ `.sha256`).
@@ -34,11 +31,11 @@ Output: `out/hometempleos-<version>-<edition>-amd64.iso` (+ `.sha256`).
 | `HOMETEMPLEOS_WORK` | `/var/tmp/hometempleos-build` | chroot scratch (must be ext4/btrfs) |
 | `HOMETEMPLEOS_BUILDER` | `auto` | force `native` / `docker` / `wsl` |
 | `HOMETEMPLEOS_SKIP_FMHY` | `0` | `1` = skip the offline FMHY mirror |
-| `HOMETEMPLEOS_SKIP_MVT` | `0` | `1` = don't install MVT at build time (the device edition's launcher pipx-installs it on first run) |
+| `HOMETEMPLEOS_SKIP_MVT` | `0` | `1` = don't install MVT at build time (the desktop's MVT launcher pipx-installs it on first run) |
 | `HOMETEMPLEOS_FMHY_REFRESH` | `0` | `1` = rebuild the FMHY cache |
 | `HOMETEMPLEOS_DI` | `live` | `none` to drop the Debian installer |
-| `HOMETEMPLEOS_STACK` | `media` | server edition when calling `build-core.sh` directly (`nas` / `media` / `companion`) |
-| `HOMETEMPLEOS_CASAOS` | `1` (`0` for companion) | include the CasaOS dashboard |
+| `HOMETEMPLEOS_STACK` | `server` | server edition when calling `build-core.sh` directly (`server` / `nas`; `media`/`companion` = `server`) |
+| `HOMETEMPLEOS_CASAOS` | `1` | include the CasaOS dashboard |
 | `HOMETEMPLEOS_CASAOS_OFFLINE` | `1` | bake the CasaOS release tarballs (`casaos-fork/casaos-packages.list`) into the ISO; `0` = download them on first boot |
 | `HOMETEMPLEOS_CASAOS_MIRROR` | `https://github.com` | base URL for those tarballs |
 | `HOMETEMPLEOS_PREBAKE_IMAGES` | `0` | `1` = also bake the edition's container images (skopeo, `docker-archive`). Fully offline deploys, but +3–6 GB of ISO |
@@ -46,7 +43,7 @@ Output: `out/hometempleos-<version>-<edition>-amd64.iso` (+ `.sha256`).
 
 ### On GitHub Actions
 
-`.github/workflows/build-iso.yml` builds `nas`, `media` and `desktop` on GitHub
+`.github/workflows/build-iso.yml` builds `server`, `nas` and `desktop` on GitHub
 runners and puts the ISOs in a **draft release**. Start it from the Actions tab
 ("Run workflow", optionally with a subset of editions) or push a commit whose
 message contains `[build-iso]`. ISOs over 2 GiB are split into `.partNN` files:
@@ -63,7 +60,7 @@ message contains `[build-iso]`. ISOs over 2 GiB are split into `.partNN` files:
 ## Test the ISO
 
 ```bash
-qemu-system-x86_64 -m 4096 -enable-kvm -cdrom out/hometempleos-server-media-2.1.0-amd64.iso
+qemu-system-x86_64 -m 4096 -enable-kvm -cdrom out/hometempleos-server-3.0.0-amd64.iso
 # then: CasaOS on http://<vm-ip>/, hometempleos setup on http://<vm-ip>:8731 (password: live)
 # UEFI:
 qemu-system-x86_64 -m 4096 -enable-kvm -bios /usr/share/OVMF/OVMF_CODE.fd \

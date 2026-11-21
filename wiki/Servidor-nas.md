@@ -1,6 +1,7 @@
-# Edición NAS
+# Fotos, archivos y copias
 
-Guarda y comparte los archivos de casa. Todo desde la
+Guarda y comparte los archivos de casa. Son las apps de la edición **NAS**, y
+también están en la edición **Server**. Todo desde la
 [página de configuración](Servidor-configuracion.md).
 
 | App | Puerto | Qué hace |

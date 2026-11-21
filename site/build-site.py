@@ -46,16 +46,13 @@ def brand(out):
 
 
 EDITIONS = [
-    ("media", "HOMETEMPLEOS_VERSION_MEDIA", "server-media", "Media",
-     "Tu propio Netflix: Jellyfin en la tele, el móvil y el navegador, descargas automáticas e IPTV.", "Servidor-media"),
-    ("nas", "HOMETEMPLEOS_VERSION_NAS", "server-nas", "NAS",
-     "Fotos del móvil con Immich, carpetas compartidas, sincronización y copias de seguridad.", "Servidor-nas"),
-    ("companion", "HOMETEMPLEOS_VERSION_COMPANION", "server-companion", "Companion",
-     "Un PC pequeño (2-4 GB) que busca y descarga para un Jellyfin en otra máquina.", "Companion"),
-    ("desktop", "HOMETEMPLEOS_VERSION_DESKTOP", "desktop-xfce", "Escritorio archivist",
-     "Ripear CD, DVD y Blu-ray, capturar cintas, control de calidad y etiquetado.", "Escritorio-archivist"),
-    ("device", "HOMETEMPLEOS_VERSION_DEVICE", "desktop-device", "Escritorio device",
-     "Copias de móviles, forense consentido, máquinas virtuales y software antiguo.", "Escritorio-device"),
+    ("server", "HOMETEMPLEOS_VERSION_SERVER", "server", "Server",
+     "El servidor para todo: series y películas, música, televisión, fotos, nube, domótica e IA local. "
+     "También como ayudante de un Jellyfin en otro equipo.", "Ediciones"),
+    ("nas", "HOMETEMPLEOS_VERSION_NAS", "nas", "NAS",
+     "Guardar y compartir: fotos del móvil con Immich, carpetas compartidas, sincronización, copias y tu nube.", "Servidor-nas"),
+    ("desktop", "HOMETEMPLEOS_VERSION_DESKTOP", "desktop", "Desktop (gratis)",
+     "Escritorio tipo macOS para conservar discos, cintas, música, móviles y software antiguo.", "Escritorio"),
 ]
 
 SERVICES = [
@@ -104,9 +101,6 @@ def landing(v, out, has_booklet):
             f'<div class="card"><h3>{html.escape(name)}</h3><div class="v">{ed} · versión {ver}</div>'
             f"<p>{html.escape(desc)}</p><code>hometempleos-{iso}-{ver}-amd64.iso</code>"
             f'<p><a href="wiki/{page}.html">Más información →</a></p></div>')
-    eds.append('<div class="card green"><h3>Hogar</h3><div class="v" style="color:#c9d6bd">en todos los servidores</div>'
-               '<p>Nextcloud (tu nube), Home Assistant (domótica) e IA local, con un clic.</p>'
-               '<p><a href="wiki/Hogar.html" style="color:#fff">Más información →</a></p></div>')
     chips = "".join(f'<span class="chip">{html.escape(a)}<small>{html.escape(b)}</small></span>' for a, b in SERVICES)
     booklet_btn = '<a class="btn" href="booklet/HomeTempleOS-guia.pdf">Guía en PDF</a>' if has_booklet else ""
     booklet_card = ('<div class="card"><h3><a href="booklet/HomeTempleOS-guia.pdf">Guía de uso (PDF)</a></h3>'
@@ -164,9 +158,9 @@ def landing(v, out, has_booklet):
 
 <section>
   <div class="kicker">Ediciones</div>
-  <h2>Cinco ediciones, una base</h2>
+  <h2>Tres ediciones, un selector</h2>
   <div class="grid">{"".join(eds)}</div>
-  <p>Debian 13 por dentro, escritorio tipo macOS en las ediciones de escritorio, instalación guiada en todas.
+  <p>Todas preguntan para qué vas a usar el equipo y se preparan solas. Debian 13 por dentro, instalación guiada.
     <a href="wiki/Ediciones.html">Qué edición elegir</a> · <a href="wiki/Instalacion.html">Instalación</a></p>
 </section>
 

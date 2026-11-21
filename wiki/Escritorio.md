@@ -1,7 +1,7 @@
 # El escritorio
 
-Las dos ediciones de escritorio (archivist y device) usan el mismo entorno,
-pensado para que cualquiera que haya usado un Mac se sienta en casa: **barra
+La edición **Desktop** (gratuita) tiene un entorno pensado para que cualquiera
+que haya usado un Mac se sienta en casa: **barra
 de menús arriba**, **dock abajo** y botones de las ventanas **a la izquierda**.
 Por debajo es XFCE, un escritorio ligero que funciona bien en equipos de varios
 años.
@@ -28,7 +28,7 @@ al borde inferior para mostrarlo.
 | Archivos | el explorador de archivos (Thunar) |
 | Navegador | Firefox |
 | Terminal | la terminal |
-| App principal | Tracker Studio (archivist) o iPhone/iPad (device) |
+| App principal | la que elijas en la bienvenida (HandBrake, OBS, Tracker Studio, iPhone/iPad, virt-manager…) |
 | Wiki | esta wiki, sin internet |
 | Ajustes | el gestor de configuración |
 | ventanas abiertas | a la derecha de la separación, una por programa |
@@ -70,6 +70,18 @@ Gestor de ventanas* (bordes). El fondo, en clic derecho sobre el escritorio →
 - **Install extra apps (Flathub)**, en el menú HomeTempleOS: instala de una vez
   los programas recomendados que Debian no trae.
 - Cualquier programa de Debian: terminal, `sudo apt install <programa>`.
+
+## La bienvenida: ¿para qué usas este equipo?
+
+La primera vez que inicias sesión en un sistema instalado aparece una lista con
+los usos posibles (digitalizar discos, capturar vídeo, música, vídeos y webs,
+móviles, máquinas virtuales, software antiguo). Marca los tuyos y HomeTempleOS:
+
+- pone en el dock la app principal del primer uso que elijas;
+- te ofrece instalar los programas extra de esos usos (desde Flathub).
+
+Todas las herramientas siguen en el menú, elijas lo que elijas. Puedes repetirla
+cuando quieras: menú *HomeTempleOS → Bienvenida*.
 
 ## Probar antes de instalar
 

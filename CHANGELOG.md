@@ -28,8 +28,14 @@
   screenshots and diagrams; the web version uses MkDocs Material; new
   **user booklet** (`docs/booklet`, 24 A5 pages, PDF) and a new landing page.
 - setup page: **Actualizar** button per stack (pull newer images, recreate).
-- versions: platform and nas/media/companion/desktop **3.0.0**, device **2.0.0**
-  (major: paths and commands changed).
+- **three editions instead of five**: **Server** (every app; the setup
+  assistant picks the role, including *Mi Jellyfin está en otro equipo* for the
+  old companion use and *Modo ligero*), **NAS** (NAS apps + Nextcloud only) and
+  **Desktop** (free; archivist + device merged, with a first-login selector that
+  sets the dock app and offers Flathub packs). Low-memory tuning now applies at
+  boot on machines with 4 GB or less. ISOs `hometempleos-{server,nas,desktop}-<v>`.
+- versions: platform, server, nas and desktop **3.0.0** (major: paths, commands
+  and editions changed).
 
 - **fix (desktop, device): the Calamares install failed offline** with
   "Package 'grub-pc' has no installation candidate" (then `/etc/default/grub`

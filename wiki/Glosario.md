@@ -11,7 +11,7 @@ Términos que aparecen en esta wiki, explicados sin tecnicismos.
 | **Desplegar** | poner en marcha las apps activadas (descargarlas si faltan y arrancarlas). |
 | **DHCP** | sistema por el que el router da una dirección IP a cada aparato automáticamente. |
 | **Dock** | barra de iconos de la parte inferior del escritorio, como en macOS. |
-| **Edición** | variante de HomeTempleOS: nas, media, companion (servidores) y archivist, device (escritorios). Ver [Ediciones](Ediciones.md). |
+| **Edición** | variante de HomeTempleOS: Server, NAS y Desktop (gratuita). Ver [Ediciones](Ediciones.md). |
 | **EPG** | guía electrónica de programación de los canales de televisión. |
 | **IP** | dirección de un aparato en la red, por ejemplo `192.168.1.50`. |
 | **IPTV** | televisión por internet a partir de listas de canales (M3U). |

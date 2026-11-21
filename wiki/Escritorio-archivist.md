@@ -1,7 +1,7 @@
-# Escritorio (archivist)
+# Escritorio: medios
 
-Puesto de trabajo XFCE para digitalizar y conservar medios. Las apps están
-agrupadas en el menú **HomeTempleOS**:
+Las herramientas de la edición Desktop (gratuita) para digitalizar y conservar
+medios. Están agrupadas en el menú **HomeTempleOS**:
 
 | Submenú | Apps |
 |---|---|

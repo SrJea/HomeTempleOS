@@ -42,17 +42,17 @@ equipo** y funciona sin internet:
 | [Televisión (IPTV)](IPTV.md) | Dispatcharr, listas públicas, guía de programación |
 | [Fotos, archivos y copias](Servidor-nas.md) | Immich, Samba, Syncthing, Duplicati, File Browser, Scrutiny |
 | [Hogar: nube, domótica e IA](Hogar.md) | Nextcloud, Home Assistant, IA local |
-| [Edición companion](Companion.md) | un equipo pequeño que ayuda a un Jellyfin en otra máquina |
+| [Jellyfin en otro equipo](Jellyfin-en-otro-equipo.md) | un servidor pequeño que busca y descarga para un Jellyfin en otra máquina |
 | [Bot de Telegram](Telegram.md) | controlar el servidor desde el móvil |
 | [Guía de Jellyfin](https://jellyfindocs.netlify.app/#intro) | guía en español de SrJea, también offline en `:8731/jellyfin-docs/` |
 
-## Escritorios
+## Escritorio (edición gratuita)
 
 | Página | Contenido |
 |---|---|
 | [El escritorio](Escritorio.md) | barra superior, dock, ventanas, atajos de teclado |
-| [Escritorio archivist](Escritorio-archivist.md) | ripear CD/DVD/Blu-ray, cintas, control de calidad, etiquetado |
-| [Escritorio device](Escritorio-device.md) | móviles iOS/Android, forense, máquinas virtuales, software antiguo |
+| [Escritorio: medios](Escritorio-archivist.md) | ripear CD/DVD/Blu-ray, cintas, control de calidad, etiquetado |
+| [Escritorio: móviles y software](Escritorio-device.md) | móviles iOS/Android, forense, máquinas virtuales, software antiguo |
 | [Tracker Studio](Tracker-Studio.md) | catálogo de música no publicada y biblioteca para Jellyfin |
 | [Marcadores por defecto](Marcadores.md) | qué trae el navegador en cada edición |
 

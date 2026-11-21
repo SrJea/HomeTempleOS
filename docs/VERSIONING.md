@@ -12,7 +12,8 @@ empty since 3.0.0) is shown next to the version when set.
 
 3.0.0 is the rename from *meimeios* to **HomeTempleOS**: paths (`/opt/hometempleos`,
 `/etc/hometempleos`), commands (`hometempleos-*`) and variables (`HOMETEMPLEOS_*`)
-changed, so every edition took a major bump (device: 1.0.0 → 2.0.0).
+changed and the five editions (nas, media, companion, desktop, device) became
+three (server, nas, desktop), so everything took a major bump.
 
 ## Edition versions
 
@@ -20,11 +21,9 @@ Each ISO has its own version, because the editions change at different speeds:
 
 | Edition | Variable | ISO name |
 |---|---|---|
-| nas | `HOMETEMPLEOS_VERSION_NAS` | `hometempleos-server-nas-<v>-amd64.iso` |
-| media | `HOMETEMPLEOS_VERSION_MEDIA` | `hometempleos-server-media-<v>-amd64.iso` |
-| companion | `HOMETEMPLEOS_VERSION_COMPANION` | `hometempleos-server-companion-<v>-amd64.iso` |
-| desktop (archivist) | `HOMETEMPLEOS_VERSION_DESKTOP` | `hometempleos-desktop-xfce-<v>-amd64.iso` |
-| device | `HOMETEMPLEOS_VERSION_DEVICE` | `hometempleos-desktop-device-<v>-amd64.iso` |
+| server | `HOMETEMPLEOS_VERSION_SERVER` | `hometempleos-server-<v>-amd64.iso` |
+| nas | `HOMETEMPLEOS_VERSION_NAS` | `hometempleos-nas-<v>-amd64.iso` |
+| desktop | `HOMETEMPLEOS_VERSION_DESKTOP` | `hometempleos-desktop-<v>-amd64.iso` |
 
 The installed system reports it in `/etc/os-release` (`VERSION_ID`,
 `IMAGE_VERSION`, `BUILD_ID`), `/etc/hometempleos/build.env` and `hometempleos-version`.

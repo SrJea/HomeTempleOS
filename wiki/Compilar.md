@@ -6,13 +6,10 @@ Hace falta Linux con Docker, un Debian con `live-build` como root, o Windows con
 WSL (distro `Debian`). `build.sh` elige solo.
 
 ```bash
-./build.sh nas         # hometempleos-server-nas-<v>-amd64.iso
-./build.sh media
-./build.sh companion
-./build.sh server      # las tres de servidor
-./build.sh desktop     # hometempleos-desktop-xfce-<v>-amd64.iso
-./build.sh device      # hometempleos-desktop-device-<v>-amd64.iso
-./build.sh all         # todas
+./build.sh server      # hometempleos-server-<v>-amd64.iso
+./build.sh nas         # hometempleos-nas-<v>-amd64.iso
+./build.sh desktop     # hometempleos-desktop-<v>-amd64.iso
+./build.sh all         # las tres
 ```
 
 Las ISOs quedan en `out/` con su `.sha256`. Tarda 20-70 minutos por edición la
@@ -29,7 +26,7 @@ Variables útiles: `HOMETEMPLEOS_SKIP_FMHY=1` (sin espejo FMHY), `HOMETEMPLEOS_S
 
 | Opción | Qué hace |
 |---|---|
-| `editions` | lista JSON de ediciones, p. ej. `["device"]` |
+| `editions` | lista JSON de ediciones, p. ej. `["nas"]` |
 | `publish` | `true` publica la release al terminar |
 | `latest` | marcarla como la última release del repositorio |
 | `publish_tag` | publicar además un borrador que ya exista |

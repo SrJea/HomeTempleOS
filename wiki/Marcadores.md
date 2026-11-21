@@ -1,14 +1,14 @@
 # Marcadores por defecto
 
-Firefox trae una barra de marcadores con carpetas según la edición (en desktop,
-Chromium tiene los mismos en una carpeta *HomeTempleOS*). Puedes borrarlos o
+En la edición Desktop, Firefox trae una barra de marcadores organizada en
+carpetas (Chromium tiene los mismos en una carpeta *HomeTempleOS*). Puedes borrarlos o
 reorganizarlos; vienen de la política del sistema (`/etc/firefox-esr/policies.json`).
 
-## En la barra (las dos ediciones)
+## En la barra
 
 HomeTempleOS Wiki (offline) · FMHY (offline) · Internet Archive · Wayback Machine
 
-## Desktop (archivist)
+## Medios
 
 | Carpeta | Marcadores |
 |---|---|
@@ -20,7 +20,7 @@ HomeTempleOS Wiki (offline) · FMHY (offline) · Internet Archive · Wayback Mac
 | Jellyfin | Guía de Jellyfin (offline y online), documentación oficial de Jellyfin |
 | HomeTempleOS | Tracker Studio (`http://localhost:4747`) |
 
-## Device
+## Móviles y software
 
 | Carpeta | Marcadores |
 |---|---|

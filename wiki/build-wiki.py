@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # navigation order (README first); any other page is appended alphabetically
 ORDER = ["README", "Primeros-pasos", "Ediciones", "Instalacion", "Asistente",
          "Servidor-configuracion", "Servidor-media", "IPTV", "Servidor-nas", "Hogar",
-         "Companion", "Telegram", "Escritorio", "Escritorio-archivist", "Escritorio-device",
+         "Jellyfin-en-otro-equipo", "Telegram", "Escritorio", "Escritorio-archivist", "Escritorio-device",
          "Tracker-Studio", "Marcadores", "Flujos-de-preservacion", "Seguridad-y-mantenimiento",
          "Problemas-frecuentes", "Garantia-y-soporte", "Legal", "Versiones", "Glosario", "Compilar"]
 

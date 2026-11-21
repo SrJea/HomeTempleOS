@@ -8,8 +8,7 @@ HomeTempleOS ya instalado. Si vas a instalar el sistema tú, empieza por
 
 | Equipo | Contenido habitual |
 |---|---|
-| Servidor (nas, media, companion) | el equipo, el cable de alimentación y un cable de red |
-| Escritorio (archivist, device) | el equipo y el cable de alimentación; teclado, ratón y pantalla según el pedido |
+| Servidor (Server o NAS) | el equipo, el cable de alimentación y un cable de red |
 
 Todos los equipos llegan revisados, con los discos borrados de forma segura y
 el sistema instalado y probado. Para saber qué edición y versión tienes, mira
@@ -41,13 +40,6 @@ el sistema instalado y probado. Para saber qué edición y versión tienes, mira
 > iniciar sesión en la consola. En la mayoría de redes también funciona
 > `http://hometempleos.local:8731`.
 
-### Escritorio
-
-1. Conecta pantalla, teclado y ratón, y enciéndelo.
-2. Inicia sesión con tu usuario: el que se creó al instalar el sistema. En el
-   modo de prueba desde USB es `archivist`, con contraseña `live`.
-3. Arriba tienes la **barra de menús** y abajo el **dock**, como en un Mac. Ver
-   [El escritorio](Escritorio.md).
 
 ## 4. Lo primero que conviene hacer
 

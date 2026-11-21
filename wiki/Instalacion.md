@@ -10,9 +10,9 @@ en otro equipo.
 
 | Edición | Procesador | Memoria | Disco |
 |---|---|---|---|
-| nas, media | 64 bits (amd64), 2 núcleos o más | 4 GB (8 GB recomendado; 16 GB para la IA local) | 64 GB para el sistema + los discos de datos que quieras |
-| companion | 64 bits (amd64) | 2–4 GB | 32 GB |
-| desktop, device | 64 bits (amd64) | 4 GB (8 GB recomendado) | 64 GB |
+| Server | 64 bits (amd64), 2 núcleos o más | 4 GB (8 GB recomendado; 16 GB para la IA local); 2 GB como ayudante de otro Jellyfin | 64 GB para el sistema + los discos de datos que quieras |
+| NAS | 64 bits (amd64) | 4 GB | 32 GB para el sistema + los discos de datos |
+| Desktop | 64 bits (amd64) | 4 GB (8 GB recomendado) | 64 GB |
 
 Arranca en equipos con BIOS y con UEFI.
 
@@ -20,8 +20,8 @@ Arranca en equipos con BIOS y con UEFI.
 
 Las ISOs están en las [releases de GitHub](https://github.com/SrJea/HomeTempleOS/releases).
 Cada una se llama `hometempleos-<edición>-<versión>-amd64.iso`, por ejemplo
-`hometempleos-server-media-3.0.0-amd64.iso` o
-`hometempleos-desktop-device-2.0.0-amd64.iso`.
+`hometempleos-server-3.0.0-amd64.iso`, `hometempleos-nas-3.0.0-amd64.iso` o
+`hometempleos-desktop-3.0.0-amd64.iso`.
 
 Las que pasan de 1,9 GB vienen partidas en `.part00`, `.part01`… (límite de
 GitHub). Descarga todas las partes de la ISO que quieras y su `.sha256`.
@@ -31,15 +31,15 @@ GitHub). Descarga todas las partes de la ISO que quieras y su `.sha256`.
 Linux / macOS:
 
 ```bash
-cat hometempleos-server-media-3.0.0-amd64.iso.part* > hometempleos-server-media-3.0.0-amd64.iso
-sha256sum -c hometempleos-server-media-3.0.0-amd64.iso.sha256
+cat hometempleos-server-3.0.0-amd64.iso.part* > hometempleos-server-3.0.0-amd64.iso
+sha256sum -c hometempleos-server-3.0.0-amd64.iso.sha256
 ```
 
 Windows (símbolo del sistema, `cmd`):
 
 ```bat
-copy /b hometempleos-server-media-3.0.0-amd64.iso.part00 + hometempleos-server-media-3.0.0-amd64.iso.part01 hometempleos-server-media-3.0.0-amd64.iso
-certutil -hashfile hometempleos-server-media-3.0.0-amd64.iso SHA256
+copy /b hometempleos-server-3.0.0-amd64.iso.part00 + hometempleos-server-3.0.0-amd64.iso.part01 hometempleos-server-3.0.0-amd64.iso
+certutil -hashfile hometempleos-server-3.0.0-amd64.iso SHA256
 ```
 
 El hash tiene que coincidir con el del fichero `.sha256`. Si no coincide, vuelve a
@@ -65,7 +65,7 @@ tiene *Secure Boot* y no arranca, desactívalo en la BIOS.
 El sistema arranca en español en **modo de prueba** (live): funciona desde el
 USB sin tocar el disco. Usuario `archivist`, contraseña `live`.
 
-## 5a. Instalar un escritorio (desktop, device)
+## 5a. Instalar el escritorio (Desktop)
 
 1. Al arrancar aparece una ventana de bienvenida: pulsa **Instalar HomeTempleOS**
    (o haz doble clic en el icono del mismo nombre en el escritorio).
@@ -81,7 +81,7 @@ USB sin tocar el disco. Usuario `archivist`, contraseña `live`.
 > **No necesita internet.** Todo lo que el instalador necesita va dentro de la
 > ISO, incluido el cargador de arranque.
 
-## 5b. Instalar un servidor (nas, media, companion)
+## 5b. Instalar un servidor (Server, NAS)
 
 La instalación de los servidores es **automática**:
 
@@ -110,7 +110,8 @@ la ISO y se instala desde su origen:
 | DCP-o-matic | paquetes de cine digital (DCP) |
 
 En el escritorio, *Install extra apps (Flathub)* añade programas que Debian no
-empaqueta (LosslessCut, FreeTube… en desktop; 86Box, Ghidra… en device).
+empaqueta (LosslessCut, FreeTube, 86Box, Ghidra…); la bienvenida del primer inicio de sesión
+te ofrece los que encajan con lo que vas a hacer.
 
 ## ¿Qué versión tengo?
 

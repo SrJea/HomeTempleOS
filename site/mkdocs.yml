@@ -74,12 +74,12 @@ nav:
       - Televisión (IPTV): IPTV.md
       - Fotos, archivos y copias: Servidor-nas.md
       - "Hogar: nube, domótica e IA": Hogar.md
-      - Companion: Companion.md
+      - Jellyfin en otro equipo: Jellyfin-en-otro-equipo.md
       - Bot de Telegram: Telegram.md
   - Escritorios:
       - El escritorio: Escritorio.md
-      - Escritorio archivist: Escritorio-archivist.md
-      - Escritorio device: Escritorio-device.md
+      - "Escritorio: medios": Escritorio-archivist.md
+      - "Escritorio: móviles y software": Escritorio-device.md
       - Tracker Studio: Tracker-Studio.md
       - Marcadores: Marcadores.md
   - Cuidar tu equipo:

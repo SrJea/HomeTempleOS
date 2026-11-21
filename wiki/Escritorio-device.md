@@ -1,9 +1,9 @@
-# Escritorio device
+# Escritorio: móviles y software
 
-Escritorio XFCE para **preservar software y dispositivos que son tuyos**: copias
-de móviles, extraer apps, restaurar iPhone/iPod antiguos, análisis forense
-consentido, máquinas virtuales y emuladores. Conserva las herramientas de DVD y
-forense de discos; no trae las apps de media.
+Las herramientas de la edición Desktop (gratuita) para **preservar software y
+dispositivos que son tuyos**: copias de móviles, extraer apps, restaurar
+iPhone/iPod antiguos, análisis forense consentido, máquinas virtuales y
+emuladores.
 
 Menú **HomeTempleOS**:
 

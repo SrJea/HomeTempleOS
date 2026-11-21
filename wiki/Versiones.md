@@ -8,7 +8,7 @@ hometempleos-version
 
 ```
 HomeTempleOS 3.0.0
-  edition:  server-media
+  edition:  server
   platform: 3.0.0
   build:    1a2b3c4
 ```
@@ -27,11 +27,9 @@ Hay dos niveles, los dos con [versionado semántico](https://semver.org/lang/es/
 
 | Edición | Versión actual |
 |---|---|
-| nas | 3.0.0 |
-| media | 3.0.0 |
-| companion | 3.0.0 |
-| desktop | 3.0.0 |
-| device | 2.0.0 |
+| Server | 3.0.0 |
+| NAS | 3.0.0 |
+| Desktop | 3.0.0 |
 
 Qué número sube:
 
@@ -46,14 +44,15 @@ parte de la versión.
 
 | Versión | Qué cambió |
 |---|---|
-| **3.0.0** (device 2.0.0) | el sistema pasa a llamarse **HomeTempleOS**: marca nueva, escritorio tipo macOS, instalación guiada, asistente de configuración, pila Hogar (Nextcloud, Home Assistant, IA local), botón *Actualizar* |
-| 2.1.0 (device 1.0.0) | versiones por edición, wiki offline, marcadores, más herramientas de preservación, guía de Jellyfin, instalación de escritorio sin internet (publicado como *meimeios*) |
+| **3.0.0** | el sistema pasa a llamarse **HomeTempleOS**; tres ediciones (Server, NAS y Desktop gratuita) con selector; marca nueva, escritorio tipo macOS, instalación guiada, asistente de configuración, pila Hogar (Nextcloud, Home Assistant, IA local), botón *Actualizar* |
+| 2.1.0 | versiones por edición, wiki offline, marcadores, más herramientas de preservación, guía de Jellyfin, instalación de escritorio sin internet (publicado como *meimeios*) |
 | 2.0.0 | tres ediciones de servidor, página de configuración, IPTV, bot de Telegram, Tracker Studio (publicado como *meimeios*) |
 
 Hasta la 2.1.0 el proyecto se llamaba **meimeios**. En la 3.0.0 cambiaron las
 rutas (`/opt/hometempleos`, `/etc/hometempleos`), los comandos
-(`hometempleos-*`) y las variables (`HOMETEMPLEOS_*`); por eso todas las ediciones
-subieron de versión mayor.
+(`hometempleos-*`) y las variables (`HOMETEMPLEOS_*`), y las cinco ediciones
+anteriores (nas, media, companion, desktop, device) se unificaron en tres; por
+eso todo subió de versión mayor.
 
 Historial completo en el [CHANGELOG](https://github.com/SrJea/HomeTempleOS/blob/main/CHANGELOG.md);
 política detallada en [docs/VERSIONING.md](https://github.com/SrJea/HomeTempleOS/blob/main/docs/VERSIONING.md).

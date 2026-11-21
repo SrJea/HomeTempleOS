@@ -1,6 +1,6 @@
 # IPTV
 
-## Dispatcharr (servidor media / companion)
+## Dispatcharr (edición Server)
 
 Dispatcharr (puerto 9191) gestiona listas M3U y guías EPG y las sirve a Jellyfin
 como si fueran canales de TV.

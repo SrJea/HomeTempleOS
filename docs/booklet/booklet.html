@@ -76,7 +76,7 @@ ul { margin: 1mm 0 3mm; padding-left: 4.5mm; } li { margin-bottom: 1mm; }
   <div class="sub">Tu servidor en casa, paso a paso</div>
   <div class="bar"></div>
   <div class="quote">Tus series, tus datos, tu servidor.</div>
-  <div class="bottom"><div><b>HomeLab Temple</b>HomeTempleOS 3.0 · edición de servidor y de escritorio</div></div>
+  <div class="bottom"><div><b>HomeLab Temple</b>HomeTempleOS 3.0 · ediciones Server y NAS</div></div>
 </div></section>
 
 <!-- 2 · welcome + contents -->
@@ -95,8 +95,8 @@ ul { margin: 1mm 0 3mm; padding-left: 4.5mm; } li { margin-bottom: 1mm; }
     <li><span>El asistente de configuración</span><span>7</span></li>
     <li><span>La página de configuración</span><span>9</span></li>
     <li><span>Ejemplos: series, fotos, nube, domótica, IA</span><span>10</span></li>
-    <li><span>El escritorio</span><span>15</span></li>
-    <li><span>Instalar en otro equipo</span><span>16</span></li>
+    <li><span>Desde el móvil</span><span>15</span></li>
+    <li><span>Reinstalar el sistema</span><span>16</span></li>
     <li><span>Seguridad y copias de seguridad</span><span>17</span></li>
     <li><span>Mantenimiento</span><span>18</span></li>
     <li><span>Problemas frecuentes</span><span>19</span></li>
@@ -129,26 +129,30 @@ ul { margin: 1mm 0 3mm; padding-left: 4.5mm; } li { margin-bottom: 1mm; }
 <section class="page">
   <div class="kicker">Las ediciones</div>
   <h1>¿Qué equipo tienes?</h1>
-  <p>HomeTempleOS tiene cinco ediciones. Todas comparten la misma base; cambia para qué está pensado cada equipo.</p>
-  <table>
-    <tr><th>Edición</th><th>Para qué</th><th>Se usa desde</th></tr>
-    <tr><td><b>Media</b></td><td>series, películas, música y televisión en casa</td><td>el navegador</td></tr>
-    <tr><td><b>NAS</b></td><td>fotos del móvil, carpetas compartidas y copias</td><td>el navegador</td></tr>
-    <tr><td><b>Companion</b></td><td>equipo pequeño que ayuda a un Jellyfin en otra máquina</td><td>el navegador</td></tr>
-    <tr><td><b>Escritorio archivist</b></td><td>digitalizar CD, DVD, Blu-ray y cintas</td><td>pantalla, teclado y ratón</td></tr>
-    <tr><td><b>Escritorio device</b></td><td>copias de móviles, máquinas virtuales y software antiguo</td><td>pantalla, teclado y ratón</td></tr>
-  </table>
-  <div class="note"><b>Hogar en todos los servidores.</b> Nextcloud, Home Assistant y la IA local están en las tres ediciones de servidor, listas para activarse con un clic.</div>
+  <p>Tu servidor lleva una de estas dos ediciones de HomeTempleOS. Las dos se manejan desde el navegador y tienen el mismo asistente: solo cambia lo que ofrece.</p>
+  <div class="two">
+    <div class="box">
+      <h3 style="margin-top:0">Server</h3>
+      <p>El servidor para todo: series y películas, música, televisión, fotos, tu nube, domótica e IA local.</p>
+      <p style="margin:0;color:var(--muted);font-size:7.6pt">También puede trabajar como ayudante de un Jellyfin que ya tengas en otro equipo.</p>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">NAS</h3>
+      <p>Para guardar y compartir: fotos del móvil, carpetas compartidas, sincronización, copias de seguridad y tu nube.</p>
+      <p style="margin:0;color:var(--muted);font-size:7.6pt">Sencillo y centrado: no trae nada más.</p>
+    </div>
+  </div>
+  <div class="note"><b>Un asistente para las dos.</b> La primera vez te pregunta qué quieres hacer y solo instala eso. Puedes cambiarlo cuando quieras.</div>
   <h2>Cómo saber la edición y la versión</h2>
   <p>En la cabecera de la página de configuración, o en una terminal:</p>
   <pre>$ hometempleos-version
 HomeTempleOS 3.0.0
-  edition:  server-media
+  edition:  server
   platform: 3.0.0</pre>
   <h2>Qué necesitas</h2>
   <ul>
-    <li><b>Servidor:</b> un router con un puerto de red libre y un móvil, tablet u ordenador en la misma red.</li>
-    <li><b>Escritorio:</b> pantalla, teclado y ratón.</li>
+    <li>Un router con un puerto de red libre.</li>
+    <li>Un móvil, tablet u ordenador conectado a la misma red.</li>
     <li>Internet para descargar las apps la primera vez y para actualizarlas.</li>
   </ul>
   <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>4</span></div>
@@ -161,8 +165,7 @@ HomeTempleOS 3.0.0
   <h2>En la caja</h2>
   <table>
     <tr><th>Equipo</th><th>Contenido habitual</th></tr>
-    <tr><td>Servidor</td><td>el equipo, el cable de alimentación y un cable de red</td></tr>
-    <tr><td>Escritorio</td><td>el equipo y el cable de alimentación; teclado, ratón y pantalla según el pedido</td></tr>
+    <tr><td>Servidor</td><td>el equipo, el cable de alimentación, un cable de red y esta guía</td></tr>
   </table>
   <h2>Dónde colocarlo</h2>
   <ul>
@@ -174,7 +177,6 @@ HomeTempleOS 3.0.0
   <ol class="steps">
     <li>Cable de red entre el servidor y un puerto libre del router.</li>
     <li>Cable de alimentación al enchufe.</li>
-    <li>Escritorio: además, pantalla, teclado y ratón.</li>
   </ol>
   <div class="tip"><b>Consejo:</b> el servidor no necesita pantalla. Si quieres verla la primera vez para leer su dirección, conecta una y quítala después.</div>
   <h2>Consumo</h2>
@@ -236,6 +238,7 @@ HomeTempleOS 3.0.0
     <tr><td>¿Puedo saltármelo?</td><td>Sí: <i>Configurar a mano</i> lo cierra y no vuelve a salir.</td></tr>
     <tr><td>¿Y si me equivoco?</td><td>Activa o desactiva apps en la página y pulsa <i>Guardar y desplegar</i>. Desactivar no borra datos.</td></tr>
     <tr><td>Terminó con errores</td><td>Comprueba internet y vuelve a pulsar <i>Guardar y desplegar</i>.</td></tr>
+    <tr><td>Ya tengo Jellyfin en otro equipo</td><td>En el paso 4 marca <i>Mi Jellyfin está en otro equipo</i> (edición Server).</td></tr>
   </table>
   <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>8</span></div>
 </section>
@@ -265,7 +268,7 @@ HomeTempleOS 3.0.0
 
 <!-- 10 · example jellyfin -->
 <section class="page">
-  <div class="kicker">Ejemplo 1</div>
+  <div class="kicker">Ejemplo 1 · edición Server</div>
   <h1>Tu "Netflix" en casa</h1>
   <p class="lead">Ver tus películas y series en la tele del salón, el móvil o el portátil.</p>
   <ol class="steps">
@@ -290,7 +293,7 @@ HomeTempleOS 3.0.0
 
 <!-- 11 · example immich -->
 <section class="page">
-  <div class="kicker">Ejemplo 2</div>
+  <div class="kicker">Ejemplo 2 · Server y NAS</div>
   <h1>Las fotos del móvil, en casa</h1>
   <p class="lead">Copia automática de fotos y vídeos, sin pagar almacenamiento en la nube.</p>
   <ol class="steps">
@@ -314,7 +317,7 @@ HomeTempleOS 3.0.0
 
 <!-- 12 · example nextcloud -->
 <section class="page">
-  <div class="kicker">Ejemplo 3</div>
+  <div class="kicker">Ejemplo 3 · Server y NAS</div>
   <h1>Tu propia nube</h1>
   <p class="lead">Archivos, calendario y contactos en tu servidor, como Google Drive o iCloud pero en casa.</p>
   <ol class="steps">
@@ -336,7 +339,7 @@ HomeTempleOS 3.0.0
 
 <!-- 13 · example home assistant -->
 <section class="page">
-  <div class="kicker">Ejemplo 4</div>
+  <div class="kicker">Ejemplo 4 · edición Server</div>
   <h1>Una casa que se adapta a ti</h1>
   <p class="lead">Luces, enchufes, persianas, termostatos y sensores de casi cualquier marca, controlados desde casa.</p>
   <ol class="steps">
@@ -360,7 +363,7 @@ HomeTempleOS 3.0.0
 
 <!-- 14 · example AI -->
 <section class="page">
-  <div class="kicker">Ejemplo 5</div>
+  <div class="kicker">Ejemplo 5 · edición Server</div>
   <h1>Una IA que no sale de casa</h1>
   <p class="lead">Un chat de inteligencia artificial que funciona dentro de tu servidor: lo que escribes es solo tuyo.</p>
   <ol class="steps">
@@ -387,52 +390,46 @@ HomeTempleOS 3.0.0
   <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>14</span></div>
 </section>
 
-<!-- 15 · desktop -->
+<!-- 15 · from the phone -->
 <section class="page">
-  <div class="kicker">El escritorio</div>
-  <h1>Como en un Mac</h1>
-  <p>Las ediciones de escritorio tienen la barra de menús arriba, el dock abajo y los botones de las ventanas a la izquierda.</p>
-  <img class="shot" src="../../wiki/img/escritorio.svg" alt="">
-  <div class="two">
-    <div>
-      <h3>El dock</h3>
-      <p>Archivos, navegador, terminal, la app principal de tu edición, la wiki y los ajustes. Se esconde cuando una ventana lo tapa: acerca el ratón al borde inferior.</p>
-    </div>
-    <div>
-      <h3>Atajos útiles</h3>
-      <table>
-        <tr><td><code>Ctrl Alt T</code></td><td>terminal</td></tr>
-        <tr><td><code>Alt F2</code></td><td>ejecutar</td></tr>
-        <tr><td><code>Alt Tab</code></td><td>cambiar de ventana</td></tr>
-        <tr><td><code>Ctrl Alt L</code></td><td>bloquear</td></tr>
-      </table>
-    </div>
-  </div>
-  <p>Más programas: <i>Install extra apps (Flathub)</i> en el menú HomeTempleOS, o <code>sudo apt install</code> en la terminal.</p>
+  <div class="kicker">Desde el móvil</div>
+  <h1>Tu servidor en el bolsillo</h1>
+  <p>Casi todas las apps tienen su versión para móvil. Instálalas desde la tienda de tu teléfono y escribe la dirección del servidor (según tu edición, tendrás unas u otras).</p>
+  <table>
+    <tr><th>App del móvil</th><th>Para qué</th><th>Dirección</th></tr>
+    <tr><td><b>Jellyfin</b></td><td>ver series, películas y música</td><td><code>http://&lt;ip&gt;:8096</code></td></tr>
+    <tr><td><b>Immich</b></td><td>subir las fotos solas</td><td><code>http://&lt;ip&gt;:2283</code></td></tr>
+    <tr><td><b>Nextcloud</b></td><td>archivos y carpetas</td><td><code>http://&lt;ip&gt;:8090</code></td></tr>
+    <tr><td><b>Home Assistant</b></td><td>controlar la casa y recibir avisos</td><td><code>http://&lt;ip&gt;:8123</code></td></tr>
+    <tr><td><b>Navegador</b></td><td>pedir películas en Jellyseerr, la página de configuración</td><td><code>:5055</code>, <code>:8731</code></td></tr>
+  </table>
+  <h2>El bot de Telegram</h2>
+  <p>En la pestaña <i>Conectar</i> puedes enlazar un bot de Telegram. Desde el chat podrás:</p>
+  <ul>
+    <li>ver si todo está en marcha y cuánta memoria y disco quedan;</li>
+    <li>reiniciar una app o desplegar las apps;</li>
+    <li>pedir una película o una serie;</li>
+    <li>recibir un aviso cuando termina una descarga.</li>
+  </ul>
+  <h2>Fuera de casa</h2>
+  <p>Para usar las apps cuando no estás en casa, instala una <b>VPN</b> como WireGuard o Tailscale en el servidor y en el móvil: entrarás en tu red como si estuvieras en el sofá. <b>No abras puertos del router.</b></p>
   <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>15</span></div>
 </section>
 
-<!-- 16 · install elsewhere -->
+<!-- 16 · reinstall -->
 <section class="page">
-  <div class="kicker">Instalar en otro equipo</div>
+  <div class="kicker">Reinstalar el sistema</div>
   <h1>Del USB al disco</h1>
+  <p>Tu equipo ya viene instalado. Esta página sirve si algún día quieres empezar de cero o instalar HomeTempleOS en otro servidor.</p>
   <img class="shot" src="../../wiki/img/instalacion.svg" alt="">
   <ol class="steps">
-    <li>Descarga la ISO de tu edición desde <b>github.com/SrJea/HomeTempleOS/releases</b> y comprueba su hash.</li>
+    <li>Descarga la ISO de tu edición (Server o NAS) desde <b>github.com/SrJea/HomeTempleOS/releases</b> y comprueba su hash.</li>
     <li>Grábala en un USB con Ventoy, balenaEtcher o Rufus (modo DD).</li>
-    <li>Arranca desde el USB (tecla <code>F12</code>, <code>F11</code>, <code>F8</code> o <code>Esc</code> al encender, según la marca). Puedes probarlo sin instalar.</li>
+    <li>Arranca desde el USB (tecla <code>F12</code>, <code>F11</code>, <code>F8</code> o <code>Esc</code> al encender, según la marca).</li>
+    <li>Elige <b>Install</b> en el menú de arranque. Solo pregunta el disco y confirma el borrado; el resto es automático.</li>
+    <li>Al reiniciar, abre <code>http://&lt;ip&gt;:8731</code>: el asistente hace el resto.</li>
   </ol>
-  <div class="two">
-    <div class="box">
-      <h3>Escritorio</h3>
-      <p>Pulsa <b>Instalar HomeTempleOS</b> en la ventana de bienvenida. El instalador pide idioma, teclado, disco (<i>Borrar disco</i> ya marcado) y usuario. No necesita internet.</p>
-    </div>
-    <div class="box">
-      <h3>Servidor</h3>
-      <p>Elige <b>Install</b> en el menú de arranque. Solo pregunta el disco y confirma el borrado; el resto es automático. Después, abre <code>:8731</code>.</p>
-    </div>
-  </div>
-  <div class="note"><b>Atención:</b> la instalación borra el disco elegido. Haz antes una copia de lo que haya en él.</div>
+  <div class="note"><b>Atención:</b> la instalación borra el disco elegido. Haz antes una copia de tus datos (página 17).</div>
   <div class="foot"><span><b>HomeTempleOS</b> · Guía de uso</span><span>16</span></div>
 </section>
 
@@ -543,8 +540,8 @@ HomeTempleOS 3.0.0
     <tr><td><b>App</b></td><td>programa que funciona en el servidor y se usa desde el navegador.</td></tr>
     <tr><td><b>Biblioteca</b></td><td>en Jellyfin, una carpeta de películas, series o música.</td></tr>
     <tr><td><b>Desplegar</b></td><td>poner en marcha las apps activadas.</td></tr>
-    <tr><td><b>Dock</b></td><td>barra de iconos de la parte inferior del escritorio.</td></tr>
-    <tr><td><b>Edición</b></td><td>variante de HomeTempleOS: media, NAS, companion, archivist o device.</td></tr>
+    <tr><td><b>Modo ligero</b></td><td>ajuste para servidores de 2 a 4 GB de memoria.</td></tr>
+    <tr><td><b>Edición</b></td><td>variante de HomeTempleOS: Server o NAS.</td></tr>
     <tr><td><b>IP</b></td><td>dirección de un aparato en la red, como <code>192.168.1.50</code>.</td></tr>
     <tr><td><b>IPTV</b></td><td>canales de televisión por internet, a partir de listas.</td></tr>
     <tr><td><b>ISO</b></td><td>archivo con el sistema, para grabarlo en un USB.</td></tr>

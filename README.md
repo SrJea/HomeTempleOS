@@ -49,7 +49,7 @@ para ver tus series y películas en cualquier pantalla, guardar las fotos del m�
 tener tu propia nube, automatizar la casa, usar una IA privada y conservar a largo
 plazo tus discos, cintas, programas y dispositivos.
 
-- **Cinco ediciones** desde un mismo árbol de código: tres servidores y dos escritorios.
+- **Tres ediciones**: Server, NAS y Desktop (gratuita), todas con un selector que prepara el equipo para lo que vayas a hacer.
 - **Fácil como un Mac**: instalación guiada, asistente de configuración en el primer
   arranque y escritorio con barra de menús arriba y dock abajo.
 - **Hogar**: Nextcloud, Home Assistant e IA local, con un clic en cualquier servidor.
@@ -64,13 +64,11 @@ plazo tus discos, cintas, programas y dispositivos.
 
 ## Ediciones
 
-| Edición | Versión | Para qué | Interfaz | ISO |
+| Edición | Versión | Para qué | Selector | ISO |
 |---|:-:|---|---|---|
-| [**nas**](wiki/Servidor-nas.md) | 3.0.0 | NAS doméstico: fotos del móvil, carpetas compartidas, sincronización, copias | web (CasaOS + `:8731`) | `hometempleos-server-nas-<ver>-amd64.iso` |
-| [**media**](wiki/Servidor-media.md) | 3.0.0 | servidor multimedia: Jellyfin, descargas automáticas, IPTV, Tracker Studio | web (CasaOS + `:8731`) | `hometempleos-server-media-<ver>-amd64.iso` |
-| [**companion**](wiki/Companion.md) | 3.0.0 | PC viejo (2-4 GB, DDR3) que busca y descarga para un Jellyfin en otra máquina | web (`:8731`) | `hometempleos-server-companion-<ver>-amd64.iso` |
-| [**desktop**](wiki/Escritorio-archivist.md) | 3.0.0 | puesto de archivo: ripear CD/DVD/Blu-ray, capturar cintas, control de calidad | escritorio tipo macOS | `hometempleos-desktop-xfce-<ver>-amd64.iso` |
-| [**device**](wiki/Escritorio-device.md) | 2.0.0 | preservar software y dispositivos: móviles, forense, VMs, software antiguo | escritorio tipo macOS | `hometempleos-desktop-device-<ver>-amd64.iso` |
+| [**Server**](wiki/Ediciones.md#server) | 3.0.0 | el servidor para todo: multimedia, IPTV, fotos, nube, domótica, IA local; también ayudante de un Jellyfin remoto | asistente en `:8731` | `hometempleos-server-<ver>-amd64.iso` |
+| [**NAS**](wiki/Servidor-nas.md) | 3.0.0 | guardar y compartir: fotos del móvil, carpetas, sincronización, copias, Nextcloud | asistente en `:8731` (solo NAS) | `hometempleos-nas-<ver>-amd64.iso` |
+| [**Desktop**](wiki/Escritorio.md) | 3.0.0 | escritorio gratuito tipo macOS: discos, cintas, música, móviles, software antiguo | bienvenida al iniciar sesión | `hometempleos-desktop-<ver>-amd64.iso` |
 
 ---
 
@@ -90,15 +88,15 @@ plazo tus discos, cintas, programas y dispositivos.
 **Linux / macOS**
 
 ```bash
-cat hometempleos-server-media-2.0.0-amd64.iso.part* > hometempleos-server-media-2.0.0-amd64.iso
-sha256sum -c hometempleos-server-media-2.0.0-amd64.iso.sha256
+cat hometempleos-server-3.0.0-amd64.iso.part* > hometempleos-server-3.0.0-amd64.iso
+sha256sum -c hometempleos-server-3.0.0-amd64.iso.sha256
 ```
 
 **Windows** (`cmd`)
 
 ```bat
-copy /b hometempleos-server-media-2.0.0-amd64.iso.part00 + hometempleos-server-media-2.0.0-amd64.iso.part01 hometempleos-server-media-2.0.0-amd64.iso
-certutil -hashfile hometempleos-server-media-2.0.0-amd64.iso SHA256
+copy /b hometempleos-server-3.0.0-amd64.iso.part00 + hometempleos-server-3.0.0-amd64.iso.part01 hometempleos-server-3.0.0-amd64.iso
+certutil -hashfile hometempleos-server-3.0.0-amd64.iso SHA256
 ```
 
 </details>
@@ -111,9 +109,12 @@ certutil -hashfile hometempleos-server-media-2.0.0-amd64.iso SHA256
 
 ## Servidores
 
-Las tres ediciones de servidor llevan el mismo sistema. Cambia qué apps salen
-activadas por defecto en la **página de configuración** (`http://<ip>:8731`),
-desde la que se puede activar cualquier app de las otras pilas.
+**Server** trae todas las apps; **NAS** solo las de almacenamiento y Nextcloud. En
+las dos, la primera visita a `http://<ip>:8731` abre un asistente que pregunta qué
+quieres hacer (series, música, televisión, fotos, nube, carpetas, copias, domótica,
+IA local) e instala y conecta las apps. En Server, *Mi Jellyfin está en otro
+equipo* lo convierte en un ayudante ligero, y en equipos de 4 GB o menos se ajusta
+solo la memoria.
 
 <details open>
 <summary><b>Página de configuración <code>:8731</code></b></summary>
@@ -131,7 +132,7 @@ adaptada al servidor con sus direcciones reales. Más en
 </details>
 
 <details>
-<summary><b>media</b>: Jellyfin y descargas automáticas</summary>
+<summary><b>Multimedia</b> (Server): Jellyfin y descargas automáticas</summary>
 
 | App | Puerto | Para qué |
 |---|:-:|---|
@@ -145,12 +146,12 @@ adaptada al servidor con sus direcciones reales. Más en
 | Dispatcharr | 9191 | IPTV: listas públicas (iptv-org, Free-TV) y meowtv |
 | Tracker Studio | 4747 | catálogo de música no publicada y biblioteca para Jellyfin |
 
-Ver [Edición media](wiki/Servidor-media.md) e [IPTV](wiki/IPTV.md).
+Ver [Series, películas y música](wiki/Servidor-media.md), [IPTV](wiki/IPTV.md) y [Jellyfin en otro equipo](wiki/Jellyfin-en-otro-equipo.md).
 
 </details>
 
 <details>
-<summary><b>nas</b>: fotos, carpetas y copias</summary>
+<summary><b>Fotos, carpetas y copias</b> (NAS y Server)</summary>
 
 | App | Puerto | Para qué |
 |---|:-:|---|
@@ -161,17 +162,7 @@ Ver [Edición media](wiki/Servidor-media.md) e [IPTV](wiki/IPTV.md).
 | Scrutiny | 8086 | salud de los discos (SMART) |
 | Samba | — | carpetas compartidas en la red |
 
-Ver [Edición NAS](wiki/Servidor-nas.md).
-
-</details>
-
-<details>
-<summary><b>companion</b>: ayudante ligero</summary>
-
-Las apps de media **sin Jellyfin** (vive en otra máquina) y sin CasaOS, con modo
-de poca memoria y zram ajustado. Avisa al Jellyfin remoto para refrescar la
-biblioteca y puede conectarse a un Tracker Studio remoto. Ver
-[Edición companion](wiki/Companion.md).
+Ver [Fotos, archivos y copias](wiki/Servidor-nas.md).
 
 </details>
 
@@ -180,17 +171,21 @@ biblioteca y puede conectarse a un Tracker Studio remoto. Ver
 
 - **Bot de Telegram**: estado, reinicios, despliegues, peticiones a Jellyseerr y avisos. Ver [Telegram](wiki/Telegram.md).
 - **meowtv**: las cámaras de meow.camera como canales IPTV.
-- **CasaOS** (nas y media) instalado sin internet, con tienda de apps propia (Automatic Ripping Machine…).
+- **CasaOS** instalado sin internet, con tienda de apps propia (Automatic Ripping Machine…).
 - Docker + Compose, Samba/NFS y Cockpit.
 
 </details>
 
 ---
 
-## Escritorios
+## Desktop (edición gratuita)
+
+Se distribuye gratis. Reúne las herramientas de preservación de medios y de
+móviles y software; la bienvenida del primer inicio de sesión pregunta para qué
+lo vas a usar, pone tu app principal en el dock y ofrece los programas extra.
 
 <details open>
-<summary><b>desktop (archivist)</b>: digitalizar y conservar medios</summary>
+<summary><b>Medios</b>: digitalizar y conservar</summary>
 
 | Tarea | Herramientas |
 |---|---|
@@ -204,12 +199,12 @@ biblioteca y puede conectarse a un Tracker Studio remoto. Ver
 | IPTV | M3U Editor + IPTV Player |
 
 Trae la Guía de Jellyfin offline y marcadores por carpeta (Música, Cine y TV,
-Discos y ripeo, Preservación AV…). Ver [Escritorio archivist](wiki/Escritorio-archivist.md).
+Discos y ripeo, Preservación AV…). Ver [Escritorio: medios](wiki/Escritorio-archivist.md).
 
 </details>
 
 <details open>
-<summary><b>device</b>: preservar software y dispositivos</summary>
+<summary><b>Móviles y software</b></summary>
 
 | Área | Herramientas |
 |---|---|
@@ -221,7 +216,7 @@ Discos y ripeo, Preservación AV…). Ver [Escritorio archivist](wiki/Escritorio
 | Discos | ddrescue, dvdisaster, GParted, fsarchiver, dc3dd |
 
 Conserva las herramientas de DVD y forense de discos. Ver
-[Escritorio device](wiki/Escritorio-device.md).
+[Escritorio: móviles y software](wiki/Escritorio-device.md).
 
 </details>
 
@@ -259,11 +254,11 @@ cada ISO.
 
 | Empezar | Servidores | Escritorios | Preservación |
 |---|---|---|---|
-| [Qué edición elegir](wiki/Ediciones.md) | [Página de configuración](wiki/Servidor-configuracion.md) | [Escritorio archivist](wiki/Escritorio-archivist.md) | [Flujos de preservación](wiki/Flujos-de-preservacion.md) |
-| [Instalación](wiki/Instalacion.md) | [Edición media](wiki/Servidor-media.md) | [Escritorio device](wiki/Escritorio-device.md) | [Aviso legal](wiki/Legal.md) |
+| [Qué edición elegir](wiki/Ediciones.md) | [Página de configuración](wiki/Servidor-configuracion.md) | [Escritorio: medios](wiki/Escritorio-archivist.md) | [Flujos de preservación](wiki/Flujos-de-preservacion.md) |
+| [Instalación](wiki/Instalacion.md) | [Series, películas y música](wiki/Servidor-media.md) | [Escritorio: móviles y software](wiki/Escritorio-device.md) | [Aviso legal](wiki/Legal.md) |
 | [Versiones](wiki/Versiones.md) | [IPTV](wiki/IPTV.md) | [Tracker Studio](wiki/Tracker-Studio.md) | [Problemas frecuentes](wiki/Problemas-frecuentes.md) |
-| [Compilar](wiki/Compilar.md) | [Edición NAS](wiki/Servidor-nas.md) | [Marcadores](wiki/Marcadores.md) | |
-| | [Edición companion](wiki/Companion.md) | | |
+| [Compilar](wiki/Compilar.md) | [Fotos, archivos y copias](wiki/Servidor-nas.md) | [Marcadores](wiki/Marcadores.md) | |
+| | [Jellyfin en otro equipo](wiki/Jellyfin-en-otro-equipo.md) | | |
 | | [Bot de Telegram](wiki/Telegram.md) | | |
 
 Documentación técnica (en inglés): [BUILD](docs/BUILD.md) · [APPS](docs/APPS.md) ·
@@ -280,9 +275,9 @@ Cada edición tiene su propia versión semántica; la plataforma común (sistema
 compilación, página de configuración, wiki) lleva la suya. La fuente de verdad es
 [`settings/versions.env`](settings/versions.env).
 
-| Plataforma | nas | media | companion | desktop | device |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| **3.0.0** | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 2.0.0 |
+| Plataforma | Server | NAS | Desktop |
+|:-:|:-:|:-:|:-:|
+| **3.0.0** | 3.0.0 | 3.0.0 | 3.0.0 |
 
 > [!NOTE]
 > Estas son las versiones del código actual. La última release publicada es la
@@ -300,13 +295,10 @@ política completa en [docs/VERSIONING.md](docs/VERSIONING.md).
 Necesita Linux con **Docker** o una shell root de **Debian/WSL**; `build.sh` detecta cuál.
 
 ```bash
-./build.sh nas         # servidor NAS
-./build.sh media       # servidor media
-./build.sh companion   # servidor ligero para un Jellyfin remoto
-./build.sh server      # las tres ediciones de servidor
-./build.sh desktop     # escritorio archivist
-./build.sh device      # escritorio device
-./build.sh all         # todas
+./build.sh server      # Server
+./build.sh nas         # NAS
+./build.sh desktop     # Desktop (gratuita)
+./build.sh all         # las tres
 ```
 
 Las ISOs salen en `out/`. También se pueden compilar en GitHub Actions (workflow
@@ -335,11 +327,10 @@ hometempleos/
 ├── profiles/
 │   ├── common/              paquetes, hooks y archivos comunes
 │   ├── server/              piezas de servidor (CasaOS, ARM, Samba…)
-│   ├── desktop/             base XFCE + apps archivist, instalador Calamares
-│   └── desktop-device/      capa de la edición device
+│   └── desktop/             Desktop: XFCE tipo macOS, herramientas de medios y de móviles/software, instalador
 ├── branding/                logo, fondos, temas y plantillas
 ├── casaos-fork/             instalador offline de CasaOS + tienda de apps
-├── stacks/                  pilas docker compose (nas, media)
+├── stacks/                  pilas docker compose (media, nas, home)
 ├── setup-app/               página de configuración :8731 + bot de Telegram
 ├── apps/                    M3U Editor, Tracker Studio, SkankPhone, Guía de Jellyfin
 ├── first-boot/              libdvdcss, MakeMKV, comprobación de lectores

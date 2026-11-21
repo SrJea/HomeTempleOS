@@ -1,6 +1,8 @@
-# Edición media
+# Series, películas y música
 
-Servidor multimedia con descargas automáticas. Todo se maneja desde la
+El centro multimedia de la edición **Server**: Jellyfin y descargas automáticas.
+Se activa marcando *Series y películas*, *Música* o *Televisión* en el
+[asistente](Asistente.md), y se maneja desde la
 [página de configuración](Servidor-configuracion.md).
 
 ## Las apps y cómo encajan
@@ -63,7 +65,7 @@ página de configuración).
 
 ## Consejos
 
-- **Poca RAM**: activa *Modo ligero* en Ajustes, o usa la edición [companion](Companion.md).
+- **Poca RAM**: activa *Modo ligero* en Ajustes, o usa la edición [companion](Jellyfin-en-otro-equipo.md).
 - **Aceleración de vídeo**: si el equipo tiene GPU Intel/AMD, la página pasa
   `/dev/dri` a Jellyfin sola; actívala en Jellyfin (*Panel → Reproducción*).
 - **Ver desde fuera de casa**: no abras los puertos a internet; usa una VPN

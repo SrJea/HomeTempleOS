@@ -43,9 +43,10 @@ Marca todo lo que te interese. Cada opción instala y conecta varias apps:
 | Domótica | Home Assistant | luces, enchufes y sensores |
 | IA local | Ollama + Open WebUI | un chat de IA privado |
 
-Las opciones que ya estaban activas en tu edición salen marcadas. En la edición
-*companion* Jellyfin no se instala, porque vive en otro equipo. Si el equipo tiene
-poca memoria para la IA local, el asistente te avisa.
+Las opciones que ya estaban activas salen marcadas. Si el equipo tiene poca
+memoria para la IA local, el asistente te avisa. En la edición **NAS** solo
+aparecen *Fotos del móvil*, *Tu nube*, *Carpetas compartidas* y *Copias de
+seguridad*.
 
 ![Qué quieres hacer](img/asistente-3-que-quieres.png)
 
@@ -53,8 +54,15 @@ poca memoria para la IA local, el asistente te avisa.
 
 Revisa la **zona horaria** y la **carpeta de datos** (por defecto `/DATA`, donde
 se guardan películas, fotos, copias y la configuración de las apps). Normalmente
-no hay que tocar nada. Debajo verás la lista de apps que se van a instalar.
-Pulsa **Instalar**.
+no hay que tocar nada. Además, en la edición Server:
+
+- **Mi Jellyfin está en otro equipo**: si ya tienes Jellyfin en otra máquina,
+  márcalo y escribe su dirección. Este servidor solo buscará y descargará para
+  él. Ver [Jellyfin en otro equipo](Jellyfin-en-otro-equipo.md).
+- **Modo ligero**: menos procesos y memoria limitada por app. Viene marcado en
+  equipos de 4 GB o menos.
+
+Debajo verás la lista de apps que se van a instalar. Pulsa **Instalar**.
 
 ![Casi listo](img/asistente-4-casi-listo.png)
 
