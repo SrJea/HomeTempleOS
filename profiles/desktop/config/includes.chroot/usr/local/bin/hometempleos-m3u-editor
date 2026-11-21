@@ -1,0 +1,16 @@
+#!/bin/sh
+# Launch SrJea's M3U Editor (or its IPTV Player with "player").
+# The app keeps its EPG cache, backups, snapshots and plugins next to its own
+# script, and /opt is read-only for users: run it from a per-user folder of
+# symlinks instead (the app uses abspath, not realpath, so it writes there).
+APP=/opt/hometempleos/apps/iptv-m3u-editor
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/hometempleos/m3u-editor"
+mkdir -p "$DIR"
+for f in "$APP"/*.py "$APP"/*.png; do
+    ln -sfn "$f" "$DIR/$(basename "$f")"
+done
+cd "$DIR" || exit 1
+case "${1:-}" in
+    player) exec python3 "$DIR/iptv_player.py" ;;
+    *)      exec python3 "$DIR/m3u_editor.py" "$@" ;;
+esac

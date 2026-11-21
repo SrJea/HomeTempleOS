@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build the meimeios website (GitHub Pages) into <out>:
+"""Build the HomeTempleOS website (GitHub Pages) into <out>:
 
     /              landing page: editions, versions, downloads, links
     /wiki/         the wiki (wiki/*.md via wiki/build-wiki.py)
-    /jellyfin/     SrJea's Jellyfin guide (apps/jellyfindocs) + meimeios adaptation
+    /jellyfin/     SrJea's Jellyfin guide (apps/jellyfindocs) + HomeTempleOS adaptation
 
     site/build-site.py <out dir>
 
@@ -17,13 +17,13 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GH = "https://github.com/SrJea/meimeios"
+GH = "https://github.com/SrJea/HomeTempleOS"
 
 
 def versions():
     v = {}
     for line in open(os.path.join(REPO, "settings", "versions.env"), encoding="utf-8"):
-        m = re.match(r'^(MEIMEIOS_[A-Z_]+)="(.*)"', line.strip())
+        m = re.match(r'^(HOMETEMPLEOS_[A-Z_]+)="(.*)"', line.strip())
         if m:
             val = m.group(2)
             d = re.match(r"\$\{[A-Z_]+:-([^}]*)\}", val)   # ${VAR:-default}
@@ -44,15 +44,15 @@ def logo(out):
 
 
 EDITIONS = [
-    ("nas", "MEIMEIOS_VERSION_NAS", "server-nas", "Servidor NAS",
+    ("nas", "HOMETEMPLEOS_VERSION_NAS", "server-nas", "Servidor NAS",
      "Fotos del móvil (Immich), carpetas compartidas, sincronización y copias de seguridad.", "Servidor-nas"),
-    ("media", "MEIMEIOS_VERSION_MEDIA", "server-media", "Servidor media",
+    ("media", "HOMETEMPLEOS_VERSION_MEDIA", "server-media", "Servidor media",
      "Jellyfin, descargas automáticas (*arr), IPTV con Dispatcharr y Tracker Studio.", "Servidor-media"),
-    ("companion", "MEIMEIOS_VERSION_COMPANION", "server-companion", "Companion",
+    ("companion", "HOMETEMPLEOS_VERSION_COMPANION", "server-companion", "Companion",
      "PC pequeño (2-4 GB) que busca y descarga para un Jellyfin en otra máquina.", "Companion"),
-    ("desktop", "MEIMEIOS_VERSION_DESKTOP", "desktop-xfce", "Escritorio",
+    ("desktop", "HOMETEMPLEOS_VERSION_DESKTOP", "desktop-xfce", "Escritorio",
      "Ripear CD/DVD/Blu-ray, capturar cintas, control de calidad y etiquetado.", "Escritorio-archivist"),
-    ("device", "MEIMEIOS_VERSION_DEVICE", "desktop-device", "Escritorio device",
+    ("device", "HOMETEMPLEOS_VERSION_DEVICE", "desktop-device", "Escritorio device",
      "Copias de móviles, forense consentido, máquinas virtuales y software antiguo.", "Escritorio-device"),
 ]
 
@@ -81,26 +81,26 @@ footer{margin:48px 0 32px;color:var(--muted);font-size:14px;border-top:1px solid
 
 
 def landing(v, out):
-    plat, codename = v["MEIMEIOS_PLATFORM_VERSION"], v.get("MEIMEIOS_CODENAME", "")
+    plat, codename = v["HOMETEMPLEOS_PLATFORM_VERSION"], v.get("HOMETEMPLEOS_CODENAME", "")
     pretty = codename.replace("-", " ").capitalize()
     cards = []
     for ed, key, iso, name, desc, page in EDITIONS:
         ver = v.get(key, "?")
         cards.append(
             f'<div class="card"><h3>{html.escape(name)}</h3><div class="v">{ed} · versión {ver}</div>'
-            f"<p>{html.escape(desc)}</p><code>meimeios-{iso}-{ver}-amd64.iso</code>"
+            f"<p>{html.escape(desc)}</p><code>hometempleos-{iso}-{ver}-amd64.iso</code>"
             f'<p><a href="wiki/{page}.html">Más información →</a></p></div>')
     page = f"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>meimeios</title>
+<title>HomeTempleOS</title>
 <meta name="description" content="Sistema basado en Debian 13 para conservar a largo plazo música, películas, fotos, discos, software y dispositivos.">
 <link rel="icon" href="logo.png"><style>{CSS}</style></head><body>
 <div class="wrap">
 <header class="hero">
   <img src="logo.png" alt="">
   <div>
-    <h1>meimeios</h1>
+    <h1>HomeTempleOS</h1>
     <p>Sistema basado en Debian 13 para <b>conservar a largo plazo</b> música, películas, fotos, discos,
     software y dispositivos. Cinco ediciones, todo funciona sin internet.</p>
     <span class="ver">Plataforma {plat} “{html.escape(pretty)}”</span>
@@ -121,21 +121,21 @@ def landing(v, out):
   <li>Descarga la ISO de tu edición desde <a href="{GH}/releases">Releases</a> (las grandes vienen en partes).</li>
   <li>Une las partes y comprueba el hash: <a href="wiki/Instalacion.html#2-unir-las-partes-y-comprobar">cómo</a>.</li>
   <li>Grábala en un USB (Ventoy, balenaEtcher o <code>dd</code>) y arranca.</li>
-  <li>En los servidores, abre <code>http://&lt;ip&gt;:8731</code> desde otro equipo; en los escritorios, todo está en el menú <i>meimeios</i>.</li>
+  <li>En los servidores, abre <code>http://&lt;ip&gt;:8731</code> desde otro equipo; en los escritorios, todo está en el menú <i>HomeTempleOS</i>.</li>
 </ol>
 
 <h2>Documentación</h2>
 <div class="grid">
-  <div class="card"><h3><a href="wiki/">Wiki de meimeios</a></h3><p>Ediciones, instalación, página de configuración, IPTV,
+  <div class="card"><h3><a href="wiki/">Wiki de HomeTempleOS</a></h3><p>Ediciones, instalación, página de configuración, IPTV,
   Telegram, Tracker Studio, escritorios, recetas de preservación y problemas frecuentes. También viene offline en cada ISO.</p></div>
   <div class="card"><h3><a href="jellyfin/">Guía de Jellyfin</a></h3><p>Documentación de Jellyfin en español de SrJea
-  (<a href="https://jellyfindocs.netlify.app/#intro">jellyfindocs</a>), adaptada a meimeios. En cada servidor está en
+  (<a href="https://jellyfindocs.netlify.app/#intro">jellyfindocs</a>), adaptada a hometempleos. En cada servidor está en
   <code>:8731/jellyfin-docs/</code> con las direcciones reales.</p></div>
   <div class="card"><h3><a href="wiki/Versiones.html">Versiones</a></h3><p>Cada edición tiene su propia versión; la
   plataforma común es la {plat}. Novedades en el <a href="{GH}/blob/main/CHANGELOG.md">CHANGELOG</a>.</p></div>
 </div>
 
-<footer>meimeios · plataforma {plat} · <a href="{GH}">SrJea/meimeios</a> · la wiki y la guía de esta web son las mismas que vienen dentro de las ISOs</footer>
+<footer>HomeTempleOS · plataforma {plat} · <a href="{GH}">SrJea/HomeTempleOS</a> · la wiki y la guía de esta web son las mismas que vienen dentro de las ISOs</footer>
 </div></body></html>
 """
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
@@ -147,12 +147,12 @@ def jellyfin(out):
         return
     dst = os.path.join(out, "jellyfin")
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns("UPSTREAM", "README.md", ".gitignore", ".git"))
-    os.makedirs(os.path.join(dst, "meimeios"), exist_ok=True)
-    shutil.copyfile(os.path.join(REPO, "apps", "jellyfindocs-meimeios", "meimeios.js"),
-                    os.path.join(dst, "meimeios", "meimeios.js"))
+    os.makedirs(os.path.join(dst, "hometempleos"), exist_ok=True)
+    shutil.copyfile(os.path.join(REPO, "apps", "jellyfindocs-hometempleos", "hometempleos.js"),
+                    os.path.join(dst, "hometempleos", "hometempleos.js"))
     idx = os.path.join(dst, "index.html")
     s = open(idx, encoding="utf-8").read()
-    s = s.replace("</body>", '<script src="meimeios/meimeios.js"></script>\n</body>', 1)
+    s = s.replace("</body>", '<script src="hometempleos/hometempleos.js"></script>\n</body>', 1)
     open(idx, "w", encoding="utf-8").write(s)
 
 
@@ -166,16 +166,16 @@ def main():
     v = versions()
     lg = logo(out)
     subprocess.run([sys.executable, os.path.join(REPO, "wiki", "build-wiki.py"), os.path.join(out, "wiki"),
-                    "--version", v["MEIMEIOS_PLATFORM_VERSION"], "--edition", "web",
+                    "--version", v["HOMETEMPLEOS_PLATFORM_VERSION"], "--edition", "web",
                     *(["--logo", lg] if lg else [])], check=True)
     jellyfin(out)
     landing(v, out)
     open(os.path.join(out, ".nojekyll"), "w").close()   # serve files as-is (no Jekyll)
     # unknown path -> the site's root (project pages live under /<repo>/)
     open(os.path.join(out, "404.html"), "w", encoding="utf-8").write(
-        '<!doctype html><meta charset="utf-8"><title>meimeios</title>'
+        '<!doctype html><meta charset="utf-8"><title>HomeTempleOS</title>'
         '<script>location.replace(location.pathname.split("/").slice(0, 2).join("/") + "/")</script>'
-        '<p><a href="/">meimeios</a></p>')
+        '<p><a href="/">HomeTempleOS</a></p>')
     print("site:", out)
 
 

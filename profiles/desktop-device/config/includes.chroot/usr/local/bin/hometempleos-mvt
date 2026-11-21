@@ -1,0 +1,31 @@
+#!/bin/sh
+# hometempleos launcher for MVT (Mobile Verification Toolkit, Amnesty International):
+# consensual forensic analysis of your own Android/iOS device for signs of
+# compromise. Installed system-wide at build time when possible; otherwise this
+# installs it for the current user with pipx on first run.
+set -u
+msg() { command -v zenity >/dev/null 2>&1 && zenity --info --width=520 --title="MVT" --text="$1" 2>/dev/null || printf '%s\n' "$1"; }
+term() { x-terminal-emulator -e sh -c "$1; echo; echo 'Pulsa Intro para cerrar.'; read x"; }
+
+if ! command -v mvt-android >/dev/null 2>&1 && ! command -v mvt-ios >/dev/null 2>&1; then
+    command -v pipx >/dev/null 2>&1 || { msg "Falta pipx."; exit 1; }
+    msg "Primera vez: se instalará MVT con pipx (necesita red)."
+    term "pipx install mvt && pipx ensurepath" || true
+fi
+BIN_A=$(command -v mvt-android 2>/dev/null || echo "$HOME/.local/bin/mvt-android")
+BIN_I=$(command -v mvt-ios 2>/dev/null || echo "$HOME/.local/bin/mvt-ios")
+[ -x "$BIN_A" ] || { msg "MVT no quedó instalado. Reintenta con red."; exit 1; }
+
+sel=$(zenity --list --title="MVT — análisis forense consentido" --width=560 --height=300 \
+    --column="Acción" --column="Qué hace" \
+    android-check "Analizar un Android por USB (adb) en busca de indicadores" \
+    android-apks  "Descargar y revisar los APK instalados" \
+    ios-backup    "Analizar una copia de seguridad de iOS que ya tengas" \
+    docs          "Abrir la documentación de MVT" \
+    2>/dev/null) || exit 0
+case "$sel" in
+  android-check) out=$(zenity --file-selection --directory --title="Carpeta para el resultado") || exit 0; term "'$BIN_A' check-adb --output '$out'" ;;
+  android-apks)  out=$(zenity --file-selection --directory --title="Carpeta para los APK") || exit 0; term "'$BIN_A' download-apks --output '$out'" ;;
+  ios-backup)    b=$(zenity --file-selection --directory --title="Carpeta de la copia de iOS") || exit 0; out=$(zenity --file-selection --directory --title="Carpeta para el resultado") || exit 0; term "'$BIN_I' check-backup --output '$out' '$b'" ;;
+  docs)          xdg-open https://docs.mvt.re/ ;;
+esac

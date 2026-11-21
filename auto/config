@@ -1,23 +1,23 @@
 #!/bin/sh
-# live-build auto/config - reads MEIMEIOS_* from the environment (exported by
+# live-build auto/config - reads HOMETEMPLEOS_* from the environment (exported by
 # scripts/build-core.sh). Safe defaults let `lb config` run standalone too.
 set -e
 
-SUITE="${MEIMEIOS_SUITE:-trixie}"
-VER="${MEIMEIOS_VERSION:-2.0.0}"
-FLAVOR="${MEIMEIOS_FLAVOR:-server}"
-MIRROR="${MEIMEIOS_MIRROR:-http://deb.debian.org/debian/}"
-MIRROR_SEC="${MEIMEIOS_MIRROR_SECURITY:-http://security.debian.org/debian-security/}"
-DI="${MEIMEIOS_DI:-live}"
-RECOMMENDS="${MEIMEIOS_APT_RECOMMENDS:-false}"
+SUITE="${HOMETEMPLEOS_SUITE:-trixie}"
+VER="${HOMETEMPLEOS_VERSION:-3.0.0}"
+FLAVOR="${HOMETEMPLEOS_FLAVOR:-server}"
+MIRROR="${HOMETEMPLEOS_MIRROR:-http://deb.debian.org/debian/}"
+MIRROR_SEC="${HOMETEMPLEOS_MIRROR_SECURITY:-http://security.debian.org/debian-security/}"
+DI="${HOMETEMPLEOS_DI:-live}"
+RECOMMENDS="${HOMETEMPLEOS_APT_RECOMMENDS:-false}"
 
 if [ "$FLAVOR" = desktop ]; then
-    BOOTAPPEND="${MEIMEIOS_BOOTAPPEND:-boot=live components quiet splash}"
+    BOOTAPPEND="${HOMETEMPLEOS_BOOTAPPEND:-boot=live components quiet splash}"
 else
-    BOOTAPPEND="${MEIMEIOS_BOOTAPPEND:-boot=live components quiet}"
+    BOOTAPPEND="${HOMETEMPLEOS_BOOTAPPEND:-boot=live components quiet}"
 fi
 # live-config sets hostname / live user (there is no lb config --hostname option)
-LIVE_APPEND="$BOOTAPPEND live-config.hostname=meimeios live-config.username=archivist live-config.user-fullname=archivist live-config.locales=en_US.UTF-8 live-config.keyboard-layouts=us"
+LIVE_APPEND="$BOOTAPPEND live-config.hostname=hometempleos live-config.username=archivist live-config.user-fullname=archivist live-config.locales=en_US.UTF-8 live-config.keyboard-layouts=us"
 
 lb config noauto \
     --mode debian \
@@ -43,8 +43,8 @@ lb config noauto \
     --bootappend-live "$LIVE_APPEND" \
     --bootappend-install "$BOOTAPPEND" \
     --memtest none \
-    --iso-application "meimeios" \
-    --iso-volume "meimeios $VER ${EDITION:-$FLAVOR}" \
-    --iso-publisher "meimeios project" \
-    --iso-preparer "live-build meimeios" \
+    --iso-application "HomeTempleOS" \
+    --iso-volume "$(printf 'HomeTempleOS %s %s' "$VER" "${EDITION:-$FLAVOR}" | cut -c1-32)" \
+    --iso-publisher "HomeTempleOS project" \
+    --iso-preparer "live-build hometempleos" \
     "$@"

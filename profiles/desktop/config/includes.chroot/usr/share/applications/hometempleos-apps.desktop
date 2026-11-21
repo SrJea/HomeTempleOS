@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install extra apps (Flathub)
+Comment=LosslessCut, FreeTube, Parabolic, LibreWolf, IPTVnator, JDownloader, Nuclear…
+Exec=x-terminal-emulator -e hometempleos-install-apps
+TryExec=hometempleos-install-apps
+Icon=/usr/share/hometempleos/logo-128.png
+Terminal=true
+Categories=System;hometempleos;

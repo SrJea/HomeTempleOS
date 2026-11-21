@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-echo "P: meimeios: server tuning (4-8 GB targets)"
+echo "P: hometempleos: server tuning (4-8 GB targets)"
 
 # zram compressed swap
 systemctl enable zramswap.service 2>/dev/null || systemctl enable zramswap 2>/dev/null || true
@@ -12,16 +12,16 @@ systemctl disable nfs-kernel-server 2>/dev/null || true
 # companion edition: 2-4 GB DDR3-era boxes. Bigger zram pool with lz4 (much
 # cheaper than zstd on old CPUs), and let the kernel lean on it earlier -
 # compressed RAM is far faster than evicting the page cache to a slow disk.
-[ -r /etc/meimeios/build.env ] && . /etc/meimeios/build.env
-if [ "${MEIMEIOS_STACK:-}" = companion ]; then
+[ -r /etc/hometempleos/build.env ] && . /etc/hometempleos/build.env
+if [ "${HOMETEMPLEOS_STACK:-}" = companion ]; then
     cat > /etc/default/zramswap <<'ZRAM'
-# meimeios companion - zram compressed swap tuned for 2-4 GB machines
+# hometempleos companion - zram compressed swap tuned for 2-4 GB machines
 ALGO=lz4
 PERCENT=75
 PRIORITY=100
 ZRAM
-    cat > /etc/sysctl.d/91-meimeios-lite.conf <<'SYSCTL'
-# meimeios companion (low RAM): swap to zram before dropping file cache
+    cat > /etc/sysctl.d/91-hometempleos-lite.conf <<'SYSCTL'
+# hometempleos companion (low RAM): swap to zram before dropping file cache
 vm.swappiness = 100
 vm.page-cluster = 0
 vm.vfs_cache_pressure = 100
@@ -42,4 +42,4 @@ EOF
 # don't let PackageKit sit resident
 systemctl mask packagekit 2>/dev/null || true
 
-echo "P: meimeios: server tuning done"
+echo "P: hometempleos: server tuning done"

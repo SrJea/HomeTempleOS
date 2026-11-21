@@ -1,0 +1,79 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+<!--
+  hometempleos device edition menu. Groups the software/device-preservation tools
+  under one "hometempleos" menu, by filename (independent of upstream Categories=).
+-->
+<Menu>
+  <Name>Xfce</Name>
+
+  <Menu>
+    <Name>HomeTempleOS</Name>
+    <Directory>hometempleos.directory</Directory>
+
+    <Menu>
+      <Name>hometempleos-mobile</Name>
+      <Directory>hometempleos-mobile.directory</Directory>
+      <Include>
+        <Filename>hometempleos-idevice.desktop</Filename>
+        <Filename>hometempleos-legacy-ios-kit.desktop</Filename>
+        <Filename>hometempleos-legacy-ios-kit-plus.desktop</Filename>
+        <Filename>hometempleos-android.desktop</Filename>
+        <Filename>hometempleos-android-toolkit.desktop</Filename>
+        <Filename>hometempleos-scrcpy.desktop</Filename>
+        <Filename>hometempleos-mvt.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>hometempleos-vm</Name>
+      <Directory>hometempleos-vm.directory</Directory>
+      <Include>
+        <Filename>hometempleos-skankphone.desktop</Filename>
+        <Filename>hometempleos-macos-vm.desktop</Filename>
+        <Filename>virt-manager.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>hometempleos-software</Name>
+      <Directory>hometempleos-software.directory</Directory>
+      <Include>
+        <Filename>org.scummvm.scummvm.desktop</Filename>
+        <Filename>scummvm.desktop</Filename>
+        <Filename>dosbox.desktop</Filename>
+        <Filename>hatari.desktop</Filename>
+        <Filename>fs-uae.desktop</Filename>
+        <Filename>fs-uae-launcher.desktop</Filename>
+        <Filename>org.sigrok.PulseView.desktop</Filename>
+        <Filename>WebHTTrack.desktop</Filename>
+        <Filename>hometempleos-apps.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>hometempleos-disk</Name>
+      <Directory>hometempleos-disk.directory</Directory>
+      <Include>
+        <Filename>guymager.desktop</Filename>
+        <Filename>gsmartcontrol.desktop</Filename>
+        <Filename>org.gnome.DiskUtility.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>hometempleos-ref</Name>
+      <Directory>hometempleos-ref.directory</Directory>
+      <Include>
+        <Filename>hometempleos-wiki.desktop</Filename>
+        <Filename>hometempleos-purpleproject.desktop</Filename>
+        <Filename>hometempleos-fmhy.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Include>
+      <Filename>hometempleos-wiki.desktop</Filename>
+      <Filename>hometempleos-control.desktop</Filename>
+    </Include>
+  </Menu>
+</Menu>

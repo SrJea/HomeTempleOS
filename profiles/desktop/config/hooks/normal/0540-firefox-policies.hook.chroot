@@ -6,17 +6,17 @@
 #   folders, and the same bookmarks as Chromium managed bookmarks (archivist).
 # Extensions install on first launch (needs network); everything else is local.
 set -e
-echo "P: meimeios: Firefox/Chromium enterprise policy + bookmarks"
-[ -r /etc/meimeios/build.env ] && . /etc/meimeios/build.env
-export MEIMEIOS_STACK="${MEIMEIOS_STACK:-archivist}"
+echo "P: hometempleos: Firefox/Chromium enterprise policy + bookmarks"
+[ -r /etc/hometempleos/build.env ] && . /etc/hometempleos/build.env
+export HOMETEMPLEOS_STACK="${HOMETEMPLEOS_STACK:-archivist}"
 
 python3 - <<'PY'
 import json, os
-variant = os.environ.get("MEIMEIOS_STACK", "archivist")
+variant = os.environ.get("HOMETEMPLEOS_STACK", "archivist")
 
 # (folder, title, url); folder None = directly on the toolbar
 common = [
-    (None, "meimeios Wiki (offline)", "file:///usr/share/meimeios/wiki/index.html"),
+    (None, "hometempleos Wiki (offline)", "file:///usr/share/hometempleos/wiki/index.html"),
     (None, "FMHY (offline)", "http://localhost:8730"),
     (None, "Internet Archive", "https://archive.org"),
     (None, "Wayback Machine", "https://web.archive.org"),
@@ -47,17 +47,17 @@ archivist = [
     ("Web", "FetchV", "https://fetchv.net/es"),
     ("Web", "ReplayWeb.page (ver WARC/WACZ)", "https://replayweb.page"),
     ("Web", "yt-dlp: sitios soportados", "https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md"),
-    ("Jellyfin", "Guía de Jellyfin (offline)", "file:///opt/meimeios/jellyfindocs/index.html"),
+    ("Jellyfin", "Guía de Jellyfin (offline)", "file:///opt/hometempleos/jellyfindocs/index.html"),
     ("Jellyfin", "Guía de Jellyfin (online)", "https://jellyfindocs.netlify.app/#intro"),
     ("Jellyfin", "Documentación oficial de Jellyfin", "https://jellyfin.org/docs/"),
-    ("meimeios", "Tracker Studio", "http://localhost:4747"),
+    ("hometempleos", "Tracker Studio", "http://localhost:4747"),
 ]
 device = [
     ("iOS", "The Apple Wiki", "https://theapplewiki.com"),
     ("iOS", "IPSW Downloads", "https://ipsw.me"),
     ("iOS", "Legacy iOS Kit (wiki)", "https://github.com/LukeZGD/Legacy-iOS-Kit/wiki"),
     ("iOS", "libimobiledevice", "https://libimobiledevice.org"),
-    ("iOS", "Purpleproject (offline)", "file:///opt/meimeios/purpleproject/index.html"),
+    ("iOS", "Purpleproject (offline)", "file:///opt/hometempleos/purpleproject/index.html"),
     ("iOS", "Purpleproject (online)", "https://purplepro123.github.io/Purpleproject/"),
     ("Android", "adb (documentación)", "https://developer.android.com/tools/adb?hl=es-419"),
     ("Android", "XDA Forums", "https://xdaforums.com"),
@@ -130,7 +130,7 @@ for d in ("/usr/lib/firefox-esr/distribution", "/etc/firefox", "/etc/firefox-esr
     with open(os.path.join(d, "policies.json"), "w") as f:
         json.dump(policy, f, indent=2, ensure_ascii=False)
 
-# Chromium: same bookmarks as a managed "meimeios" folder on the bookmark bar
+# Chromium: same bookmarks as a managed "hometempleos" folder on the bookmark bar
 folders = {}
 top = []
 for folder, title, url in marks:
@@ -138,9 +138,9 @@ for folder, title, url in marks:
         folders.setdefault(folder, []).append({"name": title, "url": url})
     else:
         top.append({"name": title, "url": url})
-managed = [{"toplevel_name": "meimeios"}] + top + [{"name": k, "children": v} for k, v in folders.items()]
+managed = [{"toplevel_name": "hometempleos"}] + top + [{"name": k, "children": v} for k, v in folders.items()]
 os.makedirs("/etc/chromium/policies/managed", exist_ok=True)
-with open("/etc/chromium/policies/managed/meimeios.json", "w") as f:
+with open("/etc/chromium/policies/managed/hometempleos.json", "w") as f:
     json.dump({"BookmarkBarEnabled": True, "ManagedBookmarks": managed}, f, indent=2, ensure_ascii=False)
 print(f"  policy written ({variant}: {len(marks)} bookmarks)")
 PY

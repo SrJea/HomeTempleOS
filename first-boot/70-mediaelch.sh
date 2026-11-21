@@ -21,7 +21,7 @@ Type=Application
 Name=MediaElch
 Comment=Media manager / scraper (OSS tinyMediaManager alternative)
 Exec=mediaelch
-Icon=/usr/share/meimeios/logo-128.png
+Icon=/usr/share/hometempleos/logo-128.png
 Categories=AudioVideo;
 EOF
     echo "mediaelch: installed"

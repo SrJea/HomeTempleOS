@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Pantalla Android (scrcpy)
-Comment=Ver y grabar la pantalla de un Android por USB/Wi-Fi
-Exec=meimeios-scrcpy
-TryExec=meimeios-scrcpy
-Icon=video-display
-Terminal=false
-Categories=System;Utility;meimeios;

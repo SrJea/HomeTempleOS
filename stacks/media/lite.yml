@@ -1,5 +1,5 @@
 # Low-memory override for the media stack (companion edition default; any
-# edition can switch it on from meimeios setup -> Ajustes -> "Modo ligero").
+# edition can switch it on from hometempleos setup -> Ajustes -> "Modo ligero").
 # Aimed at 2-4 GB DDR3-era boxes: fewer worker processes, smaller .NET heaps,
 # soft memory caps so one app can't starve the rest (zram absorbs the peaks).
 #

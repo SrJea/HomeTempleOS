@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=IPTV Player
+Comment=Watch M3U playlists with EPG, favourites and picture-in-picture
+Exec=hometempleos-m3u-editor player
+Icon=/opt/hometempleos/apps/iptv-m3u-editor/icon_player.png
+Categories=AudioVideo;Video;Player;hometempleos;
+Keywords=iptv;tv;m3u;player;epg;

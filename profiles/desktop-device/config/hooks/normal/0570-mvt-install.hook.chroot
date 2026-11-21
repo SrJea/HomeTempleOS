@@ -1,10 +1,10 @@
 #!/bin/sh
 # Install MVT (Mobile Verification Toolkit) system-wide so the device edition can
 # run consented mobile forensics offline. Best-effort: if the build host has no
-# network (or a pin breaks), the meimeios-mvt launcher installs it per-user with
+# network (or a pin breaks), the hometempleos-mvt launcher installs it per-user with
 # pipx on first run instead. Never fails the build.
 set -u
-[ "${MEIMEIOS_SKIP_MVT:-0}" = 1 ] && { echo "mvt: skipped (MEIMEIOS_SKIP_MVT=1)"; exit 0; }
+[ "${HOMETEMPLEOS_SKIP_MVT:-0}" = 1 ] && { echo "mvt: skipped (HOMETEMPLEOS_SKIP_MVT=1)"; exit 0; }
 command -v python3 >/dev/null 2>&1 || { echo "mvt: python3 missing, skipping"; exit 0; }
 
 VENV=/opt/mvt

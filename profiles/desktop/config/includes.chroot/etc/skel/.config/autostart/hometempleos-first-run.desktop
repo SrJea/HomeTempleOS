@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=hometempleos first run
+Comment=Install Flathub apps not packaged in Debian
+Exec=sh -c 'test -f "$HOME/.local/state/hometempleos/flatpaks-done" || x-terminal-emulator -e hometempleos-install-apps'
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

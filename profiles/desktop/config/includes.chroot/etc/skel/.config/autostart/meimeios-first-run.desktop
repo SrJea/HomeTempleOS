@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=meimeios first run
-Comment=Install Flathub apps not packaged in Debian
-Exec=sh -c 'test -f "$HOME/.local/state/meimeios/flatpaks-done" || x-terminal-emulator -e meimeios-install-apps'
-OnlyShowIn=XFCE;
-X-GNOME-Autostart-enabled=true
-NoDisplay=true

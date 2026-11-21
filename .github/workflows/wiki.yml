@@ -46,7 +46,7 @@ jobs:
           side = ["**[Inicio](Home)**", ""] + [f"- [{titles[p]}]({p})" for p in pages if p != "README"]
           open(os.path.join(out, "_Sidebar.md"), "w", encoding="utf-8").write("\n".join(side) + "\n")
           open(os.path.join(out, "_Footer.md"), "w", encoding="utf-8").write(
-              "Wiki de meimeios · la misma wiki viene offline en cada ISO · fuente: `wiki/` del repositorio\n")
+              "Wiki de HomeTempleOS · la misma wiki viene offline en cada ISO · fuente: `wiki/` del repositorio\n")
           print(len(pages), "pages")
           PY
 

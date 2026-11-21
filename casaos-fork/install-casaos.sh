@@ -1,9 +1,9 @@
 #!/bin/bash
 # First boot: install CasaOS OFFLINE from the release tarballs baked into the
-# ISO (/opt/meimeios/casaos/pkg, staged by fetch-casaos.sh at build time),
-# rebrand it and merge the meimeios app store. Idempotent.
+# ISO (/opt/hometempleos/casaos/pkg, staged by fetch-casaos.sh at build time),
+# rebrand it and merge the HomeTempleOS app store. Idempotent.
 #
-# Why not the upstream installer any more? It failed on meimeios in two ways:
+# Why not the upstream installer any more? It failed on HomeTempleOS in two ways:
 #   1. IceWhaleTech/get@main casaos.sh is the 2022 single-package installer:
 #      it asks for linux-amd64-casaos.tar.gz, but v0.4.x releases are split
 #      into 9 versioned packages (linux-amd64-casaos-v0.4.15.tar.gz, gateway,
@@ -15,14 +15,14 @@
 # This script does what the current upstream installer does (extract, run
 # migration + setup scripts, copy sysroot, start services) from local files.
 set -uo pipefail
-LOG=/var/log/meimeios-casaos.log
+LOG=/var/log/hometempleos-casaos.log
 exec > >(tee -a "$LOG") 2>&1
-echo "=== meimeios-casaos install $(date -Is) ==="
+echo "=== hometempleos-casaos install $(date -Is) ==="
 
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-PKG=${MEIMEIOS_CASAOS_PKG:-$HERE/pkg}
-DONE=/var/lib/meimeios/.casaos-done
-mkdir -p /var/lib/meimeios
+PKG=${HOMETEMPLEOS_CASAOS_PKG:-$HERE/pkg}
+DONE=/var/lib/hometempleos/.casaos-done
+mkdir -p /var/lib/hometempleos
 
 SERVICES=(casaos-gateway casaos-message-bus casaos-user-service casaos-local-storage
           casaos-app-management casaos)   # casaos last, like upstream
@@ -78,7 +78,7 @@ if [ -f /etc/udevil/udevil.conf ]; then
     systemctl start devmon@devmon 2>/dev/null || true
 fi
 
-# --- meimeios app store: merged into the built-in (offline) default store ----
+# --- HomeTempleOS app store: merged into the built-in (offline) default store ----
 STORE=/var/lib/casaos/appstore/default
 mkdir -p "$STORE/Apps"
 # ours replace upstream apps of the same name (Jellyfin vs jellyfin, ...):
@@ -89,7 +89,7 @@ for app in "$HERE"/app-store/Apps/*/; do
     cp -rf "$app" "$STORE/Apps/$n"
 done
 if [ -f "$STORE/category-list.json" ] && command -v jq >/dev/null; then
-    jq -s '(.[0] | map(select(.name != "meimeios"))) + .[1]' \
+    jq -s '(.[0] | map(select(.name != "hometempleos"))) + .[1]' \
         "$STORE/category-list.json" "$HERE/app-store/category-list.json" > "$STORE/category-list.json.new" \
         && mv -f "$STORE/category-list.json.new" "$STORE/category-list.json"
 else

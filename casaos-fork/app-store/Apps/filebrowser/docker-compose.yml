@@ -13,8 +13,8 @@ services:
 x-casaos:
   architectures: [amd64, arm64]
   main: filebrowser
-  author: meimeios
-  category: meimeios
+  author: HomeTempleOS
+  category: hometempleos
   developer: filebrowser
   icon: https://raw.githubusercontent.com/filebrowser/logo/master/icon_raw.png
   port_map: "8582"

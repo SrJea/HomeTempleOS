@@ -5,7 +5,7 @@
 #   greaseweazle - host tools for Greaseweazle floppy flux imaging
 #   warcio      - read/write/check WARC files (web archives)
 set -u
-echo "P: meimeios: desktop pipx tools"
+echo "P: hometempleos: desktop pipx tools"
 export PIPX_HOME=/opt/pipx
 export PIPX_BIN_DIR=/usr/local/bin
 mkdir -p "$PIPX_HOME"

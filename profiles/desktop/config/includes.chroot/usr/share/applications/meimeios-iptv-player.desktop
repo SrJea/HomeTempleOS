@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=IPTV Player
-Comment=Watch M3U playlists with EPG, favourites and picture-in-picture
-Exec=meimeios-m3u-editor player
-Icon=/opt/meimeios/apps/iptv-m3u-editor/icon_player.png
-Categories=AudioVideo;Video;Player;meimeios;
-Keywords=iptv;tv;m3u;player;epg;

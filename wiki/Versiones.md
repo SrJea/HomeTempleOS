@@ -3,11 +3,11 @@
 ## Qué versión tengo
 
 ```bash
-meimeios-version
+hometempleos-version
 ```
 
 ```
-meimeios 2.1.0 (birthday-girl)
+hometempleos 2.1.0 (birthday-girl)
   edition:  server-media
   platform: 2.1.0
   build:    1a2b3c4
@@ -46,8 +46,8 @@ parte de la versión.
 
 | Release | Qué es |
 |---|---|
-| `meimeios-2.0.0-build-770625b` | 2.0.0 de nas, media, companion y desktop |
-| `meimeios-2.0.0-build-d8983f6` | vista previa de device (antes de la 1.0.0) |
+| `hometempleos-2.0.0-build-770625b` | 2.0.0 de nas, media, companion y desktop |
+| `hometempleos-2.0.0-build-d8983f6` | vista previa de device (antes de la 1.0.0) |
 
-Historial completo en el [CHANGELOG](https://github.com/SrJea/meimeios/blob/main/CHANGELOG.md);
-política detallada en [docs/VERSIONING.md](https://github.com/SrJea/meimeios/blob/main/docs/VERSIONING.md).
+Historial completo en el [CHANGELOG](https://github.com/SrJea/HomeTempleOS/blob/main/CHANGELOG.md);
+política detallada en [docs/VERSIONING.md](https://github.com/SrJea/HomeTempleOS/blob/main/docs/VERSIONING.md).

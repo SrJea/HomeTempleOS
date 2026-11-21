@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Tracker Studio
+Comment=Catalogue, preserve and share unreleased music (Ye Tracker style)
+Exec=hometempleos-tracker-studio
+Icon=/opt/hometempleos/apps/tracker-studio/public/favicon.svg
+Categories=AudioVideo;Audio;hometempleos;
+Keywords=tracker;unreleased;leaks;snippets;stems;whisper;lyrics;xlsx;
+Actions=network;local;stop;
+
+[Desktop Action network]
+Name=Abrir a la red (con contraseña)
+Exec=hometempleos-tracker-studio red
+
+[Desktop Action local]
+Name=Solo este equipo
+Exec=hometempleos-tracker-studio local
+
+[Desktop Action stop]
+Name=Detener
+Exec=hometempleos-tracker-studio stop

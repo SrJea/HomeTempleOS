@@ -1,4 +1,4 @@
-# meimeios - base system (both editions)
+# hometempleos - base system (both editions)
 # base
 sudo
 locales
@@ -18,8 +18,7 @@ libnss-mdns
 chrony
 zram-tools
 whiptail
-# fonts (Comic Neue = free Comic Sans MS metric match, used across the branding)
-fonts-comic-neue
+# fonts (Montserrat, the brand face, ships in /usr/share/fonts/truetype/hometempleos)
 fonts-dejavu-core
 # shell / ops
 curl

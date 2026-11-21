@@ -1,0 +1,15 @@
+[Unit]
+Description=hometempleos - install & rebrand CasaOS dashboard on first boot (offline)
+# packages are on the ISO: no network-online wait needed
+After=docker.service local-fs.target
+Wants=docker.service
+ConditionPathExists=!/var/lib/hometempleos/.casaos-done
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/hometempleos/casaos/install-casaos.sh
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=multi-user.target

@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=M3U Editor
-Comment=Edit, merge, check and organise IPTV M3U playlists
-Exec=meimeios-m3u-editor
-Icon=/opt/meimeios/apps/iptv-m3u-editor/icon_editor.png
-Categories=AudioVideo;Video;meimeios;
-Keywords=m3u;m3u8;iptv;playlist;epg;xmltv;

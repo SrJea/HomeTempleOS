@@ -1,11 +1,11 @@
 #!/bin/sh
 # Build & install libdvdcss locally via Debian's contrib helper `libdvd-pkg`.
 # OPT-IN: only runs if the operator has explicitly accepted responsibility.
-#   meimeios-enable-drm      (creates /etc/meimeios/optin-drm)
+#   hometempleos-enable-drm      (creates /etc/hometempleos/optin-drm)
 set -e
 
-if [ ! -e /etc/meimeios/optin-drm ]; then
-    echo "libdvdcss: not enabled. Run 'sudo meimeios-enable-drm' to build it."
+if [ ! -e /etc/hometempleos/optin-drm ]; then
+    echo "libdvdcss: not enabled. Run 'sudo hometempleos-enable-drm' to build it."
     exit 0
 fi
 if ! dpkg -s libdvd-pkg >/dev/null 2>&1; then

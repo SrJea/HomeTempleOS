@@ -11,7 +11,7 @@ on:
       - "wiki/**"
       - "site/**"
       - "apps/jellyfindocs/**"
-      - "apps/jellyfindocs-meimeios/**"
+      - "apps/jellyfindocs-hometempleos/**"
       - "branding/src/boot-logo.png"
       - "settings/versions.env"
       - ".github/workflows/pages.yml"

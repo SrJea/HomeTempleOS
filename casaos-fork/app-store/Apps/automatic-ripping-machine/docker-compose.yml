@@ -23,8 +23,8 @@ services:
 x-casaos:
   architectures: [amd64]
   main: arm
-  author: meimeios
-  category: meimeios
+  author: HomeTempleOS
+  category: hometempleos
   developer: automatic-ripping-machine
   icon: https://raw.githubusercontent.com/automatic-ripping-machine/automatic-ripping-machine/main/docs/images/logo.png
   port_map: "8580"

@@ -1,13 +1,13 @@
-# Wiki de meimeios
+# Wiki de HomeTempleOS
 
-meimeios es un sistema basado en Debian 13 para **conservar a largo plazo**
+HomeTempleOS es un sistema basado en Debian 13 para **conservar a largo plazo**
 música, películas, fotos, discos, software y dispositivos. Esta wiki explica
 cada edición, cada herramienta y los flujos de trabajo habituales.
 
 La misma wiki viene **dentro de cada ISO** y funciona sin internet:
 
-- en los escritorios: menú *meimeios → Wiki*, o el marcador *meimeios Wiki (offline)*
-  de Firefox (`file:///usr/share/meimeios/wiki/index.html`);
+- en los escritorios: menú *HomeTempleOS → Wiki*, o el marcador *HomeTempleOS Wiki (offline)*
+  de Firefox (`file:///usr/share/hometempleos/wiki/index.html`);
 - en los servidores: `http://<ip-del-servidor>:8731/wiki/` (página de configuración).
 
 ## Empezar

@@ -4,16 +4,16 @@
 #
 #   fetch-casaos.sh <dest-dir>
 #
-# Downloads are cached in $MEIMEIOS_CACHE/casaos (kept between builds) and
+# Downloads are cached in $HOMETEMPLEOS_CACHE/casaos (kept between builds) and
 # every tarball is integrity-checked before it's copied into <dest-dir>.
 set -euo pipefail
 
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 DEST=${1:?usage: $0 <dest-dir>}
-ARCH=${MEIMEIOS_CASAOS_ARCH:-amd64}
-CACHE=${MEIMEIOS_CACHE:-/var/tmp/meimeios-build/cache}/casaos
-LIST=${MEIMEIOS_CASAOS_LIST:-$HERE/casaos-packages.list}
-BASE=${MEIMEIOS_CASAOS_MIRROR:-https://github.com}
+ARCH=${HOMETEMPLEOS_CASAOS_ARCH:-amd64}
+CACHE=${HOMETEMPLEOS_CACHE:-/var/tmp/hometempleos-build/cache}/casaos
+LIST=${HOMETEMPLEOS_CASAOS_LIST:-$HERE/casaos-packages.list}
+BASE=${HOMETEMPLEOS_CASAOS_MIRROR:-https://github.com}
 
 mkdir -p "$DEST" "$CACHE"
 rm -f "$DEST"/*.tar.gz

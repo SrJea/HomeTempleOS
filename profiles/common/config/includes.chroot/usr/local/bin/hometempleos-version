@@ -1,0 +1,9 @@
+#!/bin/sh
+# Print which hometempleos this is (paste it into bug reports).
+[ -r /etc/hometempleos/build.env ] && . /etc/hometempleos/build.env
+printf 'HomeTempleOS %s%s\n' "${HOMETEMPLEOS_VERSION:-?}" "${HOMETEMPLEOS_CODENAME:+ ($HOMETEMPLEOS_CODENAME)}"
+printf '  edition:  %s\n' "${HOMETEMPLEOS_EDITION:-?}"
+printf '  platform: %s\n' "${HOMETEMPLEOS_PLATFORM_VERSION:-?}"
+printf '  build:    %s\n' "${HOMETEMPLEOS_BUILD:-?}"
+printf '  debian:   %s\n' "$(cat /etc/debian_version 2>/dev/null || echo ?)"
+printf '  kernel:   %s\n' "$(uname -r)"

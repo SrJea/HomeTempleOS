@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### 3.0.0 — meimeios is now HomeTempleOS
+- **new name and brand**: HomeTempleOS, with the green rack icon and the
+  HOMETEMPLE OS wordmark (`branding/src/*.svg`, Montserrat). Boot menu, Plymouth,
+  wallpaper, login screen, CasaOS and the setup page use it. The previous
+  branding (photo wallpapers, Comic Neue, startup sound, codename) is gone.
+- **renamed everywhere**: ISOs `hometempleos-<edition>-<version>-amd64.iso`,
+  `/opt/hometempleos`, `/etc/hometempleos`, `hometempleos-*` commands, services
+  and menus, `HOMETEMPLEOS_*` build variables, hostname `hometempleos`.
+- versions: platform and nas/media/companion/desktop **3.0.0**, device **2.0.0**
+  (major: paths and commands changed).
+
 - **fix (desktop, device): the Calamares install failed offline** with
   "Package 'grub-pc' has no installation candidate" (then `/etc/default/grub`
   and `update-grub` missing). Debian's `bootloader-config` apt-installs GRUB

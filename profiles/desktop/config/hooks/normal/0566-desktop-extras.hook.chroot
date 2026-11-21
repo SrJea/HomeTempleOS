@@ -7,10 +7,10 @@
 # Every package is installed on its own and skipped if it doesn't exist in this
 # suite, so an upstream rename/removal can never break the image.
 set -u
-[ -r /etc/meimeios/build.env ] && . /etc/meimeios/build.env
-VARIANT="${MEIMEIOS_STACK:-archivist}"
+[ -r /etc/hometempleos/build.env ] && . /etc/hometempleos/build.env
+VARIANT="${HOMETEMPLEOS_STACK:-archivist}"
 export DEBIAN_FRONTEND=noninteractive
-echo "P: meimeios: desktop extras ($VARIANT)"
+echo "P: hometempleos: desktop extras ($VARIANT)"
 
 try() {
     for p in "$@"; do

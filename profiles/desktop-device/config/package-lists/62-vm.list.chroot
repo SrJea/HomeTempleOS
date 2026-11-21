@@ -1,4 +1,4 @@
-# meimeios device edition - virtualization for preserving/emulating legacy
+# hometempleos device edition - virtualization for preserving/emulating legacy
 # operating systems (macOS via OpenCore, retro systems, disposable test VMs).
 # No OS images are shipped; helpers fetch/build them on first use.
 qemu-system-x86

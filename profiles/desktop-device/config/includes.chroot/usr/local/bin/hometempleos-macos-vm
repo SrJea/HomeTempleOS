@@ -1,0 +1,28 @@
+#!/bin/sh
+# hometempleos helper for a macOS VM on QEMU/KVM (preserve/run legacy macOS, build
+# for Apple platforms, etc.). Uses kholia/OSX-KVM (OpenCore). No Apple software
+# ships on the ISO: OSX-KVM fetches the macOS installer from Apple's own update
+# servers on first use, and you must accept Apple's licence — running macOS on
+# non-Apple hardware is against Apple's EULA, so this is for hardware/uses you
+# are entitled to.
+set -u
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/hometempleos/osx-kvm"
+REPO="https://github.com/kholia/OSX-KVM.git"
+msg() { command -v zenity >/dev/null 2>&1 && zenity --info --width=560 --title="macOS VM" --text="$1" 2>/dev/null || printf '%s\n' "$1"; }
+command -v git >/dev/null 2>&1 || { msg "Falta git."; exit 1; }
+command -v qemu-system-x86_64 >/dev/null 2>&1 || { msg "Falta qemu-system-x86 (paquete qemu-system-x86)."; exit 1; }
+
+if ! groups 2>/dev/null | grep -qw kvm && [ ! -w /dev/kvm ]; then
+    msg "Aviso: tu usuario no tiene acceso a /dev/kvm (aceleración KVM). Sin él la VM irá muy lenta. Añádete al grupo kvm:  sudo usermod -aG kvm \$USER  y vuelve a iniciar sesión."
+fi
+
+if [ ! -d "$DIR/.git" ]; then
+    mkdir -p "$(dirname "$DIR")"
+    msg "Primera vez: se descargará OSX-KVM en\n$DIR\n\nPasos (en la terminal que se abrirá):\n 1. ./fetch-macOS-v2.py   (elige la versión de macOS; la baja de Apple)\n 2. dmg2img BaseSystem.dmg BaseSystem.img\n 3. qemu-img create -f qcow2 mac_hdd_ng.img 128G\n 4. ./OpenCore-Boot.sh   (instala y arranca)\n\nRepasa OSX-KVM/README y la legalidad del hackintosh antes de continuar."
+    git clone --depth 1 "$REPO" "$DIR" || { msg "No se pudo descargar OSX-KVM (¿sin red?)."; exit 1; }
+fi
+# if an install already exists, boot it straight away
+if [ -f "$DIR/mac_hdd_ng.img" ] && [ -f "$DIR/OpenCore-Boot.sh" ]; then
+    exec x-terminal-emulator -e sh -c "cd '$DIR' && ./OpenCore-Boot.sh; echo; echo 'VM cerrada. Pulsa Intro.'; read x"
+fi
+exec x-terminal-emulator -e sh -c "cd '$DIR' && exec \${SHELL:-bash}"

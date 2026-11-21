@@ -16,8 +16,8 @@ services:
 x-casaos:
   architectures: [amd64, arm64]
   main: archivebox
-  author: meimeios
-  category: meimeios
+  author: HomeTempleOS
+  category: hometempleos
   developer: archivebox
   icon: https://raw.githubusercontent.com/ArchiveBox/ArchiveBox/dev/docs/logo.png
   port_map: "8584"

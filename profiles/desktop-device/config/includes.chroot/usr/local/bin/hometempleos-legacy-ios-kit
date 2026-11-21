@@ -1,0 +1,35 @@
+#!/bin/sh
+# hometempleos launcher for Legacy iOS Kit (restore / downgrade / SHSH / jailbreak of
+# legacy iDevices you own). The upstream tool is not redistributed on the ISO: it
+# self-updates and downloads Apple firmware itself, so this clones it into your
+# home on first use and runs it. Set HOMETEMPLEOS_LIK_PLUS=1 for the Internal-Plus fork.
+#
+#   hometempleos-legacy-ios-kit          # LukeZGD/Legacy-iOS-Kit
+#   HOMETEMPLEOS_LIK_PLUS=1 hometempleos-legacy-ios-kit   # therealdytrootred fork
+set -u
+
+if [ "${HOMETEMPLEOS_LIK_PLUS:-0}" = 1 ]; then
+    NAME="Legacy iOS Kit — Internal Plus"
+    REPO="https://github.com/therealdytrootred/Legacy-iOS-Kit-Internal-Plus.git"
+    DIR="${XDG_DATA_HOME:-$HOME/.local/share}/hometempleos/legacy-ios-kit-plus"
+else
+    NAME="Legacy iOS Kit"
+    REPO="https://github.com/LukeZGD/Legacy-iOS-Kit.git"
+    DIR="${XDG_DATA_HOME:-$HOME/.local/share}/hometempleos/legacy-ios-kit"
+fi
+
+msg() { command -v zenity >/dev/null 2>&1 && zenity --info --width=460 --title="$NAME" --text="$1" 2>/dev/null || printf '%s\n' "$1"; }
+command -v git >/dev/null 2>&1 || { msg "Falta git."; exit 1; }
+
+if [ ! -d "$DIR/.git" ]; then
+    mkdir -p "$(dirname "$DIR")"
+    msg "Primera vez: se descargará $NAME en\n$DIR\n\nEn su primer arranque, la herramienta instalará sus dependencias y bajará el firmware que necesites (varios cientos de MB). Es para dispositivos tuyos."
+    git clone --depth 1 "$REPO" "$DIR" || { msg "No se pudo descargar $NAME (¿sin red?)."; exit 1; }
+else
+    git -C "$DIR" pull --ff-only >/dev/null 2>&1 || true
+fi
+
+# entry point: restore.sh (both the original and the fork use it)
+ENTRY=restore.sh; [ -f "$DIR/$ENTRY" ] || ENTRY=$(cd "$DIR" && ls *.sh 2>/dev/null | head -n1)
+[ -n "$ENTRY" ] || { msg "No encuentro el script de arranque en $DIR."; exit 1; }
+exec x-terminal-emulator -e sh -c "cd '$DIR' && chmod +x '$ENTRY' && sudo ./'$ENTRY'; echo; echo 'Pulsa Intro para cerrar.'; read x"

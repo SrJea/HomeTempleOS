@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=MVT (forense móvil)
-Comment=Análisis forense consentido de tu móvil (Amnesty MVT)
-Exec=meimeios-mvt
-TryExec=meimeios-mvt
-Icon=security-high
-Terminal=false
-Categories=System;Security;meimeios;

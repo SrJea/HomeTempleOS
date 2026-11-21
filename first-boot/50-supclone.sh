@@ -2,9 +2,9 @@
 # OpenSuperClone (successor to HDDSuperClone) - imaging of failing drives with
 # smarter head/zone handling than ddrescue. Builds a kernel module: EXPERIMENTAL,
 # may not load on the running kernel. Opt-in.
-#   sudo touch /etc/meimeios/optin-supclone
+#   sudo touch /etc/hometempleos/optin-supclone
 set -e
-[ -e /etc/meimeios/optin-supclone ] || { echo "supclone: not enabled"; exit 0; }
+[ -e /etc/hometempleos/optin-supclone ] || { echo "supclone: not enabled"; exit 0; }
 command -v opensuperclone >/dev/null 2>&1 && { echo "supclone: present"; exit 0; }
 
 export DEBIAN_FRONTEND=noninteractive

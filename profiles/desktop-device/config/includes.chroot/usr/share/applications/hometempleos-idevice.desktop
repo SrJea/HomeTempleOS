@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=iPhone / iPad (iDevice)
+Comment=Copia, montaje y extracción de apps de iPhone/iPad/iPod que tengas
+Exec=hometempleos-idevice
+TryExec=hometempleos-idevice
+Icon=phone
+Terminal=false
+Categories=System;Utility;hometempleos;

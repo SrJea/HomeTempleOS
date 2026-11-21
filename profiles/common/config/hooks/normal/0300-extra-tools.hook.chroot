@@ -2,7 +2,7 @@
 # Nice-to-have packages that may or may not exist in the target suite.
 # Every install is best-effort so a rename/removal upstream can't break the build.
 set -e
-echo "P: meimeios: optional extra packages"
+echo "P: hometempleos: optional extra packages"
 
 for p in \
     gpac x264 x265 vainfo \

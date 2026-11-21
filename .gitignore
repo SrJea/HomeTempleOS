@@ -32,3 +32,4 @@ Thumbs.db
 
 # python bytecode
 __pycache__/
+setup-app/www/fonts/

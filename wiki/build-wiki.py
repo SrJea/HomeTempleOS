@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the meimeios wiki (wiki/*.md) to a self-contained offline HTML site.
+"""Render the hometempleos wiki (wiki/*.md) to a self-contained offline HTML site.
 
     wiki/build-wiki.py <output dir> [--version 2.1.0] [--edition server-media] [--logo logo.png]
 
@@ -229,12 +229,12 @@ def main():
         doc = f"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{"Wiki de meimeios" if p == "README" else html.escape(titles[p]) + " · Wiki de meimeios"}</title>
+<title>{"Wiki de hometempleos" if p == "README" else html.escape(titles[p]) + " · Wiki de hometempleos"}</title>
 <style>{CSS}</style></head><body>
-<header>{f'<img src="{logo}" alt="">' if logo else ""}<b>Wiki de meimeios</b><span class="v">{html.escape(stamp)}</span></header>
+<header>{f'<img src="{logo}" alt="">' if logo else ""}<b>Wiki de hometempleos</b><span class="v">{html.escape(stamp)}</span></header>
 <div class="wrap"><nav><ul>{nav}</ul></nav>
 <main>{toc_html if p != "README" else ""}{body}
-<footer>Wiki offline de meimeios · también en <a href="https://github.com/SrJea/meimeios/tree/main/wiki" rel="noopener">GitHub</a></footer>
+<footer>Wiki offline de hometempleos · también en <a href="https://github.com/SrJea/HomeTempleOS/tree/main/wiki" rel="noopener">GitHub</a></footer>
 </main></div></body></html>
 """
         with open(os.path.join(outdir, page_file(p)), "w", encoding="utf-8") as f:

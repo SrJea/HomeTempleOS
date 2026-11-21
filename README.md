@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="branding/src/boot-logo.png" alt="meimeios" width="140">
+<img src="branding/src/boot-logo.png" alt="HomeTempleOS" width="140">
 
-# meimeios
+# HomeTempleOS
 
 **Sistema basado en Debian 13 para conservar a largo plazo música, películas, fotos, discos, software y dispositivos.**
 
@@ -12,10 +12,10 @@
 [![Arranque](https://img.shields.io/badge/arranque-BIOS_%2B_UEFI-555)](wiki/Instalacion.md)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-2ea043)](LICENSE)
 
-[**Descargar**](https://github.com/SrJea/meimeios/releases/latest) ·
+[**Descargar**](https://github.com/SrJea/HomeTempleOS/releases/latest) ·
 [Wiki completa](wiki/README.md) ·
 [Guía de Jellyfin](https://github.com/SrJea/jellyfindocs) ·
-[Web](https://srjea.github.io/meimeios/) ·
+[Web](https://srjea.github.io/HomeTempleOS/) ·
 [Changelog](CHANGELOG.md)
 
 </div>
@@ -24,7 +24,7 @@
 
 ## Contenido
 
-1. [Qué es meimeios](#qué-es-meimeios)
+1. [Qué es HomeTempleOS](#qué-es-hometempleos)
 2. [Ediciones](#ediciones)
 3. [Instalación rápida](#instalación-rápida)
 4. [Servidores](#servidores)
@@ -38,16 +38,16 @@
 
 ---
 
-## Qué es meimeios
+## Qué es HomeTempleOS
 
-meimeios es una distribución *live* e instalable que reúne, ya configuradas, las
+HomeTempleOS es una distribución *live* e instalable que reúne, ya configuradas, las
 herramientas que hacen falta para **rescatar, digitalizar, organizar y servir** una
 colección personal: desde ripear un CD con verificación AccurateRip hasta hacer
 copia de un iPhone antiguo o montar un Jellyfin con descargas automáticas.
 
 - **Cinco ediciones** desde un mismo árbol de código: tres servidores y dos escritorios.
 - **Funciona sin internet**: la wiki, la guía de Jellyfin y un espejo de FMHY van dentro de cada ISO.
-- **Sin terminal si no quieres**: los servidores se manejan desde una página web (`:8731`) y los escritorios desde el menú *meimeios*.
+- **Sin terminal si no quieres**: los servidores se manejan desde una página web (`:8731`) y los escritorios desde el menú *HomeTempleOS*.
 - **Una ISO híbrida** (BIOS + UEFI) que arranca desde USB en modo live o se instala en el disco.
 
 > [!TIP]
@@ -59,11 +59,11 @@ copia de un iPhone antiguo o montar un Jellyfin con descargas automáticas.
 
 | Edición | Versión | Para qué | Interfaz | ISO |
 |---|:-:|---|---|---|
-| [**nas**](wiki/Servidor-nas.md) | 2.1.0 | NAS doméstico: fotos del móvil, carpetas compartidas, sincronización, copias | web (CasaOS + `:8731`) | `meimeios-server-nas-<ver>-amd64.iso` |
-| [**media**](wiki/Servidor-media.md) | 2.1.0 | servidor multimedia: Jellyfin, descargas automáticas, IPTV, Tracker Studio | web (CasaOS + `:8731`) | `meimeios-server-media-<ver>-amd64.iso` |
-| [**companion**](wiki/Companion.md) | 2.1.0 | PC viejo (2-4 GB, DDR3) que busca y descarga para un Jellyfin en otra máquina | web (`:8731`) | `meimeios-server-companion-<ver>-amd64.iso` |
-| [**desktop**](wiki/Escritorio-archivist.md) | 2.1.0 | puesto de archivo: ripear CD/DVD/Blu-ray, capturar cintas, control de calidad | XFCE | `meimeios-desktop-xfce-<ver>-amd64.iso` |
-| [**device**](wiki/Escritorio-device.md) | 1.0.0 | preservar software y dispositivos: móviles, forense, VMs, software antiguo | XFCE | `meimeios-desktop-device-<ver>-amd64.iso` |
+| [**nas**](wiki/Servidor-nas.md) | 2.1.0 | NAS doméstico: fotos del móvil, carpetas compartidas, sincronización, copias | web (CasaOS + `:8731`) | `hometempleos-server-nas-<ver>-amd64.iso` |
+| [**media**](wiki/Servidor-media.md) | 2.1.0 | servidor multimedia: Jellyfin, descargas automáticas, IPTV, Tracker Studio | web (CasaOS + `:8731`) | `hometempleos-server-media-<ver>-amd64.iso` |
+| [**companion**](wiki/Companion.md) | 2.1.0 | PC viejo (2-4 GB, DDR3) que busca y descarga para un Jellyfin en otra máquina | web (`:8731`) | `hometempleos-server-companion-<ver>-amd64.iso` |
+| [**desktop**](wiki/Escritorio-archivist.md) | 2.1.0 | puesto de archivo: ripear CD/DVD/Blu-ray, capturar cintas, control de calidad | XFCE | `hometempleos-desktop-xfce-<ver>-amd64.iso` |
+| [**device**](wiki/Escritorio-device.md) | 1.0.0 | preservar software y dispositivos: móviles, forense, VMs, software antiguo | XFCE | `hometempleos-desktop-device-<ver>-amd64.iso` |
 
 ---
 
@@ -71,11 +71,11 @@ copia de un iPhone antiguo o montar un Jellyfin con descargas automáticas.
 
 | Paso | Qué hacer |
 |:-:|---|
-| **1** | Descarga la ISO de tu edición desde [Releases](https://github.com/SrJea/meimeios/releases/latest), con todas sus partes (`.part00`, `.part01`…) y su `.sha256`. |
+| **1** | Descarga la ISO de tu edición desde [Releases](https://github.com/SrJea/HomeTempleOS/releases/latest), con todas sus partes (`.part00`, `.part01`…) y su `.sha256`. |
 | **2** | Une las partes y comprueba el hash (abajo). |
 | **3** | Grábala en un USB con **Ventoy**, **balenaEtcher**, **Rufus** (modo DD) o `dd`. |
 | **4** | Arranca desde el USB. Usuario `archivist`, contraseña `live`. |
-| **5** | Servidores: abre `http://<ip>:8731` desde otro equipo. Escritorios: menú *meimeios*. |
+| **5** | Servidores: abre `http://<ip>:8731` desde otro equipo. Escritorios: menú *HomeTempleOS*. |
 
 <details>
 <summary><b>Unir las partes y comprobar el hash</b></summary>
@@ -83,15 +83,15 @@ copia de un iPhone antiguo o montar un Jellyfin con descargas automáticas.
 **Linux / macOS**
 
 ```bash
-cat meimeios-server-media-2.0.0-amd64.iso.part* > meimeios-server-media-2.0.0-amd64.iso
-sha256sum -c meimeios-server-media-2.0.0-amd64.iso.sha256
+cat hometempleos-server-media-2.0.0-amd64.iso.part* > hometempleos-server-media-2.0.0-amd64.iso
+sha256sum -c hometempleos-server-media-2.0.0-amd64.iso.sha256
 ```
 
 **Windows** (`cmd`)
 
 ```bat
-copy /b meimeios-server-media-2.0.0-amd64.iso.part00 + meimeios-server-media-2.0.0-amd64.iso.part01 meimeios-server-media-2.0.0-amd64.iso
-certutil -hashfile meimeios-server-media-2.0.0-amd64.iso SHA256
+copy /b hometempleos-server-media-2.0.0-amd64.iso.part00 + hometempleos-server-media-2.0.0-amd64.iso.part01 hometempleos-server-media-2.0.0-amd64.iso
+certutil -hashfile hometempleos-server-media-2.0.0-amd64.iso SHA256
 ```
 
 </details>
@@ -206,10 +206,10 @@ Discos y ripeo, Preservación AV…). Ver [Escritorio archivist](wiki/Escritorio
 
 | Área | Herramientas |
 |---|---|
-| iPhone / iPad / iPod | libimobiledevice (`meimeios-idevice`), Legacy iOS Kit e Internal Plus, SkankPhone (iPhone OS 1 en QEMU), Purpleproject offline |
-| Android | adb/fastboot (`meimeios-android`, extraer APK), scrcpy, Android Toolkit, Heimdall, apktool |
+| iPhone / iPad / iPod | libimobiledevice (`hometempleos-idevice`), Legacy iOS Kit e Internal Plus, SkankPhone (iPhone OS 1 en QEMU), Purpleproject offline |
+| Android | adb/fastboot (`hometempleos-android`, extraer APK), scrcpy, Android Toolkit, Heimdall, apktool |
 | Forense consentido | MVT, bulk_extractor, Guymager, The Sleuth Kit |
-| Máquinas virtuales | QEMU/KVM + virt-manager, macOS con OSX-KVM (`meimeios-macos-vm`), DOSBox, 86Box (Flathub) |
+| Máquinas virtuales | QEMU/KVM + virt-manager, macOS con OSX-KVM (`hometempleos-macos-vm`), DOSBox, 86Box (Flathub) |
 | Software antiguo | unar, HFS/UDF/FAT, Greaseweazle y FluxEngine (disquetes), siegfried |
 | Discos | ddrescue, dvdisaster, GParted, fsarchiver, dc3dd |
 
@@ -234,13 +234,13 @@ Todas las ediciones comparten un núcleo de preservación por línea de comandos
 
 Además:
 
-- **Wiki offline** en `/usr/share/meimeios/wiki`.
+- **Wiki offline** en `/usr/share/hometempleos/wiki`.
 - **Espejo offline de [FMHY](https://fmhy.net)** en <http://localhost:8730>.
 - **Marcadores por defecto** en Firefox según la edición ([lista](wiki/Marcadores.md)).
-- `meimeios-version` muestra la edición, la versión y el build.
+- `hometempleos-version` muestra la edición, la versión y el build.
 
 > [!NOTE]
-> `libdvdcss`, MakeMKV y las claves AACS/BD+ **no** van en la ISO. `sudo meimeios-setup`
+> `libdvdcss`, MakeMKV y las claves AACS/BD+ **no** van en la ISO. `sudo hometempleos-setup`
 > ofrece instalarlas en el primer arranque. Ver [docs/LEGAL.md](docs/LEGAL.md).
 
 ---
@@ -279,7 +279,7 @@ compilación, página de configuración, wiki) lleva la suya. La fuente de verda
 
 > [!NOTE]
 > Estas son las versiones del código actual. La release publicada,
-> [v2.0.0](https://github.com/SrJea/meimeios/releases/latest), contiene las cinco
+> [v2.0.0](https://github.com/SrJea/HomeTempleOS/releases/latest), contiene las cinco
 > ediciones compiladas como 2.0.0; las 2.1.0 / 1.0.0 saldrán en la próxima compilación.
 
 Las releases se etiquetan `v<plataforma>` cuando incluyen todas las ediciones y
@@ -321,7 +321,7 @@ generan desde una sola imagen, [`branding/src/boot-logo.png`](branding/src/), co
 ## Estructura del repositorio
 
 ```
-meimeios/
+hometempleos/
 ├── build.sh                 punto de entrada (Docker o nativo)
 ├── auto/                    scripts auto de live-build
 ├── settings/                ajustes *.env; versions.env = versiones
@@ -348,10 +348,10 @@ meimeios/
 
 - Los scripts del proyecto son **MIT** ([`LICENSE`](LICENSE)). El software de
   terceros incluido mantiene su propia licencia.
-- meimeios no está afiliado a Debian, IceWhale/CasaOS, FMHY ni Apple.
+- HomeTempleOS no está afiliado a Debian, IceWhale/CasaOS, FMHY ni Apple.
 - Descifrar discos o usar firmware de Apple depende de la ley de tu país: lee el
   [Aviso legal](wiki/Legal.md) antes de usarlos.
 
 <div align="center">
-<sub>meimeios · plataforma 2.1.0 “Birthday girl”</sub>
+<sub>HomeTempleOS · plataforma 2.1.0 “Birthday girl”</sub>
 </div>

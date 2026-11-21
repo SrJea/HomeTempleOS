@@ -34,5 +34,5 @@ en *Apps* y luego marca "Cámaras de comederos de gatos" en *Conectar → IPTV*.
 
 ## En el escritorio
 
-En la edición desktop hay **M3U Editor** e **IPTV Player** (menú *meimeios →
+En la edición desktop hay **M3U Editor** e **IPTV Player** (menú *HomeTempleOS →
 Play & Inspect*): editar, unir, comprobar y ordenar listas M3U, y ver canales.

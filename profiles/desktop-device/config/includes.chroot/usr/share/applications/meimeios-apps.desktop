@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Install extra apps (Flathub)
-Comment=86Box, DOSBox Staging, RetroArch, Bottles, ImHex, Ghidra, LocalSend…
-Exec=x-terminal-emulator -e meimeios-install-apps
-TryExec=meimeios-install-apps
-Icon=/usr/share/meimeios/logo-128.png
-Terminal=false
-Categories=System;meimeios;

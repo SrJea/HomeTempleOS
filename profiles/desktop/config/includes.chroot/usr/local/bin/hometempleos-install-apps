@@ -1,0 +1,57 @@
+#!/bin/bash
+# Pull the GUI apps Debian doesn't package, from Flathub.
+# Run automatically once on first login; re-runnable any time.
+set -u
+STAMP="${HOME}/.local/state/hometempleos/flatpaks-done"
+mkdir -p "$(dirname "$STAMP")"
+
+FREE=(
+  no.mifi.losslesscut                # lossless video trim
+  io.freetubeapp.FreeTube            # local YouTube client
+  org.nickvision.tubeconverter       # Parabolic - yt-dlp GUI
+  com.github.qarmin.czkawka          # duplicate / junk finder
+  io.gitlab.librewolf-community      # LibreWolf - telemetry-free Firefox fork
+  dev.4gray.IPTVnator                # IPTV player + M3U playlist editor/maker
+  org.js.nuclear.Nuclear             # multi-source music player
+  com.github.th_ch.youtube_music     # YouTube Music desktop
+  org.jdownloader.JDownloader        # JDownloader 2
+  org.localsend.localsend_app        # cross-device file transfer
+  org.kde.subtitlecomposer          # subtitle editor
+  org.kde.audex                      # KDE CD ripper
+)
+# proprietary - only with --proprietary
+PROP=( com.spotify.Client com.discordapp.Discord )
+
+progress() { if command -v yad >/dev/null; then yad --progress --pulsate --auto-close \
+   --title="hometempleos - installing apps" --text="$1" --no-buttons & echo $!; fi; }
+
+want_prop=0; [ "${1:-}" = "--proprietary" ] && want_prop=1
+
+if ! command -v flatpak >/dev/null; then
+    echo "flatpak not installed"; exit 1
+fi
+flatpak remote-add --if-not-exists --user flathub \
+    https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
+
+LIST=("${FREE[@]}")
+[ "$want_prop" = 1 ] && LIST+=("${PROP[@]}")
+
+pid=$(progress "Downloading ${#LIST[@]} applications from Flathub…" || true)
+ok=0; fail=0
+for app in "${LIST[@]}"; do
+    echo ":: $app"
+    # --user: flathub exists both system-wide (build hook) and per-user (above);
+    # without an explicit installation flatpak stops to ask which one to use,
+    # which blocks this unattended run. Per-user needs no root password either.
+    if flatpak install --user -y --noninteractive flathub "$app" 2>/dev/null; then
+        ok=$((ok+1))
+    else
+        fail=$((fail+1)); echo "   (skipped: $app)"
+    fi
+done
+[ -n "${pid:-}" ] && kill "$pid" 2>/dev/null || true
+
+echo "done: $ok installed, $fail skipped"
+date -Is > "$STAMP"
+command -v notify-send >/dev/null && \
+    notify-send "hometempleos" "Extra apps: $ok installed, $fail skipped"

@@ -9,9 +9,9 @@ companion) only decides what the setup page turns on by default.
 | [`media/`](media/compose.yml) + [`lite.yml`](media/lite.yml) | `companion` | same stack without Jellyfin/FlareSolverr/Lidarr, low-memory mode on |
 | [`nas/`](nas/compose.yml) | `nas` | Immich, File Browser, Syncthing, Duplicati, Scrutiny (+ Samba on the host) |
 
-## meimeios setup (`http://<host>:8731`)
+## HomeTempleOS setup (`http://<host>:8731`)
 
-`setup-app/meimeios-setup.py` (Python stdlib, `meimeios-setup.service`). Default
+`setup-app/hometempleos-setup.py` (Python stdlib, `hometempleos-setup.service`). Default
 password `live`; the page asks you to change it.
 
 - **Apps**: switch apps on/off per stack → *Guardar y desplegar* runs
@@ -39,11 +39,11 @@ password `live`; the page asks you to change it.
 ## Offline wiki
 
 `http://<host>:8731/wiki/` serves the wiki rendered into the image
-(`/usr/share/meimeios/wiki`, from `wiki/*.md`); no login needed.
+(`/usr/share/hometempleos/wiki`, from `wiki/*.md`); no login needed.
 
 ## Telegram bot
 
-Runs inside meimeios-setup (no extra service). Only chats linked with the one-time
+Runs inside hometempleos-setup (no extra service). Only chats linked with the one-time
 `/vincular <code>` shown on the setup page can use it.
 
 | command | |
@@ -56,7 +56,7 @@ Runs inside meimeios-setup (no extra service). Only chats linked with the one-ti
 
 It also sends a message when a deploy / auto-connect job finishes, and auto-connect
 adds Telegram as a "Connect" target in Sonarr/Radarr/Lidarr (grabs, downloads,
-health errors). Token and chats live in `/etc/meimeios/setup.json` (0600).
+health errors). Token and chats live in `/etc/hometempleos/setup.json` (0600).
 
 ## Companion edition
 
@@ -104,18 +104,18 @@ Tracker Studio's Ajustes (e.g. the server's *Media* share mounted locally).
 
 | path | what |
 |---|---|
-| `/etc/meimeios/setup.json` | settings (0600, includes generated DB/encryption secrets) |
-| `/etc/meimeios/stacks/<stack>.env` | `COMPOSE_PROFILES`, paths, ports: the compose `--env-file` |
-| `/etc/meimeios/stacks/<stack>.hw.yml` | generated: `/dev/dri` for Jellyfin/Dispatcharr when present |
-| `/etc/meimeios/stacks/<stack>.override.yml` | yours, optional: any compose override (images, extra volumes, …) |
-| `/etc/meimeios/setup-password` | page password |
-| `/etc/meimeios/telegram-offset` | last Telegram update handled (a restart never replays a command) |
+| `/etc/hometempleos/setup.json` | settings (0600, includes generated DB/encryption secrets) |
+| `/etc/hometempleos/stacks/<stack>.env` | `COMPOSE_PROFILES`, paths, ports: the compose `--env-file` |
+| `/etc/hometempleos/stacks/<stack>.hw.yml` | generated: `/dev/dri` for Jellyfin/Dispatcharr when present |
+| `/etc/hometempleos/stacks/<stack>.override.yml` | yours, optional: any compose override (images, extra volumes, …) |
+| `/etc/hometempleos/setup-password` | page password |
+| `/etc/hometempleos/telegram-offset` | last Telegram update handled (a restart never replays a command) |
 
 By hand:
 
 ```bash
-docker compose -p meimeios-media --env-file /etc/meimeios/stacks/media.env \
-    -f /opt/meimeios/stacks/media/compose.yml up -d
+docker compose -p hometempleos-media --env-file /etc/hometempleos/stacks/media.env \
+    -f /opt/hometempleos/stacks/media/compose.yml up -d
 ```
 
 ## Data layout
@@ -132,5 +132,5 @@ docker compose -p meimeios-media --env-file /etc/meimeios/stacks/media.env \
 ## Offline
 
 CasaOS installs with no network. Container images are pulled on the first
-deploy, unless the ISO was built with `MEIMEIOS_PREBAKE_IMAGES=1`: then they
-are on the ISO (`/opt/meimeios/images`) and the first deploy `docker load`s them.
+deploy, unless the ISO was built with `HOMETEMPLEOS_PREBAKE_IMAGES=1`: then they
+are on the ISO (`/opt/hometempleos/images`) and the first deploy `docker load`s them.

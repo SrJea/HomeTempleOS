@@ -1,6 +1,6 @@
 # Página de configuración (`:8731`)
 
-Es la forma sencilla de manejar un servidor meimeios: `http://<ip>:8731`.
+Es la forma sencilla de manejar un servidor HomeTempleOS: `http://<ip>:8731`.
 Contraseña inicial `live`; la página insiste hasta que la cambias.
 
 ## Pestaña Apps
@@ -64,14 +64,14 @@ Los dos enlaces están arriba a la derecha de la página.
 
 | Ruta | Qué |
 |---|---|
-| `/etc/meimeios/setup.json` | ajustes (permisos 0600) |
-| `/etc/meimeios/stacks/<pila>.env` | variables para docker compose |
-| `/etc/meimeios/stacks/<pila>.override.yml` | tuyo, opcional: cualquier cambio a compose |
-| `/etc/meimeios/setup-password` | contraseña de la página |
+| `/etc/hometempleos/setup.json` | ajustes (permisos 0600) |
+| `/etc/hometempleos/stacks/<pila>.env` | variables para docker compose |
+| `/etc/hometempleos/stacks/<pila>.override.yml` | tuyo, opcional: cualquier cambio a compose |
+| `/etc/hometempleos/setup-password` | contraseña de la página |
 
 A mano:
 
 ```bash
-docker compose -p meimeios-media --env-file /etc/meimeios/stacks/media.env \
-    -f /opt/meimeios/stacks/media/compose.yml up -d
+docker compose -p hometempleos-media --env-file /etc/hometempleos/stacks/media.env \
+    -f /opt/hometempleos/stacks/media/compose.yml up -d
 ```

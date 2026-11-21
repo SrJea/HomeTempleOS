@@ -11,8 +11,8 @@ services:
 x-casaos:
   architectures: [amd64, arm64]
   main: metube
-  author: meimeios
-  category: meimeios
+  author: HomeTempleOS
+  category: hometempleos
   developer: alexta69
   icon: https://raw.githubusercontent.com/alexta69/metube/master/favicon/android-chrome-192x192.png
   port_map: "8581"

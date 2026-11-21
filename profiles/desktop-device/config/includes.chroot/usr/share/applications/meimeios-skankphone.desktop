@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=SkankPhone (iPod touch 1G)
-Comment=Emulador qemu-ios con la app interna SkankPhone (iPhone OS 1)
-Exec=meimeios-skankphone
-TryExec=meimeios-skankphone
-Icon=phone
-Terminal=false
-Categories=System;Emulator;meimeios;

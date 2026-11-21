@@ -1,7 +1,7 @@
 # Escritorio (archivist)
 
 Puesto de trabajo XFCE para digitalizar y conservar medios. Las apps están
-agrupadas en el menú **meimeios**:
+agrupadas en el menú **HomeTempleOS**:
 
 | Submenú | Apps |
 |---|---|
@@ -35,17 +35,17 @@ momento; `command -v <nombre>` te dice si está).
 
 ## Guía de Jellyfin
 
-*meimeios → Guía de Jellyfin* abre la copia offline de
+*HomeTempleOS → Guía de Jellyfin* abre la copia offline de
 [jellyfindocs](https://jellyfindocs.netlify.app/#intro), la guía de Jellyfin de SrJea;
 también está en la carpeta *Jellyfin* de los marcadores.
 
 ## Descifrado de DVD/BD
 
-No viene activado. `sudo meimeios-setup` → *DVD/BD decryption* compila libdvdcss
+No viene activado. `sudo hometempleos-setup` → *DVD/BD decryption* compila libdvdcss
 e instala MakeMKV desde su origen. Lee antes el [aviso legal](Legal.md).
 
 ## Apps extra
 
-*meimeios → Install extra apps (Flathub)* (también al primer inicio de sesión):
+*HomeTempleOS → Install extra apps (Flathub)* (también al primer inicio de sesión):
 LosslessCut, FreeTube, Parabolic, Czkawka, LibreWolf, IPTVnator, JDownloader,
 LocalSend, Subtitle Composer, Audex…

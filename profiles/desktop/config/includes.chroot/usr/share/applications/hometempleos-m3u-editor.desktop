@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=M3U Editor
+Comment=Edit, merge, check and organise IPTV M3U playlists
+Exec=hometempleos-m3u-editor
+Icon=/opt/hometempleos/apps/iptv-m3u-editor/icon_editor.png
+Categories=AudioVideo;Video;hometempleos;
+Keywords=m3u;m3u8;iptv;playlist;epg;xmltv;

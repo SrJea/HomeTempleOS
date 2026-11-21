@@ -1,4 +1,4 @@
-# meimeios — design
+# HomeTempleOS — design
 
 ## Goal
 
@@ -29,12 +29,12 @@ profiles/common ┤
 profiles/<flav> ┘─► rsync overlay into config/     # package-lists, hooks, includes
 first-boot/  docs/  casaos-fork/ ─► includes.chroot
 branding/build-assets.sh  ─► plymouth/grub/wallpaper/logo  (from ONE source image)
-fmhy-offline/build-fmhy.sh ─► /opt/meimeios/fmhy/site      (static mirror)
-                           ─► lb build ─► out/meimeios-<ver>-<edition>-amd64.iso
+fmhy-offline/build-fmhy.sh ─► /opt/hometempleos/fmhy/site      (static mirror)
+                           ─► lb build ─► out/hometempleos-<ver>-<edition>-amd64.iso
 ```
 
-The chroot is built on a native Linux fs (`MEIMEIOS_WORK`, default
-`/var/tmp/meimeios-build`) — never on the Windows drive, which can't hold device
+The chroot is built on a native Linux fs (`HOMETEMPLEOS_WORK`, default
+`/var/tmp/hometempleos-build`) — never on the Windows drive, which can't hold device
 nodes. Only the finished ISO is copied to `out/`.
 
 ## Package layers
@@ -52,9 +52,9 @@ nodes. Only the finished ISO is copied to `out/`.
 
 ## First boot
 
-`meimeios-firstboot.service` (oneshot, after network) runs `first-boot/NN-*.sh`:
+`hometempleos-firstboot.service` (oneshot, after network) runs `first-boot/NN-*.sh`:
 optical inventory always; libdvdcss / MakeMKV / VPN / OpenSuperClone / MediaElch
-only after explicit opt-in. Server also runs `meimeios-casaos-firstboot.service`.
+only after explicit opt-in. Server also runs `hometempleos-casaos-firstboot.service`.
 
 ## Branding
 

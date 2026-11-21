@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Install extra apps (Flathub)
-Comment=LosslessCut, FreeTube, Parabolic, LibreWolf, IPTVnator, JDownloader, Nuclear…
-Exec=x-terminal-emulator -e meimeios-install-apps
-TryExec=meimeios-install-apps
-Icon=/usr/share/meimeios/logo-128.png
-Terminal=true
-Categories=System;meimeios;

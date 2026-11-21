@@ -21,7 +21,7 @@ un "lossless" hecho desde MP3.
 
 - DVD de vídeo sin cifrar: `dvdbackup -M -i /dev/sr0 -o ~/DVD` (copia completa) o
   imagen: `ddrescue -b 2048 /dev/sr0 disco.iso disco.map`.
-- DVD/BD cifrados: activa *DVD/BD decryption* con `sudo meimeios-setup` y usa
+- DVD/BD cifrados: activa *DVD/BD decryption* con `sudo hometempleos-setup` y usa
   **MakeMKV** (títulos a MKV sin recomprimir). Lee el [aviso legal](Legal.md).
 - Para una versión ligera: HandBrake sobre el MKV. Guarda siempre el original.
 - Identifica la edición con [dvdcompare](https://www.dvdcompare.net) y comprueba la

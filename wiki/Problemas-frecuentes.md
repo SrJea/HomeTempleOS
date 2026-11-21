@@ -27,8 +27,8 @@ la lista de dispositivos del router.
 ## La página de configuración no carga
 
 ```bash
-sudo systemctl status meimeios-setup
-sudo journalctl -u meimeios-setup -n 50
+sudo systemctl status hometempleos-setup
+sudo journalctl -u hometempleos-setup -n 50
 ```
 
 ## Una app no arranca o sale "sin desplegar"
@@ -74,5 +74,5 @@ Acepta el aviso de depuración USB en el teléfono. `adb kill-server && adb devi
 
 ## Informar de un fallo
 
-Incluye la salida de `meimeios-version` en
-[github.com/SrJea/meimeios/issues](https://github.com/SrJea/meimeios/issues).
+Incluye la salida de `hometempleos-version` en
+[github.com/SrJea/HomeTempleOS/issues](https://github.com/SrJea/HomeTempleOS/issues).

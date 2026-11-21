@@ -3,7 +3,7 @@
   <action>
     <icon>document-open-folder</icon>
     <name>Open Terminal Here</name>
-    <unique-id>meimeios-term</unique-id>
+    <unique-id>hometempleos-term</unique-id>
     <command>x-terminal-emulator</command>
     <description>Open a terminal in this folder</description>
     <patterns>*</patterns>
@@ -14,8 +14,8 @@
   <action>
     <icon>text-x-generic</icon>
     <name>Scene rename (dots)</name>
-    <unique-id>meimeios-scene</unique-id>
-    <command>meimeios-scene-rename --scene %F</command>
+    <unique-id>hometempleos-scene</unique-id>
+    <command>hometempleos-scene-rename --scene %F</command>
     <description>Title.Words.YEAR.SOURCE.RES.CODEC.ext</description>
     <patterns>*</patterns>
     <audio-files/><video-files/><other-files/>
@@ -24,8 +24,8 @@
   <action>
     <icon>edit-rename</icon>
     <name>Clean file name</name>
-    <unique-id>meimeios-clean</unique-id>
-    <command>meimeios-scene-rename --clean %F</command>
+    <unique-id>hometempleos-clean</unique-id>
+    <command>hometempleos-scene-rename --clean %F</command>
     <description>Title Words (YEAR) [RES SOURCE].ext</description>
     <patterns>*</patterns>
     <audio-files/><video-files/><other-files/>
@@ -34,7 +34,7 @@
   <action>
     <icon>edit-rename</icon>
     <name>Batch rename (KRename)</name>
-    <unique-id>meimeios-krename</unique-id>
+    <unique-id>hometempleos-krename</unique-id>
     <command>krename %F</command>
     <description>Powerful batch renamer</description>
     <patterns>*</patterns>
@@ -44,8 +44,8 @@
   <action>
     <icon>application-x-executable</icon>
     <name>SHA-256 sidecar</name>
-    <unique-id>meimeios-sha</unique-id>
-    <command>meimeios-checksums %F</command>
+    <unique-id>hometempleos-sha</unique-id>
+    <command>hometempleos-checksums %F</command>
     <description>Write .sha256 / SHA256SUMS</description>
     <patterns>*</patterns>
     <directories/><audio-files/><video-files/><image-files/><text-files/><other-files/>
@@ -54,8 +54,8 @@
   <action>
     <icon>emblem-ok</icon>
     <name>Verify checksums</name>
-    <unique-id>meimeios-shaverify</unique-id>
-    <command>meimeios-checksums --verify %F</command>
+    <unique-id>hometempleos-shaverify</unique-id>
+    <command>hometempleos-checksums --verify %F</command>
     <description>Check against .sha256 / SHA256SUMS</description>
     <patterns>*</patterns>
     <directories/><audio-files/><video-files/><image-files/><text-files/><other-files/>
@@ -64,8 +64,8 @@
   <action>
     <icon>dialog-information</icon>
     <name>MediaInfo + MediaConch report</name>
-    <unique-id>meimeios-mediainfo</unique-id>
-    <command>meimeios-mediainfo-report %F</command>
+    <unique-id>hometempleos-mediainfo</unique-id>
+    <command>hometempleos-mediainfo-report %F</command>
     <description>Write a technical metadata sidecar</description>
     <patterns>*</patterns>
     <audio-files/><video-files/>
@@ -74,8 +74,8 @@
   <action>
     <icon>package-x-generic</icon>
     <name>Make BagIt bag</name>
-    <unique-id>meimeios-bag</unique-id>
-    <command>meimeios-bag %f</command>
+    <unique-id>hometempleos-bag</unique-id>
+    <command>hometempleos-bag %f</command>
     <description>Wrap this folder as a preservation bag</description>
     <patterns>*</patterns>
     <directories/>
@@ -84,7 +84,7 @@
   <action>
     <icon>media-optical</icon>
     <name>Rip to MKV (HandBrake)</name>
-    <unique-id>meimeios-handbrake</unique-id>
+    <unique-id>hometempleos-handbrake</unique-id>
     <command>ghb</command>
     <description>Open HandBrake</description>
     <patterns>*</patterns>

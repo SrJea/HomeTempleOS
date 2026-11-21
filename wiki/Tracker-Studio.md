@@ -15,12 +15,12 @@ Proyecto: [SrJea/tracker-studio](https://github.com/SrJea/tracker-studio).
 
 | Edición | Cómo |
 |---|---|
-| desktop | menú *meimeios → Tag & Library → Tracker Studio*; se abre en el navegador (`http://localhost:4747`) |
+| desktop | menú *HomeTempleOS → Tag & Library → Tracker Studio*; se abre en el navegador (`http://localhost:4747`) |
 | media | app del servidor (puerto 4747), activada; contraseña en *Ajustes* |
 | companion | apagada; *Conectar → Tracker Studio* enlaza con el de otro equipo |
 | nas, device | no viene |
 
-En el escritorio, los datos están en `~/.local/share/meimeios/tracker-studio`.
+En el escritorio, los datos están en `~/.local/share/hometempleos/tracker-studio`.
 
 ## Usarlo desde otro equipo
 

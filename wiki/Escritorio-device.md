@@ -5,7 +5,7 @@ de móviles, extraer apps, restaurar iPhone/iPod antiguos, análisis forense
 consentido, máquinas virtuales y emuladores. Conserva las herramientas de DVD y
 forense de discos; no trae las apps de media.
 
-Menú **meimeios**:
+Menú **HomeTempleOS**:
 
 | Submenú | Qué hay |
 |---|---|
@@ -17,12 +17,12 @@ Menú **meimeios**:
 
 ## iPhone / iPad / iPod
 
-- **iPhone / iPad (iDevice)** (`meimeios-idevice`): ver el dispositivo, copia
+- **iPhone / iPad (iDevice)** (`hometempleos-idevice`): ver el dispositivo, copia
   completa (`idevicebackup2`), montar sus archivos (`ifuse`), listar y archivar apps.
   Conecta por USB y acepta *Confiar* en el teléfono.
 - **Legacy iOS Kit** y su variante **Internal Plus**: restaurar/bajar versión,
   guardar SHSH y jailbreak de iPhone/iPad/iPod **antiguos**. Se descargan la
-  primera vez en `~/.local/share/meimeios/` y ellos mismos bajan el firmware que
+  primera vez en `~/.local/share/hometempleos/` y ellos mismos bajan el firmware que
   necesitas.
 - **SkankPhone**: emula un iPod touch de 1ª generación (iPhone OS 1) con la app
   interna SkankPhone. La primera vez descarga y compila qemu-ios (~700 MB, varios
@@ -30,7 +30,7 @@ Menú **meimeios**:
 
 ## Android
 
-- **Android (adb)** (`meimeios-android`): ver dispositivos, **extraer los APK** de
+- **Android (adb)** (`hometempleos-android`): ver dispositivos, **extraer los APK** de
   las apps instaladas, copia `adb backup`, copiar `/sdcard`, pantalla y log.
   Activa *Opciones de desarrollador → Depuración USB* en el teléfono.
 - **scrcpy**: ver y grabar la pantalla del Android.
@@ -49,7 +49,7 @@ carpeta. Documentación: [docs.mvt.re](https://docs.mvt.re).
 ## Máquinas virtuales y emulación
 
 - **virt-manager** + QEMU/KVM para cualquier sistema.
-- **macOS VM** (`meimeios-macos-vm`): prepara OSX-KVM/OpenCore; macOS lo bajas tú
+- **macOS VM** (`hometempleos-macos-vm`): prepara OSX-KVM/OpenCore; macOS lo bajas tú
   de los servidores de Apple (sujeto a su licencia, ver [Legal](Legal.md)). Para
   que vaya rápido, tu usuario debe estar en el grupo `kvm`.
 - Emuladores: DOSBox (DOS), ScummVM (aventuras gráficas), MAME (arcade),
