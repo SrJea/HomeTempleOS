@@ -47,6 +47,7 @@ async function load() {
   renderSettings();
   renderConnect();
   if (S.job.running || jobTimer) pollJob();
+  if (!S.onboarded && window.Wizard && !Wizard.seen) Wizard.open();
 }
 
 function renderStacks() {

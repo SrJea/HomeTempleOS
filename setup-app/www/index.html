@@ -173,6 +173,22 @@
     <pre id="jobLog"></pre>
   </aside>
 </div>
+<!-- first-run assistant (wizard.js): welcome, password, goals, install, done -->
+<div id="wizard" class="wizard" hidden>
+  <div class="wiz-card" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
+    <div class="wiz-body" id="wizBody"></div>
+    <div class="wiz-foot">
+      <div class="wiz-dots" id="wizDots"></div>
+      <div class="wiz-actions">
+        <button class="btn link" id="wizSkip" type="button">Configurar a mano</button>
+        <button class="btn" id="wizBack" type="button">Atrás</button>
+        <button class="btn primary" id="wizNext" type="button">Continuar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="app.js"></script>
+<script src="wizard.js"></script>
 </body>
 </html>

@@ -133,3 +133,57 @@ input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
 .card > .checks { margin: 4px 0 16px; }
 .found { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 6px; }
 .found li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* --- first-run assistant (wizard.js) -------------------------------------- */
+.wizard {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px;
+  background: color-mix(in srgb, #22311a 55%, transparent); backdrop-filter: blur(14px) saturate(1.2);
+}
+.wiz-card {
+  width: min(760px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column;
+  background: var(--card); border-radius: 20px; box-shadow: 0 30px 80px rgb(0 0 0 / .35);
+  overflow: hidden;
+}
+.wiz-body { padding: clamp(24px, 5vw, 48px); overflow: auto; text-align: center; }
+.wiz-body h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 6px 0 10px; }
+.wiz-body > .muted { max-width: 520px; margin: 0 auto 18px; }
+.wiz-lead { font-size: 1.15rem; color: var(--accent); font-weight: 600; margin: 0 0 14px; }
+.wiz-logo { width: 96px; height: 96px; border-radius: 22px; margin: 0 auto 8px; display: block; }
+.wiz-facts { font-size: .9rem; color: var(--muted); margin-top: 22px; }
+.wiz-ok { color: var(--ok); font-weight: 600; }
+.wiz-field { display: block; text-align: left; max-width: 420px; margin: 0 auto 14px; font-weight: 600; font-size: .9rem; }
+.wiz-field input { display: block; width: 100%; margin-top: 6px; font-size: 1rem; padding: 10px 12px; }
+.wiz-goals { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; text-align: left; }
+.wiz-goal {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left;
+  transition: border-color .15s, box-shadow .15s, transform .1s;
+}
+.wiz-goal:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.wiz-goal.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.wiz-goal small { display: block; color: var(--muted); font-size: .82rem; margin-top: 2px; line-height: 1.35; }
+.wiz-goal em { display: block; color: var(--warn); font-style: normal; margin-top: 4px; }
+.wiz-icon {
+  flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  color: #fff; font-family: "Montserrat", system-ui, sans-serif; font-weight: 700;
+}
+.wiz-bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; max-width: 420px; margin: 18px auto; }
+.wiz-bar span { display: block; height: 100%; width: 35%; border-radius: inherit; background: var(--accent); animation: wizbar 1.4s ease-in-out infinite; }
+@keyframes wizbar { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+.wiz-log { text-align: left; font-size: .78rem; max-height: 180px; overflow: auto; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 0; white-space: pre-wrap; }
+.wiz-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 18px 0; }
+.wiz-link { display: block; padding: 12px; border-radius: 12px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.wiz-link:hover { border-color: var(--accent); }
+.wiz-link small { display: block; color: var(--muted); }
+.wiz-foot {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 14px clamp(16px, 4vw, 28px); border-top: 1px solid var(--line); background: var(--bg);
+}
+.wiz-dots { display: flex; gap: 6px; }
+.wiz-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.wiz-dots span.past { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.wiz-dots span.on { background: var(--accent); width: 22px; border-radius: 99px; }
+.wiz-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.link { background: none; border-color: transparent; color: var(--muted); }
+.wiz-body a { color: var(--accent); font-weight: 600; }

@@ -194,6 +194,8 @@ def default_settings():
         # (desktop/server) the companion links to instead of running its own
         "tracker_password": secrets.token_urlsafe(9),
         "tracker_remote_url": "",
+        # first-run assistant (welcome, password, what do you want, install) done
+        "onboarded": False,
     }
 
 
@@ -424,6 +426,17 @@ def job_deploy(stack):
     return ok
 
 
+def job_deploy_all():
+    """Every stack with something switched on, one after another (setup assistant)."""
+    s = load_settings()
+    ok = True
+    for st in STACKS:
+        if s["enabled"].get(st):
+            log(f"== {STACKS[st]['name']} ==")
+            ok = job_deploy(st) and ok
+    return ok
+
+
 def job_stop(stack):
     write_env(stack, load_settings())
     return run_logged(compose_cmd(stack, "--profile", "*", "down")) == 0
@@ -535,6 +548,7 @@ def state():
         "disk": disk_info(s["data_root"]),
         "docker": st is not None,
         "default_password": read_password() == DEFAULT_PASSWORD,
+        "onboarded": bool(s.get("onboarded")),
         "qbit_password": qbit_temp_password() if st and "qbittorrent" in st else None,
         "samba": samba_state(),
         "telegram": {"configured": bool(s["telegram_token"]), "chats": len(s["telegram_chats"]),
@@ -1430,6 +1444,12 @@ class Handler(BaseHTTPRequestHandler):
                 s["tracker_remote_url"] = url
                 save_settings(s)
             return self.send_json({"ok": True, "url": url, "mode": mode})
+        if path == "/api/onboarded":
+            with _lock:
+                s = load_settings()
+                s["onboarded"] = bool(b.get("done", True))
+                save_settings(s)
+            return self.send_json({"ok": True})
         if path == "/api/telegram/test":
             s = load_settings()
             if not s["telegram_chats"]:
@@ -1474,6 +1494,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         jobs = {
             "/api/deploy": lambda: (f"Desplegar {b.get('stack')}", job_deploy, b.get("stack")),
+            "/api/deploy-all": lambda: ("Instalar las apps elegidas", job_deploy_all),
             "/api/stop": lambda: (f"Parar {b.get('stack')}", job_stop, b.get("stack")),
             "/api/wire": lambda: ("Auto-conectar stack media", job_wire),
             "/api/dispatcharr-lists": lambda: ("Añadir listas a Dispatcharr", job_dispatcharr_lists,
