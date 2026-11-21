@@ -426,6 +426,20 @@ def job_deploy(stack):
     return ok
 
 
+def job_update(stack):
+    """Pull newer images for the enabled apps, then recreate what changed.
+    Apps built from source here (Tracker Studio, meowtv) are rebuilt."""
+    s = load_settings()
+    if not s["enabled"].get(stack):
+        log("No hay apps activadas en este stack.")
+        return True
+    write_env(stack, s)
+    if run_logged(compose_cmd(stack, "pull", "--ignore-buildable")) != 0:
+        log("La descarga ha fallado (¿sin internet?); se mantienen las versiones actuales.")
+        return False
+    return run_logged(compose_cmd(stack, "up", "-d", "--build", "--remove-orphans")) == 0
+
+
 def job_deploy_all():
     """Every stack with something switched on, one after another (setup assistant)."""
     s = load_settings()
@@ -1495,6 +1509,7 @@ class Handler(BaseHTTPRequestHandler):
         jobs = {
             "/api/deploy": lambda: (f"Desplegar {b.get('stack')}", job_deploy, b.get("stack")),
             "/api/deploy-all": lambda: ("Instalar las apps elegidas", job_deploy_all),
+            "/api/update": lambda: (f"Actualizar {b.get('stack')}", job_update, b.get("stack")),
             "/api/stop": lambda: (f"Parar {b.get('stack')}", job_stop, b.get("stack")),
             "/api/wire": lambda: ("Auto-conectar stack media", job_wire),
             "/api/dispatcharr-lists": lambda: ("Añadir listas a Dispatcharr", job_dispatcharr_lists,
@@ -1505,7 +1520,7 @@ class Handler(BaseHTTPRequestHandler):
         }
         if path in jobs:
             name, fn, *args = jobs[path]()
-            if path in ("/api/deploy", "/api/stop") and args[0] not in STACKS:
+            if path in ("/api/deploy", "/api/stop", "/api/update") and args[0] not in STACKS:
                 return self.send_json({"ok": False, "error": "stack desconocido"}, 400)
             if path == "/api/samba" and len(args[1]) < 6:
                 return self.send_json({"ok": False, "error": "Contraseña de 6+ caracteres"}, 400)

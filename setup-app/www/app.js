@@ -61,6 +61,7 @@ function renderStacks() {
           <p class="muted">${esc(S.stacks[st].desc)}</p></div>
         <div class="stack-actions">
           <button class="btn primary" data-deploy="${st}">Guardar y desplegar</button>
+          <button class="btn" data-update="${st}" title="Descarga las versiones nuevas de las apps activadas y las reinicia">Actualizar</button>
           <button class="btn" data-stop="${st}">Parar todo</button>
         </div>
       </div>
@@ -102,6 +103,9 @@ $("#stacks").addEventListener("click", async (e) => {
       await call("/api/settings", { enabled: enabledMap() });
       dirty = false;
       await startJob("/api/deploy", { stack: d.deploy });
+    } else if (d.update) {
+      if (!confirm("¿Buscar y aplicar versiones nuevas de las apps activadas? Se reiniciarán un momento; tus datos se conservan.")) return;
+      await startJob("/api/update", { stack: d.update });
     } else if (d.stop) {
       if (!confirm("¿Parar todos los contenedores de este stack? Los datos no se borran.")) return;
       await startJob("/api/stop", { stack: d.stop });
@@ -314,7 +318,7 @@ async function pollJob() {
   const pre = $("#jobLog"), atBottom = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 20;
   pre.textContent = j.log.join("\n");
   if (atBottom) pre.scrollTop = pre.scrollHeight;
-  $$("[data-deploy],[data-stop],#wireBtn").forEach((b) => (b.disabled = j.running));
+  $$("[data-deploy],[data-update],[data-stop],#wireBtn").forEach((b) => (b.disabled = j.running));
   if (j.running) jobTimer = setTimeout(pollJob, 1200);
   else { jobTimer = null; load(); }
 }
