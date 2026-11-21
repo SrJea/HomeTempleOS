@@ -17,11 +17,11 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # navigation order (README first); any other page is appended alphabetically
-ORDER = ["README", "Ediciones", "Instalacion", "Versiones",
-         "Servidor-configuracion", "Servidor-media", "IPTV", "Servidor-nas",
-         "Companion", "Telegram", "Escritorio-archivist", "Escritorio-device",
-         "Tracker-Studio", "Marcadores", "Flujos-de-preservacion", "Legal",
-         "Problemas-frecuentes", "Compilar"]
+ORDER = ["README", "Primeros-pasos", "Ediciones", "Instalacion", "Asistente",
+         "Servidor-configuracion", "Servidor-media", "IPTV", "Servidor-nas", "Hogar",
+         "Companion", "Telegram", "Escritorio", "Escritorio-archivist", "Escritorio-device",
+         "Tracker-Studio", "Marcadores", "Flujos-de-preservacion", "Seguridad-y-mantenimiento",
+         "Problemas-frecuentes", "Garantia-y-soporte", "Legal", "Versiones", "Glosario", "Compilar"]
 
 
 def slug(text):
@@ -199,7 +199,7 @@ code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}pre
 pre code{padding:0;background:none}.table{overflow-x:auto}table{border-collapse:collapse;margin:14px 0;font-size:15px;background:var(--card)}
 th,td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}th{background:var(--code)}
 blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid var(--warm);background:var(--card);border-radius:0 10px 10px 0}
-blockquote p{margin:0}main img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:14px 0}
+blockquote p{margin:0}main img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:14px 0}main img[src$="wordmark.png"]{border:0;border-radius:0;max-width:520px}
 .toc{font-size:14px;color:var(--muted)}footer{color:var(--muted);font-size:13px;margin-top:44px;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:760px){.wrap{display:block}nav{border-right:0;border-bottom:1px solid var(--line)}nav ul{display:flex;flex-wrap:wrap;gap:4px}main{padding:8px 16px 40px}}
 """

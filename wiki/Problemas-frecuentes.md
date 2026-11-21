@@ -18,6 +18,28 @@ funciona sin red.
 Con una ISO 2.0.0 la solución es usar una ISO más nueva. Mientras tanto, la
 sesión live funciona igual desde el USB.
 
+## El asistente terminó con errores
+
+Casi siempre es la conexión: la primera instalación descarga varios GB. Comprueba
+que el servidor tiene internet y pulsa **Guardar y desplegar** en la pila que
+falló. Las apps que ya arrancaron siguen funcionando.
+
+## Nextcloud dice "dominio no de confianza"
+
+Entra por la IP del servidor (`http://<ip>:8090`). Si usas otro nombre, añádelo a
+`trusted_domains` en `/DATA/AppData/nextcloud/html/config/config.php`.
+
+## Home Assistant no abre en el puerto que puse
+
+Home Assistant usa la red del propio servidor y siempre escucha en el **8123**;
+el puerto de la página no le afecta.
+
+## La IA local va muy lenta
+
+Es normal en equipos sin tarjeta gráfica: usa un modelo más pequeño (ver
+[Hogar](Hogar.md#ia-local)). Con menos de 16 GB de RAM, elige modelos de 3 mil
+millones de parámetros o menos.
+
 ## No encuentro la IP del servidor
 
 En la consola del servidor inicia sesión (`archivist` / `live` en modo live) y

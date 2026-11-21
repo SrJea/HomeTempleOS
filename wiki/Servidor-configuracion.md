@@ -1,14 +1,18 @@
 # Página de configuración (`:8731`)
 
 Es la forma sencilla de manejar un servidor HomeTempleOS: `http://<ip>:8731`.
-Contraseña inicial `live`; la página insiste hasta que la cambias.
+Contraseña inicial `live`; la página insiste hasta que la cambias. La primera
+vez se abre el [asistente de configuración](Asistente.md).
+
+![Página de configuración](img/setup-apps.png)
 
 ## Pestaña Apps
 
-Cada pila (Media, NAS) tiene sus apps con un interruptor. Activa o desactiva y
-pulsa **Guardar y desplegar**: se descargan las imágenes que falten y arrancan
-los contenedores. Las apps que apagas se paran y se eliminan (los datos quedan).
-**Parar todo** apaga la pila entera.
+Cada pila (Media, NAS, Hogar) tiene sus apps con un interruptor. Activa o
+desactiva y pulsa **Guardar y desplegar**: se descargan las imágenes que falten y
+arrancan los contenedores. Las apps que apagas se paran y se eliminan (los datos
+quedan). **Actualizar** descarga las versiones nuevas de las apps activadas y las
+reinicia. **Parar todo** apaga la pila entera.
 
 Cada tarjeta muestra el estado (en marcha / sin desplegar) y un enlace *Abrir*.
 
@@ -24,9 +28,12 @@ Puertos por defecto:
 | Bazarr | 6767 | Tracker Studio | 4747 |
 | qBittorrent | 8080 | meowtv | 8095 |
 | FlareSolverr | 8191 | Dispatcharr | 9191 |
-| Jellyseerr | 5055 | | |
+| Jellyseerr | 5055 | Nextcloud | 8090 |
+| Home Assistant | 8123 (fijo) | IA local (Open WebUI) | 3000 |
 
 ## Pestaña Conectar
+
+![Pestaña Conectar](img/setup-connect.png)
 
 - **Auto-conectar** (media): une Prowlarr con Sonarr/Radarr/Lidarr, añade
   qBittorrent como cliente, crea las carpetas raíz, registra FlareSolverr y
@@ -38,6 +45,8 @@ Puertos por defecto:
 - **Samba**: usuario y carpetas compartidas. Ver [NAS](Servidor-nas.md).
 
 ## Pestaña Ajustes
+
+![Pestaña Ajustes](img/setup-settings.png)
 
 | Ajuste | Para qué |
 |---|---|

@@ -1,12 +1,14 @@
 <div align="center">
 
-<img src="branding/src/boot-logo.png" alt="HomeTempleOS" width="140">
+<img src="branding/src/icon-1024.png" alt="" width="128">
+
+<img src="branding/src/wordmark.png" alt="HomeTempleOS" width="440">
 
 # HomeTempleOS
 
-**Sistema basado en Debian 13 para conservar a largo plazo música, películas, fotos, discos, software y dispositivos.**
+**El sistema de los servidores reacondicionados de HomeLab Temple. Tus series, tus datos, tu servidor.**
 
-[![Plataforma](https://img.shields.io/badge/plataforma-2.1.0_Birthday_girl-f0b429)](docs/VERSIONING.md)
+[![Plataforma](https://img.shields.io/badge/plataforma-3.0.0-4e6a3b)](docs/VERSIONING.md)
 [![Debian](https://img.shields.io/badge/Debian-13_trixie-a80030?logo=debian&logoColor=white)](https://www.debian.org/releases/trixie/)
 [![Arquitectura](https://img.shields.io/badge/arquitectura-amd64-555)](#compilar)
 [![Arranque](https://img.shields.io/badge/arranque-BIOS_%2B_UEFI-555)](wiki/Instalacion.md)
@@ -16,6 +18,7 @@
 [Wiki completa](wiki/README.md) ·
 [Guía de Jellyfin](https://github.com/SrJea/jellyfindocs) ·
 [Web](https://srjea.github.io/HomeTempleOS/) ·
+[Guía en PDF](docs/booklet/HomeTempleOS-guia.pdf) ·
 [Changelog](CHANGELOG.md)
 
 </div>
@@ -40,18 +43,22 @@
 
 ## Qué es HomeTempleOS
 
-HomeTempleOS es una distribución *live* e instalable que reúne, ya configuradas, las
-herramientas que hacen falta para **rescatar, digitalizar, organizar y servir** una
-colección personal: desde ripear un CD con verificación AccurateRip hasta hacer
-copia de un iPhone antiguo o montar un Jellyfin con descargas automáticas.
+HomeTempleOS es el sistema operativo, basado en Debian 13, de los equipos
+reacondicionados de **HomeLab Temple**. Reúne, ya configurado, todo lo necesario
+para ver tus series y películas en cualquier pantalla, guardar las fotos del móvil,
+tener tu propia nube, automatizar la casa, usar una IA privada y conservar a largo
+plazo tus discos, cintas, programas y dispositivos.
 
 - **Cinco ediciones** desde un mismo árbol de código: tres servidores y dos escritorios.
+- **Fácil como un Mac**: instalación guiada, asistente de configuración en el primer
+  arranque y escritorio con barra de menús arriba y dock abajo.
+- **Hogar**: Nextcloud, Home Assistant e IA local, con un clic en cualquier servidor.
 - **Funciona sin internet**: la wiki, la guía de Jellyfin y un espejo de FMHY van dentro de cada ISO.
 - **Sin terminal si no quieres**: los servidores se manejan desde una página web (`:8731`) y los escritorios desde el menú *HomeTempleOS*.
 - **Una ISO híbrida** (BIOS + UEFI) que arranca desde USB en modo live o se instala en el disco.
 
 > [!TIP]
-> ¿No sabes cuál elegir? Consulta la [tabla rápida](wiki/Ediciones.md#tabla-rápida) de la wiki.
+> ¿No sabes cuál elegir? Consulta la [tabla rápida](wiki/Ediciones.md#tabla-rapida) de la wiki.
 
 ---
 
@@ -59,11 +66,11 @@ copia de un iPhone antiguo o montar un Jellyfin con descargas automáticas.
 
 | Edición | Versión | Para qué | Interfaz | ISO |
 |---|:-:|---|---|---|
-| [**nas**](wiki/Servidor-nas.md) | 2.1.0 | NAS doméstico: fotos del móvil, carpetas compartidas, sincronización, copias | web (CasaOS + `:8731`) | `hometempleos-server-nas-<ver>-amd64.iso` |
-| [**media**](wiki/Servidor-media.md) | 2.1.0 | servidor multimedia: Jellyfin, descargas automáticas, IPTV, Tracker Studio | web (CasaOS + `:8731`) | `hometempleos-server-media-<ver>-amd64.iso` |
-| [**companion**](wiki/Companion.md) | 2.1.0 | PC viejo (2-4 GB, DDR3) que busca y descarga para un Jellyfin en otra máquina | web (`:8731`) | `hometempleos-server-companion-<ver>-amd64.iso` |
-| [**desktop**](wiki/Escritorio-archivist.md) | 2.1.0 | puesto de archivo: ripear CD/DVD/Blu-ray, capturar cintas, control de calidad | XFCE | `hometempleos-desktop-xfce-<ver>-amd64.iso` |
-| [**device**](wiki/Escritorio-device.md) | 1.0.0 | preservar software y dispositivos: móviles, forense, VMs, software antiguo | XFCE | `hometempleos-desktop-device-<ver>-amd64.iso` |
+| [**nas**](wiki/Servidor-nas.md) | 3.0.0 | NAS doméstico: fotos del móvil, carpetas compartidas, sincronización, copias | web (CasaOS + `:8731`) | `hometempleos-server-nas-<ver>-amd64.iso` |
+| [**media**](wiki/Servidor-media.md) | 3.0.0 | servidor multimedia: Jellyfin, descargas automáticas, IPTV, Tracker Studio | web (CasaOS + `:8731`) | `hometempleos-server-media-<ver>-amd64.iso` |
+| [**companion**](wiki/Companion.md) | 3.0.0 | PC viejo (2-4 GB, DDR3) que busca y descarga para un Jellyfin en otra máquina | web (`:8731`) | `hometempleos-server-companion-<ver>-amd64.iso` |
+| [**desktop**](wiki/Escritorio-archivist.md) | 3.0.0 | puesto de archivo: ripear CD/DVD/Blu-ray, capturar cintas, control de calidad | escritorio tipo macOS | `hometempleos-desktop-xfce-<ver>-amd64.iso` |
+| [**device**](wiki/Escritorio-device.md) | 2.0.0 | preservar software y dispositivos: móviles, forense, VMs, software antiguo | escritorio tipo macOS | `hometempleos-desktop-device-<ver>-amd64.iso` |
 
 ---
 
@@ -275,12 +282,12 @@ compilación, página de configuración, wiki) lleva la suya. La fuente de verda
 
 | Plataforma | nas | media | companion | desktop | device |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| **2.1.0** “Birthday girl” | 2.1.0 | 2.1.0 | 2.1.0 | 2.1.0 | 1.0.0 |
+| **3.0.0** | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 2.0.0 |
 
 > [!NOTE]
-> Estas son las versiones del código actual. La release publicada,
-> [v2.0.0](https://github.com/SrJea/HomeTempleOS/releases/latest), contiene las cinco
-> ediciones compiladas como 2.0.0; las 2.1.0 / 1.0.0 saldrán en la próxima compilación.
+> Estas son las versiones del código actual. La última release publicada es la
+> v2.1.0, todavía con el nombre *meimeios*; la 3.0.0 (HomeTempleOS) saldrá en la
+> próxima compilación.
 
 Las releases se etiquetan `v<plataforma>` cuando incluyen todas las ediciones y
 `<edición>-v<versión>` cuando solo una. Novedades en el [CHANGELOG](CHANGELOG.md);
@@ -309,10 +316,10 @@ Las ISOs salen en `out/`. También se pueden compilar en GitHub Actions (workflo
 <details>
 <summary><b>Branding</b></summary>
 
-El logo de arranque, los fondos, los temas de GRUB/Plymouth y el logo del panel se
-generan desde una sola imagen, [`branding/src/boot-logo.png`](branding/src/), con
-[`branding/build-assets.sh`](branding/build-assets.sh). Plantillas `.svg` en
-[`branding/templates/`](branding/templates/).
+El menú de arranque, Plymouth, los fondos, la pantalla de inicio de sesión y el logo
+de CasaOS se generan con [`branding/build-assets.sh`](branding/build-assets.sh) a
+partir del icono y el wordmark de [`branding/src/`](branding/src/) (SVG vectoriales,
+tipografía Montserrat). Colores: verde `#4E6A3B`, verde oscuro `#22311A`, tinta `#1F2A1C`.
 
 </details>
 
@@ -353,5 +360,5 @@ hometempleos/
   [Aviso legal](wiki/Legal.md) antes de usarlos.
 
 <div align="center">
-<sub>HomeTempleOS · plataforma 2.1.0 “Birthday girl”</sub>
+<sub>HomeTempleOS · plataforma 3.0.0 · HomeLab Temple</sub>
 </div>
