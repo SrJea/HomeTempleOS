@@ -40,12 +40,3 @@ Las condiciones exactas son las de tu factura y la legislación vigente.
 - **Tu equipo, la garantía o una devolución**: el contacto de HomeLab Temple que
   figura en tu factura.
 
-## Hecho para durar
-
-Dar una segunda vida a un equipo evita fabricar uno nuevo: menos residuos
-electrónicos y menos emisiones (Objetivos de Desarrollo Sostenible 12,
-*producción y consumo responsables*, y 13, *acción por el clima*). Las piezas
-que no se pueden reutilizar van a un punto limpio o a un gestor autorizado.
-
-Todo el código de HomeTempleOS es abierto: puedes entenderlo, modificarlo y
-mejorarlo. Nuestro objetivo es **educar más que vender**.

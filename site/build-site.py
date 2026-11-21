@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the HomeTempleOS website (GitHub Pages) into <out>:
 
-    /              landing page: what it is, editions, how it works, values
+    /              landing page: what it is, how it works, editions, documentation
     /wiki/         the wiki: MkDocs Material (site/mkdocs.yml) when mkdocs is
                    installed, else the stdlib renderer wiki/build-wiki.py
     /jellyfin/     SrJea's Jellyfin guide (apps/jellyfindocs) + HomeTempleOS adaptation
@@ -89,12 +89,6 @@ section h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:22px}
 .steps .n{font:700 28px Montserrat,sans-serif;color:var(--green)}.card.green .n{color:#dfe8d6}
 .chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.chip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;text-align:center;font-weight:700}
 .chip small{display:block;font-weight:400;color:var(--muted)}
-.values{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.values div{border-left:4px solid var(--green);padding:4px 16px}.values b{font:600 20px Montserrat,sans-serif;display:block}
-.values span{color:var(--muted)}
-.ods{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
-.ods div{border-radius:16px;padding:18px 20px;color:#fff;display:flex;gap:16px;align-items:center}
-.ods b{font:700 44px Montserrat,sans-serif}.ods .o12{background:var(--ochre)}.ods .o13{background:#3f7d55}
 footer{margin:64px 0 0;padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer img{height:22px;vertical-align:middle;margin-right:8px}
 @media (prefers-color-scheme:dark){footer img{filter:invert(1) hue-rotate(180deg)}}
@@ -188,19 +182,6 @@ def landing(v, out, has_booklet):
   </div>
 </section>
 
-<section>
-  <div class="kicker">Nuestros valores</div>
-  <h2>Educar más que vender</h2>
-  <div class="values">
-    <div><b>Control total</b><span>sobre tu hardware y tus servicios</span></div>
-    <div><b>Transparencia</b><span>código abierto, sin letra pequeña</span></div>
-    <div><b>Acompañar</b><span>te explicamos cómo funciona, no lo hacemos todo por ti</span></div>
-  </div>
-  <div class="ods">
-    <div class="o12"><b>12</b><span><strong>Producción y consumo responsables</strong><br>segunda vida a equipos que se iban a desechar</span></div>
-    <div class="o13"><b>13</b><span><strong>Acción por el clima</strong><br>reutilizar evita las emisiones de fabricar hardware nuevo</span></div>
-  </div>
-</section>
 
 <footer><img src="wordmark.png" alt="HomeTempleOS"> plataforma {plat} · HomeLab Temple ·
   <a href="{GH}">código en GitHub</a> · la wiki y la guía de esta web son las mismas que vienen dentro de los equipos</footer>

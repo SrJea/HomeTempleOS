@@ -73,11 +73,3 @@ equipo** y funciona sin internet:
 | [Glosario](Glosario.md) | términos técnicos explicados |
 | [Compilar las ISOs](Compilar.md) | para desarrolladores: `build.sh`, GitHub Actions, la web |
 
-## Nuestros valores
-
-- **Control total** sobre tu hardware y tus servicios: nada depende de una
-  empresa externa para funcionar.
-- **Transparencia**: todo el código está en
-  [GitHub](https://github.com/SrJea/HomeTempleOS), sin letra pequeña.
-- **Educar más que vender**: te acompañamos y te explicamos cómo funciona, para
-  que puedas entenderlo, cambiarlo y arreglarlo tú.
