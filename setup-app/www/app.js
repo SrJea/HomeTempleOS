@@ -226,9 +226,10 @@ $("#listsForm").addEventListener("submit", async (e) => {
   } catch (err) { if (err.message !== "auth") alert(err.message); }
 });
 
-// Tracker Studio: the one on this box (media), or a remote one (companion)
+// Tracker Studio: the one on this box, or a remote one (when Jellyfin lives on
+// another machine this box is a helper and usually links to that one)
 function renderTracker(host, t, app) {
-  const ts = S.tracker, remote = S.edition === "companion";
+  const ts = S.tracker, remote = !!S.settings.jellyfin_url && !t.enabled;
   $("#tsCard").hidden = !ts.available && !remote;
   $("#tsLocal").innerHTML = t.enabled
     ? `En este equipo: <a href="http://${esc(host)}:${t.port}/" target="_blank" rel="noopener">http://${esc(host)}:${t.port}</a>

@@ -8,9 +8,8 @@
 # suite, so an upstream rename/removal can never break the image.
 set -u
 [ -r /etc/hometempleos/build.env ] && . /etc/hometempleos/build.env
-VARIANT="${HOMETEMPLEOS_STACK:-archivist}"
 export DEBIAN_FRONTEND=noninteractive
-echo "P: hometempleos: desktop extras ($VARIANT)"
+echo "P: HomeTempleOS: desktop extras"
 
 try() {
     for p in "$@"; do
@@ -41,30 +40,26 @@ try httrack webhttrack
 # floppy flux imaging (Greaseweazle/FluxEngine hardware); greaseweazle itself is pipx
 try fluxengine
 
-case "$VARIANT" in
-archivist)
-    # audio QC: spectrograms reveal lossy "lossless" and clipping; CUE splitting;
-    # CD ripping with AccurateRip (cyanrip), MusicBrainz library manager (beets)
-    try sonic-visualiser spek flacon cyanrip beets
-    # video: editor the docs promise, thumbnails for big video folders, DVD listing
-    try kdenlive ffmpegthumbnailer lsdvd
-    # documents & books: ebook library, PDF page surgery, photo archive browser
-    try calibre pdfarranger gthumb
-    ;;
-device)
-    # installers & containers old software ships in (Inno Setup/GOG, InstallShield,
-    # CAB, MSI) and disc-image formats (CloneCD, Alcohol, Nero, generic)
-    try innoextract unshield cabextract msitools ccd2iso mdf2iso nrg2iso iat
-    # firmware & hardware: dump/flash SPI chips, find what is inside a firmware
-    # blob, logic analyser GUI/CLI (sigrok), Android sparse/boot images
-    try flashrom binwalk pulseview sigrok-cli android-sdk-libsparse-utils abootimg
-    # reverse engineering / inspection of old binaries
-    try radare2 gdb strace ltrace upx-ucl jadx
-    # emulators for running preserved software (DOS, adventure engines, arcade,
-    # Atari ST, Amiga)
-    try dosbox scummvm mame hatari fs-uae
-    # remote/USB plumbing for devices
-    try sshfs usbip
-    ;;
-esac
+# --- media preservation ---------------------------------------------------------
+# audio QC: spectrograms reveal lossy "lossless" and clipping; CUE splitting;
+# CD ripping with AccurateRip (cyanrip), MusicBrainz library manager (beets)
+try sonic-visualiser spek flacon cyanrip beets
+# video: editor the docs promise, thumbnails for big video folders, DVD listing
+try kdenlive ffmpegthumbnailer lsdvd
+# documents & books: ebook library, PDF page surgery, photo archive browser
+try calibre pdfarranger gthumb
+# --- software & device preservation ------------------------------------------------
+# installers & containers old software ships in (Inno Setup/GOG, InstallShield,
+# CAB, MSI) and disc-image formats (CloneCD, Alcohol, Nero, generic)
+try innoextract unshield cabextract msitools ccd2iso mdf2iso nrg2iso iat
+# firmware & hardware: dump/flash SPI chips, find what is inside a firmware
+# blob, logic analyser GUI/CLI (sigrok), Android sparse/boot images
+try flashrom binwalk pulseview sigrok-cli android-sdk-libsparse-utils abootimg
+# reverse engineering / inspection of old binaries
+try radare2 gdb strace ltrace upx-ucl jadx
+# emulators for running preserved software (DOS, adventure engines, arcade,
+# Atari ST, Amiga)
+try dosbox scummvm mame hatari fs-uae
+# remote/USB plumbing for devices
+try sshfs usbip
 exit 0

@@ -10,40 +10,35 @@ FLAVOR="${HOMETEMPLEOS_FLAVOR:-server}"
 case "$FLAVOR" in server|desktop) ;; *) echo "bad HOMETEMPLEOS_FLAVOR=$FLAVOR" >&2; exit 2;; esac
 . "$REPO_DIR/settings/${FLAVOR}.env"
 
-# server editions differ only in which container stack is preconfigured
+# three editions:
+#   server  - every server app (media, downloads, IPTV, NAS, home); the setup
+#             assistant decides what runs (media box, light helper for a remote
+#             Jellyfin, home cloud...)
+#   nas     - the NAS apps (photos, files, sync, backups) + Nextcloud, nothing else
+#   desktop - the free desktop: media and software/device preservation tools
 HOMETEMPLEOS_STACK="${HOMETEMPLEOS_STACK:-}"
 if [ "$FLAVOR" = server ]; then
-    HOMETEMPLEOS_STACK="${HOMETEMPLEOS_STACK:-media}"
-    case "$HOMETEMPLEOS_STACK" in nas|media|companion) ;; *) echo "bad HOMETEMPLEOS_STACK=$HOMETEMPLEOS_STACK (nas|media|companion)" >&2; exit 2;; esac
-    HOMETEMPLEOS_ISO_SUFFIX="server-$HOMETEMPLEOS_STACK"
-    # companion = light helper box: no CasaOS (its 6 Go services cost RAM a
-    # 2-4 GB machine needs); the setup page is the UI. HOMETEMPLEOS_CASAOS=1 forces it.
-    if [ "$HOMETEMPLEOS_STACK" = companion ]; then HOMETEMPLEOS_CASAOS="${HOMETEMPLEOS_CASAOS:-0}"; fi
-    EDITION="$FLAVOR-$HOMETEMPLEOS_STACK"
+    HOMETEMPLEOS_STACK="${HOMETEMPLEOS_STACK:-server}"
+    case "$HOMETEMPLEOS_STACK" in
+        media|companion) HOMETEMPLEOS_STACK=server ;;   # pre-3.0 names
+        server|nas) ;;
+        *) echo "bad HOMETEMPLEOS_STACK=$HOMETEMPLEOS_STACK (server|nas)" >&2; exit 2 ;;
+    esac
+    EDITION="$HOMETEMPLEOS_STACK"
+    HOMETEMPLEOS_ISO_SUFFIX="$EDITION"
 else
-    # desktop variants (carried in the same HOMETEMPLEOS_STACK slot):
-    #   archivist - the media capture/rip/preservation workstation (default)
-    #   device    - software & device preservation (mobile backup/restore,
-    #               consented forensics, VMs); no media apps
-    HOMETEMPLEOS_STACK="${HOMETEMPLEOS_STACK:-archivist}"
-    case "$HOMETEMPLEOS_STACK" in archivist|device) ;; *) echo "bad desktop variant HOMETEMPLEOS_STACK=$HOMETEMPLEOS_STACK (archivist|device)" >&2; exit 2;; esac
-    if [ "$HOMETEMPLEOS_STACK" = archivist ]; then
-        EDITION="desktop"   # unchanged: keeps the existing ISO name (desktop-xfce)
-    else
-        EDITION="desktop-$HOMETEMPLEOS_STACK"
-        HOMETEMPLEOS_ISO_SUFFIX="desktop-$HOMETEMPLEOS_STACK"
-    fi
+    HOMETEMPLEOS_STACK=desktop
+    EDITION=desktop
+    HOMETEMPLEOS_ISO_SUFFIX=desktop
 fi
 HOMETEMPLEOS_CASAOS="${HOMETEMPLEOS_CASAOS:-1}"
 
 # edition version from settings/versions.env (HOMETEMPLEOS_VERSION in the env wins)
 case "$EDITION" in
-    server-nas)       ed_ver="$HOMETEMPLEOS_VERSION_NAS" ;;
-    server-media)     ed_ver="$HOMETEMPLEOS_VERSION_MEDIA" ;;
-    server-companion) ed_ver="$HOMETEMPLEOS_VERSION_COMPANION" ;;
-    desktop)          ed_ver="$HOMETEMPLEOS_VERSION_DESKTOP" ;;
-    desktop-device)   ed_ver="$HOMETEMPLEOS_VERSION_DEVICE" ;;
-    *)                ed_ver="$HOMETEMPLEOS_PLATFORM_VERSION" ;;
+    server)  ed_ver="$HOMETEMPLEOS_VERSION_SERVER" ;;
+    nas)     ed_ver="$HOMETEMPLEOS_VERSION_NAS" ;;
+    desktop) ed_ver="$HOMETEMPLEOS_VERSION_DESKTOP" ;;
+    *)       ed_ver="$HOMETEMPLEOS_PLATFORM_VERSION" ;;
 esac
 HOMETEMPLEOS_VERSION="${HOMETEMPLEOS_VERSION:-$ed_ver}"
 # build id: short commit (+ -dirty for uncommitted trees), for bug reports
@@ -52,8 +47,6 @@ if [ -z "${HOMETEMPLEOS_BUILD:-}" ]; then
     git -c safe.directory='*' -C "$REPO_DIR" diff --quiet HEAD 2>/dev/null || HOMETEMPLEOS_BUILD="$HOMETEMPLEOS_BUILD-dirty"
 fi
 export HOMETEMPLEOS_PLATFORM_VERSION HOMETEMPLEOS_BUILD
-# companion runs the media compose stack (lite settings are the setup page's job)
-STACK_DIR="$HOMETEMPLEOS_STACK"; [ "$STACK_DIR" = companion ] && STACK_DIR=media
 
 export HOMETEMPLEOS_NAME HOMETEMPLEOS_PRETTY HOMETEMPLEOS_VERSION HOMETEMPLEOS_CODENAME \
        HOMETEMPLEOS_SUITE HOMETEMPLEOS_MIRROR HOMETEMPLEOS_MIRROR_SECURITY \
@@ -90,8 +83,8 @@ need_pkgs=(live-build debootstrap squashfs-tools xorriso isolinux syslinux-commo
           dosfstools ca-certificates curl wget git rsync imagemagick jq
           apt-transport-https gnupg python3)
 [ "${HOMETEMPLEOS_PREBAKE_IMAGES:-0}" = 1 ] && need_pkgs+=(skopeo)
-# archivist desktop: Tracker Studio's npm dependencies are installed at build time
-[ "$FLAVOR" = desktop ] && [ "$HOMETEMPLEOS_STACK" != device ] && need_pkgs+=(nodejs npm)
+# desktop: Tracker Studio's npm dependencies are installed at build time
+[ "$FLAVOR" = desktop ] && need_pkgs+=(nodejs npm)
 missing=()
 for p in "${need_pkgs[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
 if ((${#missing[@]})); then
@@ -122,39 +115,12 @@ echo "==> overlay profiles: common + $FLAVOR"
 rsync -a "$REPO_DIR/profiles/common/config/"   "$WORK/config/"
 rsync -a "$REPO_DIR/profiles/$FLAVOR/config/"  "$WORK/config/"
 
-# desktop "device" variant: strip the media desktop (apps, menus, launchers) and
-# overlay profiles/desktop-device. The shared XFCE base (50-xfce) stays; the
-# common preservation core (optical/DVD + disk-forensics CLI) is untouched.
-if [ "$FLAVOR" = desktop ] && [ "$HOMETEMPLEOS_STACK" = device ]; then
-    echo "==> desktop variant: device (dropping media apps, overlaying desktop-device)"
-    CFG="$WORK/config"
-    rm -f "$CFG"/package-lists/60-apps.list.chroot \
-          "$CFG"/package-lists/61-extra.list.chroot
-    rm -f "$CFG"/hooks/normal/0560-vrecord.hook.chroot
-    for b in hometempleos-m3u-editor hometempleos-tracker-studio hometempleos-mediainfo-report hometempleos-scene-rename; do
-        rm -f "$CFG/includes.chroot/usr/local/bin/$b"
-    done
-    for d in hometempleos-m3u-editor hometempleos-iptv-player hometempleos-jellyfin-docs \
-             hometempleos-tracker-studio hometempleos-tracker-studio-red hometempleos-tracker-studio-local; do
-        rm -f "$CFG/includes.chroot/usr/share/applications/$d.desktop"
-    done
-    # the archivist menu (rip/tag/edit/play submenus) and its directories are
-    # replaced by the device profile's own menu
-    rm -f "$CFG"/includes.chroot/etc/xdg/menus/applications-merged/hometempleos.menu
-    rm -f "$CFG"/includes.chroot/usr/share/desktop-directories/hometempleos-*.directory
-    # the media flathub first-run (LosslessCut/FreeTube/…) and its launcher
-    rm -f "$CFG"/includes.chroot/etc/skel/.config/autostart/hometempleos-first-run.desktop \
-          "$CFG"/includes.chroot/usr/local/bin/hometempleos-install-apps \
-          "$CFG"/includes.chroot/usr/share/applications/hometempleos-apps.desktop
-    rsync -a "$REPO_DIR/profiles/desktop-device/config/" "$CFG/"
-fi
-
 # authored-at-top-level content that belongs in the image rootfs
 mkdir -p "$WORK/config/includes.chroot/opt/hometempleos/first-boot" \
          "$WORK/config/includes.chroot/usr/share/hometempleos/docs"
 [ -d "$REPO_DIR/first-boot" ] && rsync -a "$REPO_DIR/first-boot/" "$WORK/config/includes.chroot/opt/hometempleos/first-boot/"
 [ -d "$REPO_DIR/docs" ]       && rsync -a "$REPO_DIR/docs/"       "$WORK/config/includes.chroot/usr/share/hometempleos/docs/"
-if [ "$FLAVOR" = desktop ] && [ "$HOMETEMPLEOS_STACK" != device ] && [ -d "$REPO_DIR/apps" ]; then
+if [ "$FLAVOR" = desktop ] && [ -d "$REPO_DIR/apps" ]; then
     # desktop apps shipped from this repo (M3U Editor + IPTV Player, Tracker Studio)
     APPS_DIR="$WORK/config/includes.chroot/opt/hometempleos/apps"
     mkdir -p "$APPS_DIR"
@@ -179,7 +145,7 @@ if [ "$FLAVOR" = desktop ] && [ "$HOMETEMPLEOS_STACK" != device ] && [ -d "$REPO
         rsync -a --delete "$nm/" "$APPS_DIR/tracker-studio/node_modules/"
     fi
 fi
-if [ "$FLAVOR" = desktop ] && [ "$HOMETEMPLEOS_STACK" = device ]; then
+if [ "$FLAVOR" = desktop ]; then
     # device apps shipped from this repo (SkankPhone/qemu-ios). Its own installer
     # downloads and builds qemu-ios + files on first run (no Apple binaries on the
     # ISO), so we only ship the scripts.
@@ -193,9 +159,9 @@ if [ "$FLAVOR" = desktop ] && [ "$HOMETEMPLEOS_STACK" = device ]; then
         "$WORK/config/includes.chroot/opt/hometempleos/purpleproject" purpleproject "Purpleproject" \
         || echo "!! purpleproject mirror failed (non-fatal)"
 fi
-# SrJea's Jellyfin guide (apps/jellyfindocs, vendored static site): every server
-# edition and the archivist desktop (the device edition has no Jellyfin)
-if { [ "$FLAVOR" = server ] || [ "$HOMETEMPLEOS_STACK" = archivist ]; } && [ -f "$REPO_DIR/apps/jellyfindocs/index.html" ]; then
+# SrJea's Jellyfin guide (apps/jellyfindocs, vendored static site): server and
+# desktop (the NAS edition has no Jellyfin)
+if [ "$HOMETEMPLEOS_STACK" != nas ] && [ -f "$REPO_DIR/apps/jellyfindocs/index.html" ]; then
     JD="$WORK/config/includes.chroot/opt/hometempleos/jellyfindocs"
     mkdir -p "$JD"
     rsync -a --delete --exclude UPSTREAM --exclude README.md --exclude .gitignore \
@@ -240,7 +206,8 @@ if [ "$FLAVOR" = server ]; then
         echo "==> images: prebaking $HOMETEMPLEOS_STACK stack images"
         mkdir -p "$OPT/images"
         # hometempleos/* images are built locally (meowtv), not pulled
-        sed -n 's/^[[:space:]]*image:[[:space:]]*//p' "$REPO_DIR/stacks/$STACK_DIR/compose.yml" \
+        case "$HOMETEMPLEOS_STACK" in nas) stacks="nas home" ;; *) stacks="media nas home" ;; esac
+        for st in $stacks; do sed -n 's/^[[:space:]]*image:[[:space:]]*//p' "$REPO_DIR/stacks/$st/compose.yml"; done \
             | sed 's/\${IMMICH_VERSION:-\([^}]*\)}/\1/' | grep -v '^hometempleos/' | sort -u | while read -r img; do
             f="$OPT/images/$(echo "$img" | tr '/:@' '___').tar"
             echo "   $img"

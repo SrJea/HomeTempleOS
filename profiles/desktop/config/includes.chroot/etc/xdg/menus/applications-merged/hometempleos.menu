@@ -1,7 +1,7 @@
 <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
  "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
 <!--
-  hometempleos menu reorganisation.
+  HomeTempleOS desktop menu (media and software/device preservation).
 
   The stock "Multimedia" / "Graphics" / "System" menus dump ~30 apps into one
   flat alphabetical list (Category-based <Include>). Instead of touching each
@@ -77,6 +77,8 @@
     <Exclude>
       <Filename>guymager.desktop</Filename>
       <Filename>gsmartcontrol.desktop</Filename>
+      <Filename>org.gnome.DiskUtility.desktop</Filename>
+      <Filename>virt-manager.desktop</Filename>
     </Exclude>
   </Menu>
 
@@ -93,8 +95,9 @@
     <Directory>hometempleos.directory</Directory>
 
     <Include>
-      <Filename>hometempleos-wiki.desktop</Filename>
-      <Filename>hometempleos-jellyfin-docs.desktop</Filename>
+      <Filename>hometempleos-welcome.desktop</Filename>
+      <Filename>hometempleos-apps.desktop</Filename>
+      <Filename>hometempleos-control.desktop</Filename>
     </Include>
 
     <Menu>
@@ -173,6 +176,7 @@
         <Filename>guymager.desktop</Filename>
         <Filename>gsmartcontrol.desktop</Filename>
         <Filename>ddrescueview.desktop</Filename>
+        <Filename>org.gnome.DiskUtility.desktop</Filename>
       </Include>
     </Menu>
 
@@ -185,6 +189,56 @@
         <Filename>calibre-gui.desktop</Filename>
         <Filename>com.github.jeromerobert.pdfarranger.desktop</Filename>
         <Filename>org.gnome.gThumb.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>hometempleos-mobile</Name>
+      <Directory>hometempleos-mobile.directory</Directory>
+      <Include>
+        <Filename>hometempleos-idevice.desktop</Filename>
+        <Filename>hometempleos-legacy-ios-kit.desktop</Filename>
+        <Filename>hometempleos-legacy-ios-kit-plus.desktop</Filename>
+        <Filename>hometempleos-android.desktop</Filename>
+        <Filename>hometempleos-android-toolkit.desktop</Filename>
+        <Filename>hometempleos-scrcpy.desktop</Filename>
+        <Filename>hometempleos-mvt.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>hometempleos-vm</Name>
+      <Directory>hometempleos-vm.directory</Directory>
+      <Include>
+        <Filename>hometempleos-skankphone.desktop</Filename>
+        <Filename>hometempleos-macos-vm.desktop</Filename>
+        <Filename>virt-manager.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>hometempleos-software</Name>
+      <Directory>hometempleos-software.directory</Directory>
+      <Include>
+        <Filename>org.scummvm.scummvm.desktop</Filename>
+        <Filename>scummvm.desktop</Filename>
+        <Filename>dosbox.desktop</Filename>
+        <Filename>hatari.desktop</Filename>
+        <Filename>fs-uae.desktop</Filename>
+        <Filename>fs-uae-launcher.desktop</Filename>
+        <Filename>org.sigrok.PulseView.desktop</Filename>
+        <Filename>WebHTTrack.desktop</Filename>
+      </Include>
+    </Menu>
+
+    <Menu>
+      <Name>hometempleos-ref</Name>
+      <Directory>hometempleos-ref.directory</Directory>
+      <Include>
+        <Filename>hometempleos-wiki.desktop</Filename>
+        <Filename>hometempleos-jellyfin-docs.desktop</Filename>
+        <Filename>hometempleos-purpleproject.desktop</Filename>
+        <Filename>hometempleos-fmhy.desktop</Filename>
       </Include>
     </Menu>
 

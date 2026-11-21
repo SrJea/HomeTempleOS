@@ -8,9 +8,8 @@
 # Papirus (the static defaults in /etc/skel) and still builds.
 set -u
 [ -r /etc/hometempleos/build.env ] && . /etc/hometempleos/build.env
-VARIANT="${HOMETEMPLEOS_STACK:-archivist}"
 export DEBIAN_FRONTEND=noninteractive
-echo "P: HomeTempleOS: macOS-style desktop ($VARIANT)"
+echo "P: HomeTempleOS: macOS-style desktop"
 
 T=$(mktemp -d)
 get() {  # <url> <out>
@@ -93,11 +92,8 @@ dock() {  # <launcher id> <name> <candidate .desktop files...>
 dock 11 files    thunar.desktop
 dock 12 web      firefox-esr.desktop chromium.desktop
 dock 13 terminal xfce4-terminal.desktop
-if [ "$VARIANT" = device ]; then
-    dock 14 main hometempleos-idevice.desktop hometempleos-android.desktop
-else
-    dock 14 main hometempleos-tracker-studio.desktop org.musicbrainz.Picard.desktop
-fi
+# the "main" app; the first-run welcome replaces it with the user's choice
+dock 14 main hometempleos-welcome.desktop hometempleos-tracker-studio.desktop
 dock 15 wiki     hometempleos-wiki.desktop
 dock 19 settings xfce-settings-manager.desktop
 

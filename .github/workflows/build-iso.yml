@@ -11,8 +11,8 @@ on:
   workflow_dispatch:
     inputs:
       editions:
-        description: "editions to build (JSON list of nas / media / companion / desktop / device)"
-        default: '["nas", "media", "companion", "desktop", "device"]'
+        description: "editions to build (JSON list of server / nas / desktop)"
+        default: '["server", "nas", "desktop"]'
       publish:
         description: "publish this run's release once every ISO is uploaded (true/false)"
         default: "false"
@@ -38,26 +38,25 @@ jobs:
 
       # tag + title from settings/versions.env (docs/VERSIONING.md):
       #   every edition  -> v<platform>            "HomeTempleOS 3.0.0"
-      #   one edition    -> <edition>-v<version>   "HomeTempleOS device 1.0.0"
+      #   one edition    -> <edition>-v<version>   "HomeTempleOS nas 3.0.0"
       #   a subset       -> v<platform>-partial.<sha>
       # A tag that is already a *published* release is never reused: the run
       # gets -build.<sha> appended instead.
       - id: tag
         env:
           GH_TOKEN: ${{ github.token }}
-          EDITIONS: ${{ github.event.inputs.editions || '["nas", "media", "companion", "desktop", "device"]' }}
+          EDITIONS: ${{ github.event.inputs.editions || '["server", "nas", "desktop"]' }}
         run: |
           REPO_DIR=$PWD . settings/versions.env
           sha=${GITHUB_SHA::7}
           ver_of() { case "$1" in
-              nas) echo "$HOMETEMPLEOS_VERSION_NAS" ;; media) echo "$HOMETEMPLEOS_VERSION_MEDIA" ;;
-              companion) echo "$HOMETEMPLEOS_VERSION_COMPANION" ;; desktop) echo "$HOMETEMPLEOS_VERSION_DESKTOP" ;;
-              device) echo "$HOMETEMPLEOS_VERSION_DEVICE" ;; esac; }
-          iso_of() { case "$1" in desktop) echo desktop-xfce ;; device) echo desktop-device ;; *) echo "server-$1" ;; esac; }
+              server) echo "$HOMETEMPLEOS_VERSION_SERVER" ;; nas) echo "$HOMETEMPLEOS_VERSION_NAS" ;;
+              desktop) echo "$HOMETEMPLEOS_VERSION_DESKTOP" ;; esac; }
+          iso_of() { echo "$1"; }
           eds=$(echo "$EDITIONS" | jq -r '.[]' | sort | tr '\n' ' ' | sed 's/ $//')
           n=$(echo "$eds" | wc -w)
           codename=$(echo "$HOMETEMPLEOS_CODENAME" | sed 's/-/ /g; s/^./\U&/')
-          if [ "$eds" = "companion desktop device media nas" ]; then
+          if [ "$eds" = "desktop nas server" ]; then
               tag="v$HOMETEMPLEOS_PLATFORM_VERSION"; title="HomeTempleOS $HOMETEMPLEOS_PLATFORM_VERSION${codename:+ “$codename”}"
           elif [ "$n" = 1 ]; then
               tag="$eds-v$(ver_of "$eds")"; title="HomeTempleOS $eds $(ver_of "$eds")"
@@ -100,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON(github.event.inputs.editions || '["nas", "media", "companion", "desktop", "device"]') }}
+        edition: ${{ fromJSON(github.event.inputs.editions || '["server", "nas", "desktop"]') }}
     steps:
       - name: free disk space
         run: |

@@ -28,7 +28,8 @@ const Wizard = (() => {
   let step = 0, chosen = new Set(), basics = {}, pw = "", seen = false, polling = null;
 
   const appIds = () => new Set(S.apps.map((a) => a.id));
-  const goalApps = (g) => g.apps.filter((a) => appIds().has(a) && !(S.edition === "companion" && a === "jellyfin"));
+  // "Jellyfin en otro equipo": this box only searches and downloads for it
+  const goalApps = (g) => g.apps.filter((a) => appIds().has(a) && !(basics.remote && a === "jellyfin"));
   const goals = () => GOALS.filter((g) => goalApps(g).length);
   const ramGB = () => (S.memory ? S.memory.total / 2 ** 30 : 0);
 
@@ -36,7 +37,8 @@ const Wizard = (() => {
     seen = true; Wizard.seen = true;
     const on = new Set(S.apps.filter((a) => a.enabled).map((a) => a.id));
     chosen = new Set(goals().filter((g) => goalApps(g).every((a) => on.has(a))).map((g) => g.id));
-    basics = { tz: S.settings.tz, data_root: S.settings.data_root };
+    basics = { tz: S.settings.tz, data_root: S.settings.data_root, remote: !!S.settings.jellyfin_url,
+               jellyfin_url: S.settings.jellyfin_url || "", low_memory: !!S.settings.low_memory };
     step = 0; render(); $("#wizard").hidden = false;
   }
   function close(done) {
@@ -75,7 +77,13 @@ const Wizard = (() => {
       <p class="muted">Lo hemos rellenado por ti; normalmente no hay que tocar nada.</p>
       <label class="wiz-field">Zona horaria<input id="wizTz" value="${esc(basics.tz)}"></label>
       <label class="wiz-field">Carpeta de datos (películas, fotos, copias…)<input id="wizRoot" value="${esc(basics.data_root)}"></label>
-      <p class="muted">Se van a instalar: <b>${esc(selectedApps().map((a) => S.apps.find((x) => x.id === a).name).join(", ") || "nada")}</b>.</p>`,
+      ${usesJellyfin() ? `
+      <label class="wiz-check"><input type="checkbox" id="wizRemote" ${basics.remote ? "checked" : ""}>
+        <span><b>Mi Jellyfin está en otro equipo</b><small>Este servidor solo busca y descarga para él; Jellyfin no se instala aquí.</small></span></label>
+      <label class="wiz-field" id="wizJfBox" ${basics.remote ? "" : "hidden"}>Dirección de ese Jellyfin<input id="wizJf" placeholder="http://192.168.1.20:8096" value="${esc(basics.jellyfin_url)}"></label>` : ""}
+      <label class="wiz-check"><input type="checkbox" id="wizLite" ${basics.low_memory ? "checked" : ""}>
+        <span><b>Modo ligero</b><small>Para equipos de 2 a 4 GB: menos procesos y memoria limitada por app.${ramGB() && ramGB() <= 4.4 ? " Recomendado en este equipo." : ""}</small></span></label>
+      <p class="muted">Se van a instalar: <b id="wizList">${esc(appNames())}</b>.</p>`,
     install: () => `
       <h1 id="wizTitle">Instalando…</h1>
       <p class="muted">Descargando y arrancando las apps. La primera vez tarda unos minutos, según tu conexión.</p>
@@ -92,6 +100,8 @@ const Wizard = (() => {
       <p class="muted">¿Primeros pasos? La <a href="/wiki/" target="_blank" rel="noopener">wiki</a> lo explica todo, sin internet.</p>`;
     },
   };
+  const usesJellyfin = () => goals().some((g) => chosen.has(g.id) && g.apps.includes("jellyfin")) && appIds().has("jellyfin");
+  const appNames = () => selectedApps().map((a) => S.apps.find((x) => x.id === a).name).join(", ") || "nada";
   function selectedApps() {
     const out = new Set();
     goals().filter((g) => chosen.has(g.id)).forEach((g) => goalApps(g).forEach((a) => out.add(a)));
@@ -111,6 +121,11 @@ const Wizard = (() => {
       chosen.has(b.dataset.goal) ? chosen.delete(b.dataset.goal) : chosen.add(b.dataset.goal);
       b.classList.toggle("on"); b.setAttribute("aria-pressed", chosen.has(b.dataset.goal));
     }));
+    const rem = $("#wizRemote");
+    if (rem) rem.addEventListener("change", () => {
+      basics.remote = rem.checked; $("#wizJfBox").hidden = !rem.checked;
+      $("#wizList").textContent = appNames();
+    });
     const first = $("#wizBody input"); if (first) first.focus();
   }
 
@@ -125,11 +140,18 @@ const Wizard = (() => {
         S.default_password = false;
       }
       if (name === "basics") {
-        basics = { tz: $("#wizTz").value.trim(), data_root: $("#wizRoot").value.trim() };
+        basics.tz = $("#wizTz").value.trim(); basics.data_root = $("#wizRoot").value.trim();
+        basics.low_memory = $("#wizLite").checked;
+        const rem = $("#wizRemote");
+        basics.remote = !!(rem && rem.checked);
+        let jf = basics.remote ? $("#wizJf").value.trim() : "";
+        if (basics.remote && !jf) throw new Error("Escribe la dirección de tu Jellyfin, por ejemplo http://192.168.1.20:8096");
+        if (jf && !/^https?:\/\//.test(jf)) jf = "http://" + jf;
         const sel = new Set(selectedApps()), enabled = {};
         for (const st of Object.keys(S.stacks))
           enabled[st] = S.apps.filter((a) => a.stack === st && (sel.has(a.id) || (a.enabled && !goalOwned(a.id)))).map((a) => a.id);
-        await call("/api/settings", { ...basics, enabled });
+        await call("/api/settings", { tz: basics.tz, data_root: basics.data_root, low_memory: basics.low_memory,
+                                      jellyfin_url: jf, enabled });
         step++; render(); return install();
       }
       if (name === "done") return close(true);

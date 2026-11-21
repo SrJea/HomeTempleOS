@@ -108,13 +108,15 @@ STACKS = {
     "nas": dict(name="NAS", desc="Immich, archivos, sincronización, copias y Samba"),
     "home": dict(name="Hogar", desc="Nube (Nextcloud), domótica (Home Assistant) e IA local"),
 }
-# an edition = which stack is preconfigured + its defaults. "companion" is a
-# light helper box for a Jellyfin that runs on another machine.
+# an edition = which stack is shown first + its defaults. "server" offers every
+# app (a media box, a light helper for a Jellyfin on another machine - set
+# "Jellyfin en otro equipo" - or a home cloud); "nas" only the NAS apps and
+# Nextcloud. Pre-3.0 images say "media" or "companion": both are "server".
 EDITIONS = {
-    "media": dict(stack="media", name="Media", low_memory=False),
-    "nas": dict(stack="nas", name="NAS", low_memory=False),
-    "companion": dict(stack="media", name="Companion", low_memory=True),
+    "server": dict(stack="media", name="Server"),
+    "nas": dict(stack="nas", name="NAS"),
 }
+EDITION_ALIASES = {"media": "server", "companion": "server"}
 # containers belonging to each app (for status) and its compose services
 CONTAINERS = {"immich": ["immich_server", "immich_machine_learning", "immich_redis", "immich_postgres"],
               "nextcloud": ["nextcloud", "nextcloud_db", "nextcloud_redis"],
@@ -122,17 +124,13 @@ CONTAINERS = {"immich": ["immich_server", "immich_machine_learning", "immich_red
 SERVICES = {"immich": ["immich-server", "immich-machine-learning", "immich-redis", "immich-database"],
             "nextcloud": ["nextcloud", "nextcloud-db", "nextcloud-redis"],
             "open-webui": ["open-webui", "ollama"]}
-DEFAULT_ENABLED = {   # per edition; an app may belong to the other stack
-    "media": ["jellyfin", "sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
-              "flaresolverr", "jellyseerr", "dispatcharr", "tracker-studio"],
+DEFAULT_ENABLED = {   # per edition, before the setup assistant changes it
+    "server": ["jellyfin", "sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
+               "flaresolverr", "jellyseerr", "dispatcharr", "tracker-studio"],
     "nas": ["immich", "filebrowser", "syncthing", "duplicati", "scrutiny"],
-    # no Jellyfin (it lives elsewhere), no FlareSolverr (Chromium is too heavy
-    # for 2-4 GB; switch it on if an indexer needs it). Tracker Studio only if
-    # the user switches it on: by default the companion connects to the one on
-    # a desktop/server (Conectar -> Tracker Studio)
-    "companion": ["sonarr", "radarr", "prowlarr", "bazarr", "qbittorrent",
-                  "jellyseerr", "dispatcharr"],
 }
+# NAS edition: the NAS stack and Nextcloud, nothing else
+NAS_APPS_EXTRA = {"nextcloud"}
 
 
 def read_build_env():
@@ -150,7 +148,21 @@ def read_build_env():
 
 def edition():
     e = os.environ.get("HOMETEMPLEOS_STACK") or read_build_env().get("HOMETEMPLEOS_STACK", "")
-    return e if e in EDITIONS else "media"
+    e = EDITION_ALIASES.get(e, e)
+    return e if e in EDITIONS else "server"
+
+
+# the NAS edition only offers its own apps (+ Nextcloud)
+if edition() == "nas":
+    APPS = [a for a in APPS if a["stack"] == "nas" or a["id"] in NAS_APPS_EXTRA]
+    STACKS = {"nas": STACKS["nas"], "home": dict(name="Nube", desc="Nextcloud: archivos, calendario y contactos")}
+    APP_BY_ID = {a["id"]: a for a in APPS}
+
+
+def low_ram():
+    """4 GB or less: lighter defaults (what the old companion edition did)."""
+    m = mem_info()
+    return bool(m and m["total"] <= 4.4 * 2**30)
 
 
 def local_tz():
@@ -176,9 +188,9 @@ def default_settings():
         "enabled": {s: [a for a in DEFAULT_ENABLED[ed] if a in APP_BY_ID and APP_BY_ID[a]["stack"] == s]
                     for s in STACKS},
         "ports": ports,
-        "low_memory": EDITIONS[ed]["low_memory"],
+        "low_memory": low_ram(),
         "legacy_cpu": False,
-        # Jellyfin on another machine (companion): used to tell Sonarr/Radarr/
+        # Jellyfin on another machine ("Jellyfin en otro equipo"): used to tell Sonarr/Radarr/
         # Lidarr to refresh its library after each import
         "jellyfin_url": "",
         "jellyfin_api_key": "",

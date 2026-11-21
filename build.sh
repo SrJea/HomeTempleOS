@@ -1,14 +1,10 @@
 #!/bin/sh
 # HomeTempleOS image builder - dispatcher.
 #
-#   ./build.sh nas         server edition: Immich, Samba, files, sync, backups
-#   ./build.sh media       server edition: *arr stack, Jellyfin, Dispatcharr
-#   ./build.sh companion   server edition: light helper box for a Jellyfin on
-#                          another machine (*arr, Dispatcharr, Jellyseerr; no CasaOS)
-#   ./build.sh server      all server editions (nas + media + companion)
-#   ./build.sh desktop     XFCE archivist workstation (capture/rip/preserve media)
-#   ./build.sh device      XFCE software & device preservation workstation
-#                          (mobile backup/restore, consented forensics, VMs)
+#   ./build.sh server      every server app; the setup assistant picks the role
+#                          (media box, light helper for a remote Jellyfin, home cloud…)
+#   ./build.sh nas         NAS only: photos, files, sync, backups, Nextcloud
+#   ./build.sh desktop     the free desktop (media + software/device preservation)
 #   ./build.sh all         everything
 #
 # Picks a Linux builder automatically:
@@ -26,18 +22,17 @@ REPO_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HOMETEMPLEOS_BUILD="${HOMETEMPLEOS_BUILD:-$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo local)}"
 export HOMETEMPLEOS_BUILD
 
-usage() { echo "usage: $0 {nas|media|companion|server|desktop|device|all}" >&2; exit 2; }
+usage() { echo "usage: $0 {server|nas|desktop|all}" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 TARGET=$1
 
-# prints "<flavor>:<stack>" words; stack is empty for desktop
+# prints "<flavor>:<edition>" words
 flavors_for() {
     case "$1" in
-        nas|media|companion) echo "server:$1" ;;
-        server) echo "server:nas server:media server:companion" ;;
-        desktop) echo "desktop:archivist" ;;
-        device) echo "desktop:device" ;;
-        all|both) echo "server:nas server:media server:companion desktop:archivist desktop:device" ;;
+        server|media|companion) echo "server:server" ;;   # media/companion: pre-3.0 names
+        nas) echo "server:nas" ;;
+        desktop|device) echo "desktop:desktop" ;;
+        all|both) echo "server:server server:nas desktop:desktop" ;;
         *) usage ;;
     esac
 }

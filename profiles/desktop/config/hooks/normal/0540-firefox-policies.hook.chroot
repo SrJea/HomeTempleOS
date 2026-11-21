@@ -2,8 +2,8 @@
 # De-telemetried Firefox with a preservation toolset pre-installed:
 #   uBlock Origin, The Stream Detector (HLS/m3u8 sniffer), ClearURLs,
 #   SponsorBlock, Video DownloadHelper
-# + default bookmarks for this desktop variant (archivist / device), in toolbar
-#   folders, and the same bookmarks as Chromium managed bookmarks (archivist).
+# + default bookmarks (media and software/device preservation folders) in the
+#   toolbar, and the same bookmarks as Chromium managed bookmarks.
 # Extensions install on first launch (needs network); everything else is local.
 set -e
 echo "P: hometempleos: Firefox/Chromium enterprise policy + bookmarks"
@@ -12,7 +12,6 @@ export HOMETEMPLEOS_STACK="${HOMETEMPLEOS_STACK:-archivist}"
 
 python3 - <<'PY'
 import json, os
-variant = os.environ.get("HOMETEMPLEOS_STACK", "archivist")
 
 # (folder, title, url); folder None = directly on the toolbar
 common = [
@@ -83,7 +82,7 @@ device = [
     ("Preservación de software", "FluxEngine", "https://cowlark.com/fluxengine/"),
     ("Preservación de software", "Redump", "http://redump.org"),
 ]
-marks = common + (device if variant == "device" else archivist)
+marks = common + archivist + device
 
 ff_bookmarks = []
 for folder, title, url in marks:
@@ -142,5 +141,5 @@ managed = [{"toplevel_name": "hometempleos"}] + top + [{"name": k, "children": v
 os.makedirs("/etc/chromium/policies/managed", exist_ok=True)
 with open("/etc/chromium/policies/managed/hometempleos.json", "w") as f:
     json.dump({"BookmarkBarEnabled": True, "ManagedBookmarks": managed}, f, indent=2, ensure_ascii=False)
-print(f"  policy written ({variant}: {len(marks)} bookmarks)")
+print(f"  policy written ({len(marks)} bookmarks)")
 PY
