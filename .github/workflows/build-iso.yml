@@ -77,6 +77,8 @@ jobs:
             echo
             echo "Platform $HOMETEMPLEOS_PLATFORM_VERSION · build \`$sha\` · [changelog](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/CHANGELOG.md) · [wiki](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA/wiki)"
             echo
+            echo "**Guía de uso (PDF):** \`HomeTempleOS-guia.pdf\`, the 24-page booklet for the Server and NAS editions."
+            echo
             echo "ISOs over 1.9 GB are split: \`cat name.iso.part* > name.iso\` (Windows: \`copy /b name.iso.part00 + name.iso.part01 name.iso\`), then check the \`.sha256\`."
           } > "$RUNNER_TEMP/notes.md"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -91,6 +93,9 @@ jobs:
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
                  --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
+          # the user guide that ships with the machines (docs/booklet)
+          [ -f docs/booklet/HomeTempleOS-guia.pdf ] && \
+            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber docs/booklet/HomeTempleOS-guia.pdf
 
   iso:
     needs: release

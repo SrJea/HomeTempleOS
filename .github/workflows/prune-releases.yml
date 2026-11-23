@@ -1,0 +1,43 @@
+# Delete every release except the one to keep (frees the space taken by old
+# ISO assets). Git tags are left in place, so changelog links keep working.
+#
+# Runs on demand ("Run workflow" in the Actions tab) or on a push whose commit
+# message contains [prune-releases]; on a push it keeps the latest release.
+name: prune-releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: "tag of the release to keep (empty = the latest release)"
+        default: ""
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  prune:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[prune-releases]')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEEP: ${{ github.event.inputs.keep }}
+    steps:
+      - name: delete old releases
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          if [ -z "${KEEP:-}" ]; then
+            KEEP=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+          fi
+          echo "keeping $KEEP"
+          gh api --paginate "repos/$repo/releases?per_page=100" \
+            --jq '.[] | "\(.id) \(.tag_name)"' |
+          while read -r id tag; do
+            [ "$tag" = "$KEEP" ] && continue
+            echo "deleting release $tag ($id)"
+            gh api -X DELETE "repos/$repo/releases/$id"
+          done
+          echo "remaining:"
+          gh api "repos/$repo/releases?per_page=100" --jq '.[].tag_name'
