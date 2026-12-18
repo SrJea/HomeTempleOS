@@ -8,7 +8,7 @@
 
 **El sistema de los servidores reacondicionados de HomeLab Temple. Tus series, tus datos, tu servidor.**
 
-[![Plataforma](https://img.shields.io/badge/plataforma-3.0.0-4e6a3b)](docs/VERSIONING.md)
+[![Plataforma](https://img.shields.io/badge/plataforma-1.0.0-4e6a3b)](docs/VERSIONING.md)
 [![Debian](https://img.shields.io/badge/Debian-13_trixie-a80030?logo=debian&logoColor=white)](https://www.debian.org/releases/trixie/)
 [![Arquitectura](https://img.shields.io/badge/arquitectura-amd64-555)](#compilar)
 [![Arranque](https://img.shields.io/badge/arranque-BIOS_%2B_UEFI-555)](wiki/Instalacion.md)
@@ -66,9 +66,9 @@ plazo tus discos, cintas, programas y dispositivos.
 
 | Edición | Versión | Para qué | Selector | ISO |
 |---|:-:|---|---|---|
-| [**Server**](wiki/Ediciones.md#server) | 3.0.0 | el servidor para todo: multimedia, IPTV, fotos, nube, domótica, IA local; también ayudante de un Jellyfin remoto | asistente en `:8731` | `hometempleos-server-<ver>-amd64.iso` |
-| [**NAS**](wiki/Servidor-nas.md) | 3.0.0 | guardar y compartir: fotos del móvil, carpetas, sincronización, copias, Nextcloud | asistente en `:8731` (solo NAS) | `hometempleos-nas-<ver>-amd64.iso` |
-| [**Desktop**](wiki/Escritorio.md) | 3.0.0 | escritorio gratuito tipo macOS: discos, cintas, música, móviles, software antiguo | bienvenida al iniciar sesión | `hometempleos-desktop-<ver>-amd64.iso` |
+| [**Server**](wiki/Ediciones.md#server) | 1.0.0 | el servidor para todo: multimedia, IPTV, fotos, nube, domótica, IA local; también ayudante de un Jellyfin remoto | asistente en `:8731` | `hometempleos-server-<ver>-amd64.iso` |
+| [**NAS**](wiki/Servidor-nas.md) | 1.0.0 | guardar y compartir: fotos del móvil, carpetas, sincronización, copias, Nextcloud | asistente en `:8731` (solo NAS) | `hometempleos-nas-<ver>-amd64.iso` |
+| [**Desktop**](wiki/Escritorio.md) | 1.0.0 | escritorio gratuito tipo macOS: discos, cintas, música, móviles, software antiguo | bienvenida al iniciar sesión | `hometempleos-desktop-<ver>-amd64.iso` |
 
 ---
 
@@ -88,15 +88,15 @@ plazo tus discos, cintas, programas y dispositivos.
 **Linux / macOS**
 
 ```bash
-cat hometempleos-server-3.0.0-amd64.iso.part* > hometempleos-server-3.0.0-amd64.iso
-sha256sum -c hometempleos-server-3.0.0-amd64.iso.sha256
+cat hometempleos-server-1.0.0-amd64.iso.part* > hometempleos-server-1.0.0-amd64.iso
+sha256sum -c hometempleos-server-1.0.0-amd64.iso.sha256
 ```
 
 **Windows** (`cmd`)
 
 ```bat
-copy /b hometempleos-server-3.0.0-amd64.iso.part00 + hometempleos-server-3.0.0-amd64.iso.part01 hometempleos-server-3.0.0-amd64.iso
-certutil -hashfile hometempleos-server-3.0.0-amd64.iso SHA256
+copy /b hometempleos-server-1.0.0-amd64.iso.part00 + hometempleos-server-1.0.0-amd64.iso.part01 hometempleos-server-1.0.0-amd64.iso
+certutil -hashfile hometempleos-server-1.0.0-amd64.iso SHA256
 ```
 
 </details>
@@ -277,12 +277,11 @@ compilación, página de configuración, wiki) lleva la suya. La fuente de verda
 
 | Plataforma | Server | NAS | Desktop |
 |:-:|:-:|:-:|:-:|
-| **3.0.0** | 3.0.0 | 3.0.0 | 3.0.0 |
+| **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
 
 > [!NOTE]
-> Estas son las versiones del código actual. La última release publicada es la
-> v2.1.0, todavía con el nombre *meimeios*; la 3.0.0 (HomeTempleOS) saldrá en la
-> próxima compilación.
+> HomeTempleOS empieza su numeración en la 1.0.0. Las versiones anteriores
+> (hasta la 2.1.0) se publicaron con el nombre *meimeios*.
 
 Las releases se etiquetan `v<plataforma>` cuando incluyen todas las ediciones y
 `<edición>-v<versión>` cuando solo una. Novedades en el [CHANGELOG](CHANGELOG.md);
@@ -351,5 +350,5 @@ hometempleos/
   [Aviso legal](wiki/Legal.md) antes de usarlos.
 
 <div align="center">
-<sub>HomeTempleOS · plataforma 3.0.0 · HomeLab Temple</sub>
+<sub>HomeTempleOS · plataforma 1.0.0 · HomeLab Temple</sub>
 </div>

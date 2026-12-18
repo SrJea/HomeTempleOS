@@ -223,7 +223,7 @@ GUIDES = [
 
 # highlights shown in the release tracker, in plain Spanish (technical notes stay on GitHub)
 HIGHLIGHTS = {   # keyed by git tag
-    "v3.0.0": [
+    "v1.0.0": [
         "Nuevo nombre e imagen: HomeTempleOS.",
         "Tres ediciones: Server, NAS y Desktop, esta última gratuita.",
         "Asistente de primera configuración en los servidores: eliges qué quieres y se instala solo.",

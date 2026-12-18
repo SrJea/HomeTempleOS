@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### 3.0.0 — meimeios is now HomeTempleOS
+### 1.0.0 — meimeios is now HomeTempleOS
 - **new name and brand**: HomeTempleOS, with the green rack icon and the
   HOMETEMPLE OS wordmark (`branding/src/*.svg`, Montserrat). Boot menu, Plymouth,
   wallpaper, login screen, CasaOS and the setup page use it. The previous
@@ -34,8 +34,9 @@
   **Desktop** (free; archivist + device merged, with a first-login selector that
   sets the dock app and offers Flathub packs). Low-memory tuning now applies at
   boot on machines with 4 GB or less. ISOs `hometempleos-{server,nas,desktop}-<v>`.
-- versions: platform, server, nas and desktop **3.0.0** (major: paths, commands
-  and editions changed).
+- versions: platform, server, nas and desktop **1.0.0**: HomeTempleOS restarts
+  the numbering (meimeios ended at 2.1.0). The first release, published as
+  `v3.0.0`, was renamed to HomeTempleOS 1.0.0 and retagged `v1.0.0`.
 
 - **fix (desktop, device): the Calamares install failed offline** with
   "Package 'grub-pc' has no installation candidate" (then `/etc/default/grub`

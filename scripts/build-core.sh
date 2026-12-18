@@ -20,7 +20,7 @@ HOMETEMPLEOS_STACK="${HOMETEMPLEOS_STACK:-}"
 if [ "$FLAVOR" = server ]; then
     HOMETEMPLEOS_STACK="${HOMETEMPLEOS_STACK:-server}"
     case "$HOMETEMPLEOS_STACK" in
-        media|companion) HOMETEMPLEOS_STACK=server ;;   # pre-3.0 names
+        media|companion) HOMETEMPLEOS_STACK=server ;;   # meimeios 2.x names
         server|nas) ;;
         *) echo "bad HOMETEMPLEOS_STACK=$HOMETEMPLEOS_STACK (server|nas)" >&2; exit 2 ;;
     esac

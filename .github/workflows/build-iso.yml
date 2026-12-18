@@ -37,8 +37,8 @@ jobs:
       - uses: actions/checkout@v4
 
       # tag + title from settings/versions.env (docs/VERSIONING.md):
-      #   every edition  -> v<platform>            "HomeTempleOS 3.0.0"
-      #   one edition    -> <edition>-v<version>   "HomeTempleOS nas 3.0.0"
+      #   every edition  -> v<platform>            "HomeTempleOS 1.0.0"
+      #   one edition    -> <edition>-v<version>   "HomeTempleOS nas 1.0.0"
       #   a subset       -> v<platform>-partial.<sha>
       # A tag that is already a *published* release is never reused: the run
       # gets -build.<sha> appended instead.

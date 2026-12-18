@@ -6,9 +6,9 @@ pregunta para qué vas a usar el equipo y lo prepara solo.
 
 | Edición | Para qué | Selector | Versión |
 |---|---|---|---|
-| **Server** | el servidor de casa para todo: series y películas, música, televisión, fotos, nube, domótica, IA local, copias | [asistente de configuración](Asistente.md) en `:8731` | 3.0.0 |
-| **NAS** | guardar y compartir: fotos del móvil, carpetas, sincronización, copias de seguridad y tu nube | asistente en `:8731`, solo con opciones de NAS | 3.0.0 |
-| **Desktop** | ordenador de escritorio gratuito para conservar discos, cintas, música, móviles y software antiguo | bienvenida en el primer inicio de sesión | 3.0.0 |
+| **Server** | el servidor de casa para todo: series y películas, música, televisión, fotos, nube, domótica, IA local, copias | [asistente de configuración](Asistente.md) en `:8731` | 1.0.0 |
+| **NAS** | guardar y compartir: fotos del móvil, carpetas, sincronización, copias de seguridad y tu nube | asistente en `:8731`, solo con opciones de NAS | 1.0.0 |
+| **Desktop** | ordenador de escritorio gratuito para conservar discos, cintas, música, móviles y software antiguo | bienvenida en el primer inicio de sesión | 1.0.0 |
 
 ## Server
 

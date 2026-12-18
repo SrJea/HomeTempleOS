@@ -7,13 +7,14 @@ source of truth is [`settings/versions.env`](../settings/versions.env).
 
 The shared base every edition is built from: build system, setup page, branding,
 docs and wiki. A release containing **every** edition is tagged `v<platform>` on
-GitHub (for example `v3.0.0`). An optional codename (`HOMETEMPLEOS_CODENAME`,
-empty since 3.0.0) is shown next to the version when set.
+GitHub (for example `v1.0.0`). An optional codename (`HOMETEMPLEOS_CODENAME`,
+empty since 1.0.0) is shown next to the version when set.
 
-3.0.0 is the rename from *meimeios* to **HomeTempleOS**: paths (`/opt/hometempleos`,
-`/etc/hometempleos`), commands (`hometempleos-*`) and variables (`HOMETEMPLEOS_*`)
-changed and the five editions (nas, media, companion, desktop, device) became
-three (server, nas, desktop), so everything took a major bump.
+1.0.0 is the first **HomeTempleOS** release, after the rename from *meimeios*
+(whose last version was 2.1.0): paths (`/opt/hometempleos`, `/etc/hometempleos`),
+commands (`hometempleos-*`) and variables (`HOMETEMPLEOS_*`) changed and the five
+editions (nas, media, companion, desktop, device) became three (server, nas,
+desktop). The numbering restarts at 1.0.0 with the new name.
 
 ## Edition versions
 
