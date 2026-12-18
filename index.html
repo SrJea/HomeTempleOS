@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es" data-root="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HomeTempleOS · Tus series, tus datos, tu servidor</title>
+<meta name="description" content="HomeTempleOS convierte un ordenador reacondicionado en el servidor de tu casa: series y películas, fotos, nube, domótica e IA privada.">
+<meta name="theme-color" content="#22311a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HomeTempleOS · Tus series, tus datos, tu servidor">
+<meta property="og:description" content="HomeTempleOS convierte un ordenador reacondicionado en el servidor de tu casa: series y películas, fotos, nube, domótica e IA privada.">
+<meta property="og:image" content="img/og.jpg">
+<link rel="alternate" hreflang="en" href="en/"><link rel="alternate" hreflang="es" href="index.html">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="sr" href="#main">Saltar al contenido</a>
+<nav class="top" aria-label="Principal">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="logo.png" alt="" width="30" height="30">HomeTempleOS</a>
+    <button class="burger" type="button" aria-label="Menú" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </button>
+    <div class="menu" id="menu"><a href="server.html">Server</a><a href="nas.html">NAS</a><a href="desktop.html">Desktop</a><a href="apps.html">Apps</a><a href="guias.html">Guías</a><a class="lang" href="en/" hreflang="en" lang="en" title="Read this site in English">EN</a><a class="cta-nav" href="descargas.html">Descargas</a></div>
+  </div>
+</nav>
+<main id="main">
+<header class="hero hero-home">
+  <div class="wrap">
+    <p class="eyebrow"><span id="relEyebrow">HomeTempleOS 1.0.0</span> · <a href="descargas.html#versiones">Novedades</a></p>
+    <h1>Tus series, tus datos,<br>tu servidor.</h1>
+    <p class="lead">HomeTempleOS es el sistema de los servidores reacondicionados de HomeLab Temple.
+      Lo enciendes, eliges lo que quieres hacer y él instala y conecta todo: tu propio Netflix,
+      las fotos del móvil a salvo, tu nube, domótica e inteligencia artificial privada.</p>
+    <div class="btns">
+      <a class="btn btn-light" href="#ediciones">Ver ediciones</a>
+      <a class="btn btn-ghost" href="descargas.html">Descargar</a>
+    </div>
+    <div class="hero-shot">
+      <figure class="window">
+        <div class="bar"><i></i><i></i><i></i><span>192.168.1.20:8731 · configuración del servidor</span></div>
+        <img src="img/panel-server.png" width="1400" height="940" alt="Página de configuración de HomeTempleOS Server con Jellyfin, Sonarr, Radarr y el resto de apps en marcha">
+      </figure>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <ul class="wrap">
+    <li>Basado en Debian 13</li>
+    <li>Software libre</li>
+    <li>Sin cuotas</li>
+    <li>Tus datos, en tu casa</li>
+    <li>Wiki incluida, también sin internet</li>
+  </ul>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Qué puedes hacer</p>
+      <h2>Todo lo que tu casa necesita, en un solo equipo</h2>
+      <p class="sub">Programas libres y reconocidos, instalados, configurados y conectados entre ellos.
+        Cada uno se activa o se desactiva con un interruptor.</p>
+    </div>
+    <div class="grid3">
+      <article class="card feature"><span class="ic" style="--c:#4e6a3b">S</span><h3>Series y películas</h3>
+        <p>Tu propio servicio de streaming en la tele, el móvil y el navegador, con portadas, subtítulos y peticiones.</p>
+        <p class="apps-used">Jellyfin · Jellyseerr · Sonarr · Radarr · Bazarr</p></article>
+      <article class="card feature"><span class="ic" style="--c:#6b5b3b">M</span><h3>Música y televisión</h3>
+        <p>Tu discoteca ordenada con portadas y letras, y canales de emisión libre con guía de programación.</p>
+        <p class="apps-used">Jellyfin · Lidarr · Dispatcharr</p></article>
+      <article class="card feature"><span class="ic" style="--c:#6b3b52">F</span><h3>Fotos del móvil</h3>
+        <p>Copia automática de fotos y vídeos desde el móvil, con búsqueda, caras y álbumes compartidos.</p>
+        <p class="apps-used">Immich</p></article>
+      <article class="card feature"><span class="ic" style="--c:#3b4f6b">N</span><h3>Tu nube y tus archivos</h3>
+        <p>Archivos, calendario y contactos en casa, carpetas compartidas y sincronización entre tus equipos.</p>
+        <p class="apps-used">Nextcloud · File Browser · Syncthing</p></article>
+      <article class="card feature"><span class="ic" style="--c:#c28a2f">D</span><h3>Domótica</h3>
+        <p>Luces, enchufes y sensores de muchas marcas en un solo panel, sin depender de la nube del fabricante.</p>
+        <p class="apps-used">Home Assistant</p></article>
+      <article class="card feature"><span class="ic" style="--c:#3b6b5e">IA</span><h3>IA privada y copias</h3>
+        <p>Un chat de inteligencia artificial que funciona en tu servidor, y copias cifradas con aviso si un disco falla.</p>
+        <p class="apps-used">Open WebUI · Ollama · Duplicati · Scrutiny</p></article>
+    </div>
+    <p style="margin-top:32px"><a href="apps.html">Ver todas las apps y para qué sirve cada una →</a></p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Cómo funciona</p>
+      <h2>Listo en minutos, sin pantalla ni comandos</h2>
+      <p class="sub">Conectas el servidor al router y a la corriente, y todo lo demás se hace desde el navegador del móvil o del ordenador.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <figure class="window"><div class="bar"><i></i><i></i><i></i></div>
+          <img src="img/asistente-1-bienvenida.png" width="1400" height="941" loading="lazy" alt="Pantalla de bienvenida del asistente de HomeTempleOS"></figure>
+        <h3>Abre su página</h3>
+        <p>Escribe la dirección del servidor con <code>:8731</code> al final. Te recibe un asistente, como al estrenar un Mac.</p>
+      </div>
+      <div class="step">
+        <figure class="window"><div class="bar"><i></i><i></i><i></i></div>
+          <img src="img/asistente-3-que-quieres.png" width="1400" height="941" loading="lazy" alt="El asistente pregunta qué quieres hacer con tu servidor"></figure>
+        <h3>Elige qué quieres</h3>
+        <p>Series, música, fotos, nube, domótica, IA… Marca lo que te interese; el resto lleva valores ya pensados.</p>
+      </div>
+      <div class="step">
+        <figure class="window"><div class="bar"><i></i><i></i><i></i></div>
+          <img src="img/asistente-5-listo.png" width="1400" height="941" loading="lazy" alt="El asistente muestra las apps ya instaladas"></figure>
+        <h3>Disfruta</h3>
+        <p>Las apps se instalan y se conectan entre ellas. Puedes cambiar lo que quieras cuando quieras.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ediciones">
+  <div class="wrap">
+    <div class="head center">
+      <p class="kicker">Ediciones</p>
+      <h2>Una para cada casa</h2>
+      <p class="sub">Las tres comparten la misma base y el mismo asistente. Cambia lo que trae cada una.</p>
+    </div>
+    <div class="grid3">
+      <article class="ed-card featured">
+        <span class="badge">La más completa</span>
+        <p class="tag">Todo en uno</p>
+        <h3>Server</h3>
+        <p>El servidor para todo: entretenimiento, fotos, nube, domótica e IA, en un solo equipo.</p>
+        <ul><li>Series, películas, música y televisión</li><li>Fotos, archivos, nube y copias</li><li>Domótica e IA local</li><li>Ayudante de un Jellyfin en otro equipo</li></ul>
+        <div class="btns"><a class="btn btn-primary" href="server.html">Conocer Server</a></div>
+      </article>
+      <article class="ed-card">
+        <p class="tag">Guardar y compartir</p>
+        <h3>NAS</h3>
+        <p>Para tener a salvo las fotos y los archivos de toda la casa, sin nada más que mantener.</p>
+        <ul><li>Copia automática de fotos del móvil</li><li>Carpetas compartidas y sincronización</li><li>Copias cifradas y salud de los discos</li><li>Tu nube con Nextcloud</li></ul>
+        <div class="btns"><a class="btn btn-secondary" href="nas.html">Conocer NAS</a></div>
+      </article>
+      <article class="ed-card">
+        <p class="tag">Gratis</p>
+        <h3>Desktop</h3>
+        <p>Un escritorio de estilo macOS para conservar discos, cintas, música, móviles y software antiguo.</p>
+        <ul><li>Barra de menús, dock y tema claro</li><li>Digitalizar CD, DVD y cintas</li><li>Móviles, emulación y software antiguo</li><li>Descarga e instalación libres</li></ul>
+        <div class="btns"><a class="btn btn-secondary" href="desktop.html">Conocer Desktop</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="ink" id="garantia">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker" style="color:#b9d2a3">HomeLab Temple</p>
+      <h2>Cada equipo, revisado uno a uno</h2>
+      <p class="sub">Los equipos vienen de empresas y centros educativos que renuevan los suyos.
+        Antes de llegar a tu casa pasan por cuatro pasos.</p>
+    </div>
+    <ol class="process">
+      <li><b>Selección</b><span>Equipos usados de empresas y colegios.</span></li>
+      <li><b>Revisión</b><span>Comprobación del hardware y de los discos.</span></li>
+      <li><b>Borrado seguro</b><span>Los discos se borran por completo: no queda ningún dato del dueño anterior.</span></li>
+      <li><b>Instalación</b><span>HomeTempleOS instalado y probado antes del envío.</span></li>
+    </ol>
+    <div class="stats">
+      <div><b>3 años</b><span>de garantía</span></div>
+      <div><b>14 días</b><span>para devolverlo, sin dar explicaciones</span></div>
+      <div><b>Discos borrados</b><span>tus datos son solo tuyos</span></div>
+      <div><b>A domicilio</b><span>o configurado en persona si la distancia lo permite</span></div>
+    </div>
+    <p class="fine">Las condiciones exactas son las de tu factura y la legislación vigente. <a href="wiki/Garantia-y-soporte.html">Garantía y soporte</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="grid2">
+      <div>
+        <p class="kicker">Documentación</p>
+        <h2>Todo explicado, también sin internet</h2>
+        <p class="sub">Cada equipo trae una guía impresa y una wiki completa dentro del propio servidor.
+          Aquí tienes las mismas guías, siempre al día.</p>
+        <div class="btns" style="margin-top:28px">
+          <a class="btn btn-primary" href="guias.html">Ver las guías</a>
+          <!--booklet--><a class="btn btn-secondary" href="booklet/HomeTempleOS-guia.pdf">Guía de uso en PDF</a><!--/booklet-->
+        </div>
+      </div>
+      <div class="apps-list">
+        <a class="mini" href="wiki/Primeros-pasos.html"><span class="ic" style="--c:#4e6a3b">1</span><div><b>Primeros pasos</b><span>Acabas de recibir tu equipo: qué conectar y qué hacer primero.</span></div></a>
+        <a class="mini" href="wiki/Asistente.html"><span class="ic" style="--c:#3b4f6b">A</span><div><b>El asistente</b><span>Cada pantalla del asistente, explicada.</span></div></a>
+        <a class="mini" href="jellyfin/"><span class="ic" style="--c:#6b5b3b">J</span><div><b>Guía de Jellyfin</b><span>Bibliotecas, usuarios y apps para la tele y el móvil.</span></div></a>
+        <a class="mini" href="wiki/Problemas-frecuentes.html"><span class="ic" style="--c:#6b4a3b">?</span><div><b>Problemas frecuentes</b><span>Las dudas más habituales, resueltas.</span></div></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt tight">
+  <div class="wrap">
+    <div class="ribbon">
+      <div><b id="ribbonTitle">HomeTempleOS 1.0.0</b><p id="ribbonText">La versión actual de las tres ediciones.</p></div>
+      <div class="btns"><a class="btn btn-secondary" href="descargas.html#versiones">Seguimiento de versiones</a><a class="btn btn-primary" href="descargas.html">Descargar</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap mid">
+    <img class="logo" src="logo.png" alt="" width="72" height="72">
+    <h2>Deja de alquilar lo que ves.</h2>
+    <p class="muted">Tus series, tus datos, tu servidor.</p>
+    <div class="btns">
+      <a class="btn btn-primary" href="server.html">Conocer HomeTempleOS Server</a>
+      <a class="btn btn-secondary" href="descargas.html">Descargar</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="about"><img class="wm" src="wordmark.png" alt="HomeTempleOS" height="20">
+        <p>El sistema de los servidores reacondicionados de HomeLab Temple. Tus series, tus datos, tu servidor.</p></div>
+      <div><h4>Ediciones</h4><ul><li><a href="server.html">Server</a></li><li><a href="nas.html">NAS</a></li>
+        <li><a href="desktop.html">Desktop</a></li><li><a href="apps.html">Apps</a></li></ul></div>
+      <div><h4>Recursos</h4><ul><li><a href="guias.html">Guías</a></li><li><a href="wiki/">Wiki</a></li><li><a href="booklet/HomeTempleOS-guia.pdf">Guía de uso (PDF)</a></li>
+        <li><a href="jellyfin/">Guía de Jellyfin</a></li></ul></div>
+      <div><h4>Proyecto</h4><ul><li><a href="descargas.html">Descargas</a></li><li><a href="descargas.html#versiones">Versiones</a></li>
+        <li><a href="https://github.com/SrJea/HomeTempleOS">Código en GitHub</a></li><li><a href="wiki/Garantia-y-soporte.html">Garantía y soporte</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 HomeLab Temple · HomeTempleOS es software libre basado en Debian</span>
+      <a href="wiki/Legal.html">Aviso legal</a></div>
+  </div>
+</footer>
+</body>
+</html>

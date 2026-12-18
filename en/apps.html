@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apps · HomeTempleOS</title>
+<meta name="description" content="What each HomeTempleOS app does, which edition it is in and how to open it.">
+<meta name="theme-color" content="#22311a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Apps · HomeTempleOS">
+<meta property="og:description" content="What each HomeTempleOS app does, which edition it is in and how to open it.">
+<meta property="og:image" content="../img/og.jpg">
+<link rel="alternate" hreflang="es" href="../apps.html"><link rel="alternate" hreflang="en" href="apps.html">
+<link rel="icon" href="../logo.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<script src="../site.js" defer></script>
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+<nav class="top" aria-label="Main">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="../logo.png" alt="" width="30" height="30">HomeTempleOS</a>
+    <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </button>
+    <div class="menu" id="menu"><a href="server.html">Server</a><a href="nas.html">NAS</a><a href="desktop.html">Desktop</a><a href="apps.html" aria-current="page">Apps</a><a href="guias.html">Guides</a><a class="lang" href="../apps.html" hreflang="es" lang="es" title="Leer esta web en español">ES</a><a class="cta-nav" href="descargas.html">Downloads</a></div>
+  </div>
+</nav>
+<main id="main">
+<header class="hero hero-plain">
+  <div class="wrap">
+    <p class="kicker" style="color:#b9d2a3">Apps</p>
+    <h1>The HomeTempleOS apps</h1>
+    <p class="lead">What each one does, which edition it is in and how to open it. All of them are well-known free programs;
+      HomeTempleOS installs them, configures them and connects them to each other.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <nav class="app-index" aria-label="Apps"><a href="#jellyfin">Jellyfin</a><a href="#jellyseerr">Jellyseerr</a><a href="#sonarr">Sonarr</a><a href="#radarr">Radarr</a><a href="#lidarr">Lidarr</a><a href="#bazarr">Bazarr</a><a href="#prowlarr">Prowlarr</a><a href="#qbittorrent">qBittorrent</a><a href="#flaresolverr">FlareSolverr</a><a href="#tracker-studio">Tracker Studio</a><a href="#dispatcharr">Dispatcharr</a><a href="#meowtv">meowtv</a><a href="#immich">Immich</a><a href="#filebrowser">File Browser</a><a href="#syncthing">Syncthing</a><a href="#samba">Shared folders</a><a href="#duplicati">Duplicati</a><a href="#scrutiny">Scrutiny</a><a href="#nextcloud">Nextcloud</a><a href="#homeassistant">Home Assistant</a><a href="#open-webui">IA local</a><a href="#setup">Setup page</a><a href="#telegram">Telegram bot</a></nav>
+<div class="cat"><h2>Shows, films and music</h2><p>Your own streaming service and everything that feeds it: requests, downloads, subtitles and tidying.</p><div class="apps-list two"><article class="app" id="jellyfin"><span class="ic" style="--c:#4e6a3b">J</span>
+              <div><h3>Jellyfin</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 8096</span></div>
+              <p>Free media server. It organises your films, shows and music with covers, synopses and subtitles, and plays them on any screen at home.</p><ul><li>Apps for TVs, phones, computers and the browser</li><li>Users with their own profile and parental controls</li><li>Jellyfin guide included (in Spanish)</li></ul><div class="links"><a href="wiki/Servidor-media.html">Guide →</a><a href="https://jellyfin.org" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="jellyseerr"><span class="ic" style="--c:#4e6a3b">J</span>
+              <div><h3>Jellyseerr</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 5055</span></div>
+              <p>A storefront for requesting content: search a title, request it, and Sonarr or Radarr fetch it into Jellyfin.</p><ul><li>Search with covers and trends</li><li>Requests per user, with approval if you want it</li><li>Connected to Jellyfin, Sonarr and Radarr</li></ul><div class="links"><a href="wiki/Servidor-media.html">Guide →</a><a href="https://github.com/fallenbagel/jellyseerr" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="sonarr"><span class="ic" style="--c:#4e6a3b">S</span>
+              <div><h3>Sonarr</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 8989</span></div>
+              <p>Follows your shows: when a new episode comes out it finds it, downloads it and files it with the right name and season.</p><ul><li>Release calendar</li><li>Preferred quality and language</li><li>Automatic renaming and tidying</li></ul><div class="links"><a href="wiki/Servidor-media.html">Guide →</a><a href="https://sonarr.tv" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="radarr"><span class="ic" style="--c:#4e6a3b">R</span>
+              <div><h3>Radarr</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 7878</span></div>
+              <p>Keeps your film list: finds them, downloads them when they are available and files them in your library.</p><ul><li>Wish list and automatic search</li><li>Upgrades the quality when a better version appears</li><li>Tidy folders and names</li></ul><div class="links"><a href="wiki/Servidor-media.html">Guide →</a><a href="https://radarr.video" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="lidarr"><span class="ic" style="--c:#6b5b3b">L</span>
+              <div><h3>Lidarr</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 8686</span></div>
+              <p>Does for music what Sonarr does for shows: follows your artists and completes their albums, with tags and covers.</p><ul><li>Follows artists and new albums</li><li>Tags based on MusicBrainz</li><li>A library ready for Jellyfin</li></ul><div class="links"><a href="wiki/Servidor-media.html">Guide →</a><a href="https://lidarr.audio" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="bazarr"><span class="ic" style="--c:#4e6a3b">B</span>
+              <div><h3>Bazarr</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 6767</span></div>
+              <p>Finds and downloads subtitles in the languages you choose for everything Sonarr and Radarr bring in.</p><ul><li>Subtitles in Spanish, English and more</li><li>Synchronised with Sonarr and Radarr</li><li>Improves subtitles over time</li></ul><div class="links"><a href="wiki/Servidor-media.html">Guide →</a><a href="https://www.bazarr.media" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="prowlarr"><span class="ic" style="--c:#4e6a3b">P</span>
+              <div><h3>Prowlarr</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 9696</span></div>
+              <p>Manages the indexers (the sites where content is searched) and shares them with Sonarr, Radarr and Lidarr.</p><ul><li>One place to add search sources</li><li>Automatic sync with the other apps</li><li>Statistics and tests</li></ul><div class="links"><a href="wiki/Servidor-media.html">Guide →</a><a href="https://prowlarr.com" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="qbittorrent"><span class="ic" style="--c:#4e6a3b">q</span>
+              <div><h3>qBittorrent</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 8080</span></div>
+              <p>Download client with a web interface. Sonarr, Radarr and Lidarr send it whatever needs downloading.</p><ul><li>Full web interface</li><li>Categories per app</li><li>Speed limits and schedules</li></ul><div class="links"><a href="wiki/Servidor-media.html">Guide →</a><a href="https://www.qbittorrent.org" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="flaresolverr"><span class="ic" style="--c:#4e6a3b">F</span>
+              <div><h3>FlareSolverr</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 8191</span></div>
+              <p>Works in the background so Prowlarr can query sources protected by Cloudflare. You never need to open it.</p><ul><li>Works on its own</li><li>Registered by Auto-connect</li></ul><div class="links"><a href="wiki/Servidor-media.html">Guide →</a><a href="https://github.com/FlareSolverr/FlareSolverr" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="tracker-studio"><span class="ic" style="--c:#6b5b3b">T</span>
+              <div><h3>Tracker Studio</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 4747</span></div>
+              <p>Local catalogue of music not officially released: records, audio, lyrics transcribed with Whisper and a library ready for Jellyfin.</p><ul><li>Records with cover and details</li><li>Automatic lyrics with Whisper</li><li>Exports to a Jellyfin library</li></ul><div class="links"><a href="wiki/Tracker-Studio.html">Guide →</a></div></div></article></div></div>
+<div class="cat"><h2>Television</h2><p>Live channels with a programme guide, inside Jellyfin.</p><div class="apps-list two"><article class="app" id="dispatcharr"><span class="ic" style="--c:#3b5b6b">D</span>
+              <div><h3>Dispatcharr</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 9191</span></div>
+              <p>Manages channel lists (M3U) and programme guides (EPG) and hands them to Jellyfin as live TV.</p><ul><li>Ready-made lists of free-to-air channels</li><li>Programme guide</li><li>A tuner for Jellyfin</li></ul><div class="links"><a href="wiki/IPTV.html">Guide →</a><a href="https://github.com/Dispatcharr/Dispatcharr" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="meowtv"><span class="ic" style="--c:#3b5b6b">m</span>
+              <div><h3>meowtv</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 8095</span></div>
+              <p>Turns the live cameras of the cat feeders on meow.camera into TV channels, through Dispatcharr.</p><ul><li>Channels with names and guide</li><li>Switched off by default: turn it on if you want it</li></ul><div class="links"><a href="wiki/IPTV.html">Guide →</a></div></div></article></div></div>
+<div class="cat"><h2>Photos, files and backups</h2><p>What you need to store and share the files at home.</p><div class="apps-list two"><article class="app" id="immich"><span class="ic" style="--c:#6b3b52">I</span>
+              <div><h3>Immich</h3><div class="meta"><span class="chip ed">Server</span><span class="chip ed">NAS</span><span class="chip">port 2283</span></div>
+              <p>The private alternative to cloud photo albums: the phone app copies your photos and videos to the server and organises them.</p><ul><li>Automatic backup from Android and iPhone</li><li>Search and face recognition</li><li>Shared albums</li></ul><div class="links"><a href="wiki/Servidor-nas.html">Guide →</a><a href="https://immich.app" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="filebrowser"><span class="ic" style="--c:#5b6b3b">F</span>
+              <div><h3>File Browser</h3><div class="meta"><span class="chip ed">Server</span><span class="chip ed">NAS</span><span class="chip">port 8085</span></div>
+              <p>Web explorer for the data disks: upload, download, move and share files with a link.</p><ul><li>Upload and download from any browser</li><li>Links to share</li><li>Preview of images and video</li></ul><div class="links"><a href="wiki/Servidor-nas.html">Guide →</a><a href="https://filebrowser.org" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="syncthing"><span class="ic" style="--c:#5b6b3b">S</span>
+              <div><h3>Syncthing</h3><div class="meta"><span class="chip ed">Server</span><span class="chip ed">NAS</span><span class="chip">port 8384</span></div>
+              <p>Keeps folders identical on the server, the computer and the phone, directly between them and without going through the cloud.</p><ul><li>No third-party servers</li><li>End-to-end encryption</li><li>Apps for Windows, macOS, Linux and Android</li></ul><div class="links"><a href="wiki/Servidor-nas.html">Guide →</a><a href="https://syncthing.net" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="samba"><span class="ic" style="--c:#5b6b3b">S</span>
+              <div><h3>Shared folders</h3><div class="meta"><span class="chip ed">Server</span><span class="chip ed">NAS</span></div>
+              <p>Shares the server&#x27;s folders on the home network with Samba: they show up as one more drive on your devices.</p><ul><li>Its own user and password</li><li>Choose which folders to share</li><li>Set up in Connect → Samba</li></ul><div class="links"><a href="wiki/Servidor-nas.html">Guide →</a><a href="https://www.samba.org" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="duplicati"><span class="ic" style="--c:#6b4a3b">D</span>
+              <div><h3>Duplicati</h3><div class="meta"><span class="chip ed">Server</span><span class="chip ed">NAS</span><span class="chip">port 8200</span></div>
+              <p>Scheduled, encrypted backups to an external disk or a cloud service.</p><ul><li>Encrypted before leaving the server</li><li>Scheduled, incremental backups</li><li>Restore from the browser</li></ul><div class="links"><a href="wiki/Servidor-nas.html">Guide →</a><a href="https://duplicati.com" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="scrutiny"><span class="ic" style="--c:#6b4a3b">S</span>
+              <div><h3>Scrutiny</h3><div class="meta"><span class="chip ed">Server</span><span class="chip ed">NAS</span><span class="chip">port 8086</span></div>
+              <p>Watches the SMART status of the disks and warns you before one fails, so you have time to replace it.</p><ul><li>Dashboard with the state of every disk</li><li>History of temperature and errors</li><li>Early warnings</li></ul><div class="links"><a href="wiki/Servidor-nas.html">Guide →</a><a href="https://github.com/AnalogJ/scrutiny" rel="noopener">Official site ↗</a></div></div></article></div></div>
+<div class="cat"><h2>Home</h2><p>Your cloud, home automation and an AI assistant that never leaves the house. They come switched off; turn them on with a toggle.</p><div class="apps-list two"><article class="app" id="nextcloud"><span class="ic" style="--c:#3b4f6b">N</span>
+              <div><h3>Nextcloud</h3><div class="meta"><span class="chip ed">Server</span><span class="chip ed">NAS</span><span class="chip">port 8090</span></div>
+              <p>Your own cloud at home: files, calendar and contacts synchronised with the phone and the computer.</p><ul><li>Phone and desktop apps</li><li>Standard calendar and contacts</li><li>Sharing with links</li></ul><div class="links"><a href="wiki/Hogar.html">Guide →</a><a href="https://nextcloud.com" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="homeassistant"><span class="ic" style="--c:#c28a2f">H</span>
+              <div><h3>Home Assistant</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 8123</span></div>
+              <p>Control lights, plugs, sensors and devices from many brands in a single dashboard, with automations that run locally.</p><ul><li>Integrations with many brands</li><li>Automations and scenes</li><li>Phone app</li></ul><div class="links"><a href="wiki/Hogar.html">Guide →</a><a href="https://www.home-assistant.io" rel="noopener">Official site ↗</a></div></div></article><article class="app" id="open-webui"><span class="ic" style="--c:#3b6b5e">IA</span>
+              <div><h3>IA local</h3><div class="meta"><span class="chip ed">Server</span><span class="chip">port 3000</span></div>
+              <p>Ollama runs the language models on your server and Open WebUI is the chat page. What you type never leaves your home.</p><ul><li>Open models you choose and download</li><li>Conversations stored on your server</li><li>Recommended: 16 GB of memory</li></ul><div class="links"><a href="wiki/Hogar.html">Guide →</a><a href="https://openwebui.com" rel="noopener">Official site ↗</a></div></div></article></div></div>
+<div class="cat"><h2>Management</h2><p>Included in every server.</p><div class="apps-list two"><article class="app" id="setup"><span class="ic" style="--c:#22311a">H</span>
+              <div><h3>Setup page</h3><div class="meta"><span class="chip ed">Server</span><span class="chip ed">NAS</span><span class="chip">port 8731</span></div>
+              <p>HomeTempleOS&#x27;s control centre: switch on and update apps, connect services and tune the system. It includes the assistant and the wiki.</p><ul><li>A toggle and an Open button for every app</li><li>Auto-connect, Samba and IPTV</li><li>Wiki and Jellyfin guide with no internet</li></ul><div class="links"><a href="wiki/Servidor-configuracion.html">Guide →</a></div></div></article><article class="app" id="telegram"><span class="ic" style="--c:#3b5b6b">T</span>
+              <div><h3>Telegram bot</h3><div class="meta"><span class="chip ed">Server</span><span class="chip ed">NAS</span></div>
+              <p>A private bot to check the status, restart apps or request films, and to get alerts about downloads and deployments.</p><ul><li>Only answers the chats you link</li><li>Alerts from Sonarr, Radarr and Lidarr</li><li>Search and requests through Jellyseerr</li></ul><div class="links"><a href="wiki/Telegram.html">Guide →</a></div></div></article></div></div>
+    <p class="fine">Every app opens from the setup page (<code>http://&lt;ip&gt;:8731</code>, <em>Open</em> button)
+      or directly with the server's address and its port. Ports can be changed in <em>Settings</em>.</p>
+  </div>
+</section>
+
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="about"><img class="wm" src="../wordmark.png" alt="HomeTempleOS" height="20">
+        <p>The system of HomeLab Temple's refurbished servers. Your shows, your data, your server.</p></div>
+      <div><h4>Editions</h4><ul><li><a href="server.html">Server</a></li><li><a href="nas.html">NAS</a></li>
+        <li><a href="desktop.html">Desktop</a></li><li><a href="apps.html">Apps</a></li></ul></div>
+      <div><h4>Resources</h4><ul><li><a href="guias.html">Guides</a></li><li><a href="wiki/">Wiki</a></li><li><a href="../booklet/HomeTempleOS-guia.pdf">User guide (PDF, Spanish)</a></li>
+        <li><a href="../jellyfin/">Jellyfin guide (Spanish)</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="descargas.html">Downloads</a></li><li><a href="descargas.html#versiones">Versions</a></li>
+        <li><a href="https://github.com/SrJea/HomeTempleOS">Code on GitHub</a></li><li><a href="wiki/Garantia-y-soporte.html">Warranty and support</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 HomeLab Temple · HomeTempleOS is free software based on Debian</span>
+      <a href="wiki/Legal.html">Legal notice</a></div>
+  </div>
+</footer>
+</body>
+</html>

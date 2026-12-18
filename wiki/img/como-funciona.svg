@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Inter, 'Noto Sans', sans-serif">
+  <title>Cómo encaja un servidor HomeTempleOS en casa</title>
+  <rect width="1200" height="560" rx="18" fill="#f4f1e9"/>
+  <g font-size="15" fill="#1f2a1c">
+    <!-- devices -->
+    <g>
+      <rect x="40" y="70" width="230" height="420" rx="16" fill="#fff" stroke="#e1ddd1"/>
+      <text x="155" y="105" text-anchor="middle" font-weight="700" font-size="13" letter-spacing="2" fill="#4e6a3b">TUS DISPOSITIVOS</text>
+      <g font-weight="600">
+        <rect x="70" y="130" width="170" height="56" rx="10" fill="#ebe7dc"/><text x="155" y="164" text-anchor="middle">Smart TV</text>
+        <rect x="70" y="200" width="170" height="56" rx="10" fill="#ebe7dc"/><text x="155" y="234" text-anchor="middle">Móvil y tablet</text>
+        <rect x="70" y="270" width="170" height="56" rx="10" fill="#ebe7dc"/><text x="155" y="304" text-anchor="middle">Ordenador</text>
+        <rect x="70" y="340" width="170" height="56" rx="10" fill="#ebe7dc"/><text x="155" y="374" text-anchor="middle">Luces y enchufes</text>
+      </g>
+      <text x="155" y="440" text-anchor="middle" font-size="13" fill="#5f6a58">por la red de casa</text>
+      <text x="155" y="458" text-anchor="middle" font-size="13" fill="#5f6a58">(wifi o cable)</text>
+    </g>
+    <path d="M280 280 L380 280" stroke="#4e6a3b" stroke-width="4" marker-end="url(#a)"/>
+    <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#4e6a3b"/></marker></defs>
+    <!-- server -->
+    <g>
+      <rect x="390" y="40" width="520" height="480" rx="18" fill="#4e6a3b"/>
+      <text x="650" y="80" text-anchor="middle" font-weight="700" font-size="20" fill="#fff">Servidor HomeTempleOS</text>
+      <text x="650" y="104" text-anchor="middle" font-size="14" fill="#dfe8d6">una página para manejarlo todo: http://IP:8731</text>
+      <g font-weight="600">
+        <rect x="420" y="130" width="225" height="70" rx="12" fill="#fff"/><text x="532" y="160" text-anchor="middle">Jellyfin</text><text x="532" y="182" text-anchor="middle" font-size="13" font-weight="400" fill="#5f6a58">series, pelis, música, TV</text>
+        <rect x="655" y="130" width="225" height="70" rx="12" fill="#fff"/><text x="767" y="160" text-anchor="middle">Immich</text><text x="767" y="182" text-anchor="middle" font-size="13" font-weight="400" fill="#5f6a58">fotos del móvil</text>
+        <rect x="420" y="215" width="225" height="70" rx="12" fill="#fff"/><text x="532" y="245" text-anchor="middle">Nextcloud</text><text x="532" y="267" text-anchor="middle" font-size="13" font-weight="400" fill="#5f6a58">tu nube</text>
+        <rect x="655" y="215" width="225" height="70" rx="12" fill="#fff"/><text x="767" y="245" text-anchor="middle">Home Assistant</text><text x="767" y="267" text-anchor="middle" font-size="13" font-weight="400" fill="#5f6a58">domótica</text>
+        <rect x="420" y="300" width="225" height="70" rx="12" fill="#fff"/><text x="532" y="330" text-anchor="middle">IA local</text><text x="532" y="352" text-anchor="middle" font-size="13" font-weight="400" fill="#5f6a58">chat privado</text>
+        <rect x="655" y="300" width="225" height="70" rx="12" fill="#fff"/><text x="767" y="330" text-anchor="middle">Copias y discos</text><text x="767" y="352" text-anchor="middle" font-size="13" font-weight="400" fill="#5f6a58">Duplicati, Scrutiny</text>
+      </g>
+      <rect x="420" y="395" width="460" height="100" rx="12" fill="#22311a"/>
+      <text x="650" y="432" text-anchor="middle" font-weight="700" fill="#fff">Tus discos: carpeta /DATA</text>
+      <text x="650" y="458" text-anchor="middle" font-size="13" fill="#c9d6bd">Media · Photos · Documents · Backups · AppData</text>
+      <text x="650" y="478" text-anchor="middle" font-size="13" fill="#c9d6bd">nada sale de casa si tú no quieres</text>
+    </g>
+    <path d="M920 280 L1010 280" stroke="#c28a2f" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#b)"/>
+    <defs><marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#c28a2f"/></marker></defs>
+    <rect x="1020" y="215" width="150" height="130" rx="14" fill="#fff" stroke="#e1ddd1"/>
+    <text x="1095" y="262" text-anchor="middle" font-weight="700">Internet</text>
+    <text x="1095" y="286" text-anchor="middle" font-size="13" fill="#5f6a58">solo para</text>
+    <text x="1095" y="304" text-anchor="middle" font-size="13" fill="#5f6a58">descargar y</text>
+    <text x="1095" y="322" text-anchor="middle" font-size="13" fill="#5f6a58">actualizar</text>
+  </g>
+</svg>

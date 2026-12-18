@@ -1,0 +1,33 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap");
+/* HomeTempleOS brand for the web wiki (MkDocs Material) */
+:root, [data-md-color-scheme="default"] {
+  --md-primary-fg-color: #22311a;
+  --md-primary-fg-color--light: #4e6a3b;
+  --md-primary-fg-color--dark: #172211;
+  --md-primary-bg-color: #ffffff;
+  --md-accent-fg-color: #c28a2f;
+  --md-default-bg-color: #fbfaf6;
+  --md-typeset-a-color: #3f5a2e;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #172211;
+  --md-accent-fg-color: #d9a64a;
+  --md-default-bg-color: #141a12;
+  --md-typeset-a-color: #a9c98f;
+  --md-hue: 100;
+}
+.md-header, .md-tabs { background-color: var(--md-primary-fg-color); }
+.md-typeset h1, .md-typeset h2, .md-typeset h3, .md-header__topic {
+  font-family: "Montserrat", "Inter", system-ui, sans-serif; font-weight: 600; letter-spacing: .005em;
+}
+.md-typeset h1 { color: inherit; }
+.md-typeset blockquote {
+  border-left: .25rem solid var(--md-accent-fg-color); color: inherit;
+  background: color-mix(in srgb, var(--md-accent-fg-color) 8%, transparent);
+  border-radius: 0 .5rem .5rem 0; padding: .4rem 1rem;
+}
+.md-typeset img { border-radius: .7rem; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.md-typeset table:not([class]) { font-size: .75rem; }
+.md-logo img { border-radius: 6px; }
+
+.md-typeset img[src$="wordmark.png"] { border: 0; border-radius: 0; max-width: 520px; }

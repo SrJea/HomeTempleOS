@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es" data-root="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HomeTempleOS Desktop</title>
+<meta name="description" content="Escritorio gratuito de estilo macOS para digitalizar y conservar discos, cintas, música y software.">
+<meta name="theme-color" content="#22311a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HomeTempleOS Desktop">
+<meta property="og:description" content="Escritorio gratuito de estilo macOS para digitalizar y conservar discos, cintas, música y software.">
+<meta property="og:image" content="img/og.jpg">
+<link rel="alternate" hreflang="en" href="en/desktop.html"><link rel="alternate" hreflang="es" href="desktop.html">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="sr" href="#main">Saltar al contenido</a>
+<nav class="top" aria-label="Principal">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="logo.png" alt="" width="30" height="30">HomeTempleOS</a>
+    <button class="burger" type="button" aria-label="Menú" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </button>
+    <div class="menu" id="menu"><a href="server.html">Server</a><a href="nas.html">NAS</a><a href="desktop.html" aria-current="page">Desktop</a><a href="apps.html">Apps</a><a href="guias.html">Guías</a><a class="lang" href="en/desktop.html" hreflang="en" lang="en" title="Read this site in English">EN</a><a class="cta-nav" href="descargas.html">Descargas</a></div>
+  </div>
+</nav>
+<main id="main">
+<header class="hero hero-ed">
+  <div class="wrap grid2 wide-right">
+    <div>
+      <p class="kicker">Edición Desktop · gratis</p>
+      <h1>Un escritorio para conservar lo que importa.</h1>
+      <p class="lead">Un entorno de estilo macOS con las herramientas para digitalizar discos y cintas,
+        ordenar tu música, rescatar móviles y abrir software antiguo. Gratis, para descargar e instalar.</p>
+      <div class="btns">
+        <a class="btn btn-light" href="descargas.html#desktop">Descargar Desktop</a>
+        <a class="btn btn-ghost" href="#herramientas">Ver herramientas</a>
+      </div>
+      <p class="facts-inline"><span>Versión <b data-ver="desktop">1.0.0</b></span><span>Desde <b>4 GB</b> de memoria</span><span><b>Prueba</b> sin instalar</span></p>
+    </div>
+    <figure class="window">
+      <div class="bar"><i></i><i></i><i></i><span>Esquema del escritorio</span></div>
+      <img src="img/escritorio.png" width="1200" height="700" alt="Esquema del escritorio de HomeTempleOS: barra de menús arriba, ventanas con botones a la izquierda y dock abajo">
+    </figure>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">El escritorio</p>
+      <h2>Si has usado un Mac, ya sabes usarlo</h2>
+      <p class="sub">Por debajo es XFCE sobre Debian 13, un escritorio ligero que va bien en equipos de varios años.</p>
+    </div>
+    <div class="grid4">
+      <div class="card"><h3>Barra de menús</h3><p>Arriba: el menú con todas las apps y ajustes, red, sonido, batería y reloj.</p></div>
+      <div class="card"><h3>Dock</h3><p>Abajo: archivos, navegador, terminal, tu app principal, la wiki y los ajustes.</p></div>
+      <div class="card"><h3>Ventanas</h3><p>Cerrar, minimizar y maximizar a la izquierda. Arrastra al borde para media pantalla.</p></div>
+      <div class="card"><h3>Apariencia</h3><p>Tema WhiteSur con iconos verdes y la letra Inter. Todo se puede cambiar.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="herramientas">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Herramientas</p>
+      <h2>Todo para digitalizar y preservar</h2>
+      <p class="sub">La primera vez que inicias sesión, eliges para qué usas el equipo: HomeTempleOS pone tu app principal en el dock
+        y te ofrece los programas extra de esos usos.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Tarea</th><th>Herramientas</th></tr></thead>
+        <tbody>
+          <tr><td>CD de audio exacto</td><td>whipper, cyanrip (con AccurateRip)</td></tr>
+          <tr><td>DVD y Blu-ray</td><td>MakeMKV (opcional), dvdbackup, HandBrake</td></tr>
+          <tr><td>Discos dañados</td><td>ddrescue, ddrescueview, dvdisaster</td></tr>
+          <tr><td>Cintas VHS, Hi8 y DV</td><td>OBS, vrecord, dvgrab, dvrescue</td></tr>
+          <tr><td>Control de calidad</td><td>QCTools, MediaConch, Sonic Visualiser, Spek</td></tr>
+          <tr><td>Música</td><td>Picard (MusicBrainz), beets, puddletag, Tracker Studio</td></tr>
+          <tr><td>Libros y documentos</td><td>Calibre, OCRmyPDF, gscan2pdf, PDF Arranger</td></tr>
+          <tr><td>Webs y vídeos</td><td>yt-dlp, wget (WARC), HTTrack</td></tr>
+          <tr><td>iPhone, iPad e iPod</td><td>copia y datos del dispositivo, Legacy iOS Kit, emulador SkankPhone</td></tr>
+          <tr><td>Android</td><td>adb, extracción de APK, scrcpy, Android Toolkit</td></tr>
+          <tr><td>Análisis forense consentido</td><td>MVT</td></tr>
+          <tr><td>Máquinas virtuales</td><td>virt-manager con QEMU/KVM</td></tr>
+          <tr><td>Software antiguo</td><td>innoextract, unshield, unar, conversores de imágenes de CD, Greaseweazle, FluxEngine</td></tr>
+          <tr><td>Integridad</td><td>hashdeep, bagit, GtkHash</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:28px"><a href="wiki/Escritorio-archivist.html">Escritorio: medios →</a> &nbsp;·&nbsp;
+      <a href="wiki/Escritorio-device.html">Escritorio: móviles y software →</a> &nbsp;·&nbsp;
+      <a href="wiki/Flujos-de-preservacion.html">Flujos de preservación →</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap grid2">
+    <div>
+      <p class="kicker">Instalación</p>
+      <h2>Pruébalo antes de instalar</h2>
+      <p class="sub">Arranca desde el USB y úsalo sin tocar el disco. Cuando te decidas, el instalador
+        te guía en pocos pasos, con la opción de borrar el disco ya marcada.</p>
+      <ol class="steps" style="margin-top:32px;grid-template-columns:1fr">
+        <li class="step"><h3>Graba el USB</h3><p>Con Ventoy, balenaEtcher o Rufus, a partir de la ISO de Desktop.</p></li>
+        <li class="step"><h3>Arranca y prueba</h3><p>Elige el USB al encender. Aparece una bienvenida: <em>Seguir probando</em> o <em>Instalar HomeTempleOS</em>.</p></li>
+        <li class="step"><h3>Instala</h3><p>Idioma, zona horaria, disco y tu usuario. Mientras se instala, te cuenta lo esencial.</p></li>
+      </ol>
+    </div>
+    <figure class="window">
+      <div class="bar"><i></i><i></i><i></i><span>Instalar HomeTempleOS</span></div>
+      <img src="img/instalador-diapositiva.png" width="800" height="440" loading="lazy" alt="Diapositiva del instalador de HomeTempleOS">
+    </figure>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap grid2">
+    <div>
+      <p class="kicker">Requisitos</p>
+      <h2>Para equipos de casa y de oficina</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <tbody>
+          <tr><td>Procesador</td><td>64 bits (amd64)</td></tr>
+          <tr><td>Memoria</td><td>4 GB; 8 GB recomendado</td></tr>
+          <tr><td>Disco</td><td>64 GB</td></tr>
+          <tr><td>Arranque</td><td>BIOS o UEFI; si no arranca con Secure Boot, desactívalo</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="ink cta-band">
+  <div class="wrap mid">
+    <h2>HomeTempleOS Desktop</h2>
+    <p style="color:#b9c7ad">Versión <span data-ver="desktop">1.0.0</span> · gratis</p>
+    <div class="btns">
+      <a class="btn btn-light" href="descargas.html#desktop">Descargar Desktop</a>
+      <a class="btn btn-ghost" href="wiki/Escritorio.html">Guía del escritorio</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="about"><img class="wm" src="wordmark.png" alt="HomeTempleOS" height="20">
+        <p>El sistema de los servidores reacondicionados de HomeLab Temple. Tus series, tus datos, tu servidor.</p></div>
+      <div><h4>Ediciones</h4><ul><li><a href="server.html">Server</a></li><li><a href="nas.html">NAS</a></li>
+        <li><a href="desktop.html">Desktop</a></li><li><a href="apps.html">Apps</a></li></ul></div>
+      <div><h4>Recursos</h4><ul><li><a href="guias.html">Guías</a></li><li><a href="wiki/">Wiki</a></li><li><a href="booklet/HomeTempleOS-guia.pdf">Guía de uso (PDF)</a></li>
+        <li><a href="jellyfin/">Guía de Jellyfin</a></li></ul></div>
+      <div><h4>Proyecto</h4><ul><li><a href="descargas.html">Descargas</a></li><li><a href="descargas.html#versiones">Versiones</a></li>
+        <li><a href="https://github.com/SrJea/HomeTempleOS">Código en GitHub</a></li><li><a href="wiki/Garantia-y-soporte.html">Garantía y soporte</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 HomeLab Temple · HomeTempleOS es software libre basado en Debian</span>
+      <a href="wiki/Legal.html">Aviso legal</a></div>
+  </div>
+</footer>
+</body>
+</html>

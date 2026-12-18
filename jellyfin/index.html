@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<script>try{if(!localStorage.getItem("wikiTheme")&&matchMedia("(prefers-color-scheme: dark)").matches)localStorage.setItem("wikiTheme","dark")}catch(e){}</script>
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=780ca173-e636-4633-9f1b-9faeb2f7bccf
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jellyfin Wiki</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" href="icon.png">
+<script>
+// Apply saved theme before render to avoid flash
+(function(){
+  var t = localStorage.getItem('wikiTheme') || 'light';
+  if (t === 'dark') document.documentElement.setAttribute('data-theme','dark');
+})();
+</script>
+<link rel="stylesheet" href="hometempleos/theme.css">
+</head>
+<body>
+
+<div class="mw-page-container">
+
+  <!-- SIDEBAR -->
+  <div id="mw-sidebar">
+    <div class="sidebar-logo" onclick="showPage('intro')">
+      <img src="barco-pirata.png" alt="Jellyfin Wiki" width="22" height="22">
+      <div class="sidebar-logo-text">
+        <span class="sidebar-logo-title">Jellyfin Wiki</span>
+        <span class="sidebar-logo-sub">Documentación en español · v10.11.8</span>
+      </div>
+    </div>
+    <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+      <span class="toggle-icon" id="theme-icon">🌙</span>
+      <span class="toggle-label" id="theme-label">Modo oscuro</span>
+      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+    </button>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Proyecto</div>
+      <a class="sidebar-link" data-page="about">Justificación y objetivos</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Inicio</div>
+      <a class="sidebar-link" data-page="intro">Introducción</a>
+      <a class="sidebar-link" data-page="install">Instalación</a>
+      <a class="sidebar-link sub" data-page="setup-wizard">└ Asistente de configuración</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Organización de medios</div>
+      <a class="sidebar-link" data-page="media-habits">Hábitos de organización</a>
+      <a class="sidebar-link sub" data-page="media-movies">└ Películas</a>
+      <a class="sidebar-link sub" data-page="media-series">└ Series</a>
+      <a class="sidebar-link sub" data-page="media-music">└ Música</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Metadatos</div>
+      <a class="sidebar-link" data-page="scrapers">Scrapers — visión general</a>
+      <a class="sidebar-link sub" data-page="scrapers-video">└ Vídeo (TMDB, TVDB)</a>
+      <a class="sidebar-link sub" data-page="scrapers-audio">└ Audio (MusicBrainz)</a>
+      <a class="sidebar-link sub" data-page="scrapers-tools">└ Herramientas externas</a>
+      <a class="sidebar-link sub" data-page="scrapers-workflow">└ Flujo de trabajo</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Servidor</div>
+      <a class="sidebar-link" data-page="transcode">Transcodificación</a>
+      <a class="sidebar-link" data-page="live-tv">Live TV y DVR</a>
+      <a class="sidebar-link" data-page="users">Usuarios y permisos</a>
+      <a class="sidebar-link" data-page="plugins">Plugins</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Clientes</div>
+      <a class="sidebar-link" data-page="clients">Todos los clientes</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Guías avanzadas</div>
+      <a class="sidebar-link" data-page="sources">Dónde obtener medios</a>
+      <a class="sidebar-link" data-page="music-metadata">Música off-streaming</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Ayuda</div>
+      <a class="sidebar-link" data-page="troubleshoot">Resolución de problemas</a>
+    </div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div id="content">
+
+    <div id="about" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-about"></div>
+    </div>
+
+    <div id="intro" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs">
+          <span class="page-tab active">Artículo</span>
+        </div>
+      </div>
+      <div class="page-body" id="content-intro"></div>
+    </div>
+
+    <div id="install" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-install"></div>
+    </div>
+
+    <div id="setup-wizard" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-setup-wizard"></div>
+    </div>
+
+    <div id="media-habits" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-media-habits"></div>
+    </div>
+
+    <div id="media-movies" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-media-movies"></div>
+    </div>
+
+    <div id="media-series" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-media-series"></div>
+    </div>
+
+    <div id="media-music" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-media-music"></div>
+    </div>
+
+    <div id="scrapers" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-scrapers"></div>
+    </div>
+
+    <div id="scrapers-video" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-scrapers-video"></div>
+    </div>
+
+    <div id="scrapers-audio" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-scrapers-audio"></div>
+    </div>
+
+    <div id="scrapers-tools" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-scrapers-tools"></div>
+    </div>
+
+    <div id="scrapers-workflow" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-scrapers-workflow"></div>
+    </div>
+
+    <div id="transcode" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-transcode"></div>
+    </div>
+
+    <div id="users" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-users"></div>
+    </div>
+
+    <div id="plugins" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-plugins"></div>
+    </div>
+
+    <div id="clients" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-clients"></div>
+    </div>
+
+    <div id="troubleshoot" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-troubleshoot"></div>
+    </div>
+
+    <div id="live-tv" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-live-tv"></div>
+    </div>
+
+    <div id="music-metadata" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-music-metadata"></div>
+    </div>
+
+    <div id="sources" class="wiki-page" style="display:none">
+      <div class="page-header">
+        <div class="page-tabs"><span class="page-tab active">Artículo</span></div>
+      </div>
+      <div class="page-body" id="content-sources"></div>
+    </div>
+
+  </div><!-- #content -->
+</div><!-- .mw-page-container -->
+
+<script>
+function toggleTheme() {
+  var html = document.documentElement;
+  var isDark = html.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    html.removeAttribute('data-theme');
+    localStorage.setItem('wikiTheme', 'light');
+    document.getElementById('theme-icon').textContent = '🌙';
+    document.getElementById('theme-label').textContent = 'Modo oscuro';
+  } else {
+    html.setAttribute('data-theme', 'dark');
+    localStorage.setItem('wikiTheme', 'dark');
+    document.getElementById('theme-icon').textContent = '☀️';
+    document.getElementById('theme-label').textContent = 'Modo claro';
+  }
+}
+// Sync toggle label on load
+(function(){
+  var t = localStorage.getItem('wikiTheme') || 'light';
+  if (t === 'dark') {
+    document.getElementById('theme-icon').textContent = '☀️';
+    document.getElementById('theme-label').textContent = 'Modo claro';
+  }
+})();
+</script>
+<script src="js/nav.js"></script>
+<script src="pages/about.js"></script>
+<script src="pages/intro.js"></script>
+<script src="pages/install.js"></script>
+<script src="pages/setup-wizard.js"></script>
+<script src="pages/media-habits.js"></script>
+<script src="pages/media-movies.js"></script>
+<script src="pages/media-series.js"></script>
+<script src="pages/media-music.js"></script>
+<script src="pages/scrapers.js"></script>
+<script src="pages/scrapers-video.js"></script>
+<script src="pages/scrapers-audio.js"></script>
+<script src="pages/scrapers-tools.js"></script>
+<script src="pages/scrapers-workflow.js"></script>
+<script src="pages/transcode.js"></script>
+<script src="pages/live-tv.js"></script>
+<script src="pages/users.js"></script>
+<script src="pages/plugins.js"></script>
+<script src="pages/clients.js"></script>
+<script src="pages/troubleshoot.js"></script>
+<script src="pages/music-metadata.js"></script>
+<script src="pages/sources.js"></script>
+<script src="pages/chatbot.js"></script>
+<script src="hometempleos/hometempleos.js"></script>
+</body>
+</html>
