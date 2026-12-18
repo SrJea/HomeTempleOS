@@ -329,7 +329,7 @@ def render_tracker(rels, v):
                 f'<a href="{GH}/releases">Ver las publicaciones en GitHub →</a></div></li>')
     out = []
     for i, r in enumerate(rels):
-        hl = HIGHLIGHTS.get(r["tag_name"])
+        hl = HIGHLIGHTS.get(r["tag_name"]) or HIGHLIGHTS.get("v" + rel_version(r))
         notes = ("<h4>Novedades</h4><ul>" + "".join(f"<li>{E(h)}</li>" for h in hl) + "</ul>") if hl else ""
         assets = []
         for ed, meta in EDITIONS.items():

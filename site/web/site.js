@@ -57,7 +57,7 @@
     const tr = $("#tracker");
     if (tr) {
       tr.innerHTML = rels.map((r, i) => {
-        const hl = meta.highlights?.[r.tag_name];
+        const hl = meta.highlights?.[r.tag_name] || meta.highlights?.["v" + relVer(r)];
         const assets = Object.entries(meta.editions).map(([ed, m]) => {
           const { parts, total } = filesOf(r, ed);
           return parts.length ? `<div><b>${esc(m.name)}</b><span>${gb(total)}${parts.length > 1 ? ` · ${parts.length} partes` : ""}</span></div>` : "";
