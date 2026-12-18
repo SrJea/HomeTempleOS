@@ -111,7 +111,7 @@ STACKS = {
 # an edition = which stack is shown first + its defaults. "server" offers every
 # app (a media box, a light helper for a Jellyfin on another machine - set
 # "Jellyfin en otro equipo" - or a home cloud); "nas" only the NAS apps and
-# Nextcloud. Pre-3.0 images say "media" or "companion": both are "server".
+# Nextcloud. Pre-HomeTempleOS (meimeios 2.x) images say "media" or "companion": both are "server".
 EDITIONS = {
     "server": dict(stack="media", name="Server"),
     "nas": dict(stack="nas", name="NAS"),

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### 3.0.0 — meimeios is now HomeTempleOS
+### 1.0.0 — meimeios is now HomeTempleOS
 - **new name and brand**: HomeTempleOS, with the green rack icon and the
   HOMETEMPLE OS wordmark (`branding/src/*.svg`, Montserrat). Boot menu, Plymouth,
   wallpaper, login screen, CasaOS and the setup page use it. The previous
@@ -34,8 +34,9 @@
   **Desktop** (free; archivist + device merged, with a first-login selector that
   sets the dock app and offers Flathub packs). Low-memory tuning now applies at
   boot on machines with 4 GB or less. ISOs `hometempleos-{server,nas,desktop}-<v>`.
-- versions: platform, server, nas and desktop **3.0.0** (major: paths, commands
-  and editions changed).
+- versions: platform, server, nas and desktop **1.0.0**: HomeTempleOS restarts
+  the numbering (meimeios ended at 2.1.0). The first release, published as
+  `v3.0.0`, was renamed to HomeTempleOS 1.0.0 and retagged `v1.0.0`.
 
 - **fix (desktop, device): the Calamares install failed offline** with
   "Package 'grub-pc' has no installation candidate" (then `/etc/default/grub`
@@ -43,6 +44,12 @@
   into the new system; the BIOS and UEFI package sets are now cached in the
   image at build time (hook `0580`) and `meimeios-bootloader-config` installs
   from them, using the network only as a fallback.
+- **website rebuilt** as a product site: home, one page per edition (Server, NAS,
+  Desktop), an app catalogue (what each app does, edition, port, guide, official
+  site), a guides hub and a downloads page with a **release tracker** fed by the
+  GitHub API (baked at build time, refreshed live in the browser; versions follow
+  the published release). Self-hosted WOFF2 fonts, new panel screenshots
+  (`site/web/img`). The `pages` workflow also runs when a release is published.
 - **website** (GitHub Pages): `site/build-site.py` builds a landing page
   (editions, versions, downloads) plus the wiki at `/wiki/` and the Jellyfin guide
   at `/jellyfin/` (web mode: links to the web wiki); the `pages` workflow pushes it

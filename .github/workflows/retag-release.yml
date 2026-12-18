@@ -1,0 +1,56 @@
+# Move a release to another tag (e.g. after renumbering) and refresh its user
+# guide PDF. The old git tag is deleted; the release, its notes and its files stay.
+#
+# Runs on demand ("Run workflow" in the Actions tab) or on a push whose commit
+# message contains [retag-release <from>-><to>], e.g. [retag-release v3.0.0->v1.0.0].
+name: retag-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "current tag of the release"
+        required: true
+      to:
+        description: "new tag"
+        required: true
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  retag:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[retag-release ')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FROM: ${{ github.event.inputs.from }}
+      TO: ${{ github.event.inputs.to }}
+      MSG: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: move the release to the new tag
+        run: |
+          set -euo pipefail
+          if [ -z "${FROM:-}" ]; then
+            spec=$(printf '%s' "$MSG" | grep -o '\[retag-release [^]]*\]' | head -1 | sed 's/^\[retag-release //; s/\]$//')
+            FROM=${spec%%->*}; TO=${spec#*->}
+          fi
+          [ -n "$FROM" ] && [ -n "$TO" ] && [ "$FROM" != "$TO" ] || { echo "nothing to do: '$FROM' -> '$TO'"; exit 1; }
+          repo="$GITHUB_REPOSITORY"
+          id=$(gh api "repos/$repo/releases/tags/$FROM" --jq .id)
+          sha=$(gh api "repos/$repo/git/ref/tags/$FROM" --jq .object.sha)
+          # the new tag points at the same commit as the old one
+          gh api -X POST "repos/$repo/git/refs" -f ref="refs/tags/$TO" -f sha="$sha" >/dev/null
+          gh api -X PATCH "repos/$repo/releases/$id" -f tag_name="$TO" >/dev/null
+          gh api -X DELETE "repos/$repo/git/refs/tags/$FROM"
+          echo "release $id: $FROM -> $TO ($sha)"
+          echo "TAG=$TO" >> "$GITHUB_ENV"
+
+      - name: refresh the user guide
+        run: |
+          [ -f docs/booklet/HomeTempleOS-guia.pdf ] && \
+            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber docs/booklet/HomeTempleOS-guia.pdf
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json tagName,name,assets --jq '.tagName+" · "+.name+" · "+(.assets|length|tostring)+" files"'

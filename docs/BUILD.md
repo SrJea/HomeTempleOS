@@ -15,9 +15,9 @@ desktop ≈ 35–70 min (first run; the apt cache is reused after).
 ## Run
 
 ```bash
-./build.sh server     # -> out/hometempleos-server-3.0.0-amd64.iso
-./build.sh nas        # -> out/hometempleos-nas-3.0.0-amd64.iso
-./build.sh desktop    # -> out/hometempleos-desktop-3.0.0-amd64.iso
+./build.sh server     # -> out/hometempleos-server-1.0.0-amd64.iso
+./build.sh nas        # -> out/hometempleos-nas-1.0.0-amd64.iso
+./build.sh desktop    # -> out/hometempleos-desktop-1.0.0-amd64.iso
 ./build.sh all        # the three
 ```
 
@@ -60,7 +60,7 @@ message contains `[build-iso]`. ISOs over 2 GiB are split into `.partNN` files:
 ## Test the ISO
 
 ```bash
-qemu-system-x86_64 -m 4096 -enable-kvm -cdrom out/hometempleos-server-3.0.0-amd64.iso
+qemu-system-x86_64 -m 4096 -enable-kvm -cdrom out/hometempleos-server-1.0.0-amd64.iso
 # then: CasaOS on http://<vm-ip>/, hometempleos setup on http://<vm-ip>:8731 (password: live)
 # UEFI:
 qemu-system-x86_64 -m 4096 -enable-kvm -bios /usr/share/OVMF/OVMF_CODE.fd \

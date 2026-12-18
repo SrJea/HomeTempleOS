@@ -1,5 +1,5 @@
-# Build the website (landing + wiki (MkDocs Material) + Jellyfin guide +
-# booklet, see site/build-site.py)
+# Build the website (product pages + downloads/release tracker + wiki (MkDocs
+# Material) + Jellyfin guide + booklet, see site/build-site.py)
 # and push it to the gh-pages branch. To publish it, once:
 #   Settings -> Pages -> Build and deployment -> Deploy from a branch -> gh-pages / (root)
 # The site is then at https://<owner>.github.io/<repo>/
@@ -17,6 +17,8 @@ on:
       - "docs/booklet/**"
       - "settings/versions.env"
       - ".github/workflows/pages.yml"
+  release:
+    types: [published, edited, deleted]   # keep downloads and the release tracker current
   workflow_dispatch:
 
 permissions:
@@ -33,11 +35,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: tools
-        run: pip install --quiet mkdocs-material
+        run: pip install --quiet mkdocs-material fonttools brotli
 
       - name: build site
         env:
           NO_MKDOCS_2_WARNING: "1"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # release data for the downloads page
         run: python3 site/build-site.py "$RUNNER_TEMP/site"
 
       - name: push to gh-pages
