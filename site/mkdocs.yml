@@ -44,6 +44,8 @@ theme:
 
 extra_css:
   - stylesheets/extra.css
+extra_javascript:
+  - stylesheets/lang.js
 
 markdown_extensions:
   - tables
@@ -95,3 +97,12 @@ nav:
 
 extra:
   generator: false
+  homepage: ../
+  # language selector; stylesheets/lang.js points each link at the same page
+  alternate:
+    - name: Español
+      link: /wiki/
+      lang: es
+    - name: English
+      link: /en/wiki/
+      lang: en

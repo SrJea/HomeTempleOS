@@ -39,7 +39,7 @@ Puertos por defecto:
   qBittorrent como cliente, crea las carpetas raíz, registra FlareSolverr y
   conecta Bazarr. Se puede repetir sin duplicar nada. Ver [media](Servidor-media.md).
 - **IPTV**: listas para Dispatcharr. Ver [IPTV](IPTV.md).
-- **Tracker Studio**: dirección y contraseña; en companion, conectar con otro. Ver
+- **Tracker Studio**: dirección y contraseña; con *Jellyfin en otro equipo*, conectar con el de otro. Ver
   [Tracker Studio](Tracker-Studio.md).
 - **Bot de Telegram**: ver [Telegram](Telegram.md).
 - **Samba**: usuario y carpetas compartidas. Ver [NAS](Servidor-nas.md).

@@ -44,6 +44,15 @@
   into the new system; the BIOS and UEFI package sets are now cached in the
   image at build time (hook `0580`) and `meimeios-bootloader-config` installs
   from them, using the network only as a fallback.
+- **English version of the website and the wiki** (`/en/`, `/en/wiki/`): the
+  product pages, app catalogue, guides and downloads in English (`site/i18n.py`,
+  `site/web/pages/en/`) and the 25 wiki pages translated (`wiki-en/`, built with
+  `site/mkdocs-en.yml`); a language switch in the site header and in the wiki
+  header (it jumps to the same page). The Jellyfin guide, the PDF booklet and the
+  wiki inside the machines are still Spanish only.
+- **Jellyfin guide restyled** like the website (`apps/jellyfindocs-hometempleos/theme.css`:
+  colours, Inter/Montserrat, rounded cards, follows the system dark mode) with a
+  way back to the site or setup page; applied on the website and inside the ISOs.
 - **website rebuilt** as a product site: home, one page per edition (Server, NAS,
   Desktop), an app catalogue (what each app does, edition, port, guide, official
   site), a guides hub and a downloads page with a **release tracker** fed by the

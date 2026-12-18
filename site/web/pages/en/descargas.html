@@ -1,0 +1,54 @@
+<header class="hero hero-plain">
+  <div class="wrap">
+    <p class="kicker" style="color:#b9d2a3">Downloads</p>
+    <h1>Download HomeTempleOS</h1>
+    <p class="lead">All three editions are free. If your machine is from HomeLab Temple it comes already installed:
+      you do not need anything on this page.</p>
+    <p style="margin-top:22px"><span class="status" id="liveStatus">Data from the website build</span></p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="grid3" id="dlCards">
+      {{DOWNLOADS}}
+    </div>
+    <p class="fine">ISOs over 1.9 GB are published in parts because of GitHub's size limit. Download every part of your edition and join them before writing the USB stick.</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap grid2">
+    <div>
+      <p class="kicker">Before you write it</p>
+      <h2>Join the parts and check the download</h2>
+      <p class="sub">The SHA-256 checksum guarantees the ISO arrived whole and unchanged. Then write it to a USB stick with
+        Ventoy, balenaEtcher or Rufus.</p>
+      <p style="margin-top:22px"><a href="{{WIKI}}Instalacion.html">Step-by-step installation guide →</a></p>
+    </div>
+    <div>
+      <h3 style="margin-bottom:10px">Linux and macOS</h3>
+      <pre><code>cat hometempleos-server-{{V_SERVER}}-amd64.iso.part* &gt; hometempleos-server-{{V_SERVER}}-amd64.iso
+sha256sum -c hometempleos-server-{{V_SERVER}}-amd64.iso.sha256</code></pre>
+      <h3 style="margin:24px 0 10px">Windows</h3>
+      <pre><code>copy /b hometempleos-server-{{V_SERVER}}-amd64.iso.part00 + hometempleos-server-{{V_SERVER}}-amd64.iso.part01 hometempleos-server-{{V_SERVER}}-amd64.iso
+certutil -hashfile hometempleos-server-{{V_SERVER}}-amd64.iso SHA256</code></pre>
+      <p class="fine">Change <code>server</code> to <code>nas</code> or <code>desktop</code> for your edition.</p>
+    </div>
+  </div>
+</section>
+
+<section id="versiones">
+  <div class="wrap mid">
+    <div class="head">
+      <p class="kicker">Release tracker</p>
+      <h2>Published releases</h2>
+      <p class="sub">Every version, with its date, its editions and its files. It updates itself with every release.</p>
+    </div>
+    <ol class="tracker" id="tracker">
+      {{TRACKER}}
+    </ol>
+    <p class="fine">The full technical history is in the <a href="{{GH}}/blob/main/CHANGELOG.md">changelog</a> and the
+      <a href="{{GH}}/releases">GitHub releases</a>.</p>
+  </div>
+</section>

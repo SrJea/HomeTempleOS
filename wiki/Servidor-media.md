@@ -65,7 +65,7 @@ página de configuración).
 
 ## Consejos
 
-- **Poca RAM**: activa *Modo ligero* en Ajustes, o usa la edición [companion](Jellyfin-en-otro-equipo.md).
+- **Poca RAM**: activa *Modo ligero* en Ajustes, o usa [Jellyfin en otro equipo](Jellyfin-en-otro-equipo.md).
 - **Aceleración de vídeo**: si el equipo tiene GPU Intel/AMD, la página pasa
   `/dev/dri` a Jellyfin sola; actívala en Jellyfin (*Panel → Reproducción*).
 - **Ver desde fuera de casa**: no abras los puertos a internet; usa una VPN

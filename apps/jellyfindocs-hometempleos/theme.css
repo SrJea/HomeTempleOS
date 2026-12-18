@@ -1,0 +1,120 @@
+/* HomeTempleOS look for the Jellyfin guide: same colours, fonts and shapes as the
+   website (site/web/style.css). Loaded after the guide's own css/style.css, which
+   stays untouched; only its variables and a few components are overridden. */
+@font-face{font-family:"Inter";src:url("Inter-VF.woff2") format("woff2"),url("Inter-VF.ttf") format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Montserrat";src:url("Montserrat-VF.woff2") format("woff2"),url("Montserrat-VF.ttf") format("truetype");font-weight:100 900;font-display:swap}
+
+:root {
+  --bg: #fbfaf6;  --surface: #ffffff;  --sidebar-bg: #f4f1e9;
+  --border: #d8d3c4;  --border-light: #e4e0d4;
+  --text: #1f2a1c;  --text-soft: #4d5948;  --text-muted: #7b8674;
+  --link: #3f5a2e;  --link-visited: #3f5a2e;  --link-hover: #4e6a3b;  --accent: #4e6a3b;
+  --notice-note: #edf2e8;  --notice-tip: #f1f4ea;  --notice-warn: #fbf1dc;
+  --code-bg: #1b2417;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: Montserrat, Inter, system-ui, sans-serif;
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sidebar-w: 272px;  --content-max: 880px;
+}
+[data-theme="dark"] {
+  --bg: #11160f;  --surface: #161d13;  --sidebar-bg: #11160f;
+  --border: #2d3a26;  --border-light: #29331f;
+  --text: #e8ede3;  --text-soft: #b3bdaa;  --text-muted: #7f8a77;
+  --link: #a9c98f;  --link-visited: #a9c98f;  --link-hover: #c4e0ac;  --accent: #7fa65f;
+  --notice-note: #1b2616;  --notice-tip: #19241a;  --notice-warn: #2a2412;
+  --code-bg: #0c110a;
+}
+
+html { font-size: 16px; }
+body { font-size: 1rem; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+a:visited { color: var(--link); }
+a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a.sidebar-link, .page-nav a, .page-categories a { text-decoration: none; }
+
+/* ---- sidebar */
+#mw-sidebar { border-right: 1px solid var(--border-light); padding-bottom: 2.5rem; }
+.sidebar-logo { padding: 16px 16px 14px; gap: 10px; }
+.sidebar-logo:hover { background: transparent; }
+.sidebar-logo img { width: 32px; height: 32px; image-rendering: auto; border-radius: 8px; }
+.sidebar-logo-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; }
+.sidebar-logo-sub { font-size: .74rem; }
+.ht-back { display: flex; align-items: center; gap: 8px; padding: 10px 16px; font: 600 .84rem var(--font-ui);
+  color: var(--text); text-decoration: none; background: var(--surface); border-bottom: 1px solid var(--border-light); }
+.ht-back img { width: 20px; height: 20px; border-radius: 5px; }
+.ht-back:hover { color: var(--accent); }
+#theme-toggle { padding: 9px 16px; font-size: .82rem; }
+.toggle-track { background: var(--border); }
+.sidebar-section { border-bottom: 0; padding: 8px 0 2px; }
+.sidebar-section-title { font-size: .7rem; letter-spacing: .12em; padding: 10px 16px 4px; color: var(--text-muted); }
+.sidebar-link { margin: 1px 8px; padding: 6px 10px; border-left: 0; border-radius: 8px; font-size: .9rem; color: var(--text-soft); }
+.sidebar-link:hover { background: var(--notice-note); color: var(--text); }
+.sidebar-link.active { background: var(--accent); color: #fff; font-weight: 600; }
+.sidebar-link.sub { padding-left: 22px; font-size: .86rem; }
+.sidebar-link.sub.active { color: #fff; }
+
+/* ---- content */
+#content { border-left: 0; background: var(--surface); }
+.page-header { display: none; }
+.page-body { padding: 2.4rem 2.2rem 4rem; margin: 0 auto; }
+.page-title { font-size: clamp(1.9rem, 3.4vw, 2.5rem); font-weight: 700; letter-spacing: -.025em; border-bottom: 0; padding-bottom: 0; margin-bottom: 1.2rem; line-height: 1.12; }
+h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.015em; border-bottom: 0; margin: 2.4rem 0 .7rem; padding-bottom: 0; }
+h3 { font-family: var(--font-head); font-size: 1.12rem; font-weight: 600; margin: 1.7rem 0 .45rem; }
+h4 { font-size: .95rem; }
+p { font-size: 1rem; margin-bottom: .9rem; }
+li { margin: .15rem 0; }
+
+.toc { background: var(--bg); border-radius: 14px; border-color: var(--border-light); padding: 1rem 1.2rem; }
+.toc-title { font-family: var(--font-head); }
+
+code { background: var(--notice-note); border: 0; border-radius: 6px; padding: 1px 6px; font-size: .85em; }
+pre { background: var(--code-bg); color: #e3ecd9; border: 0; border-radius: 12px; padding: 14px 16px; }
+pre code { color: inherit; background: none; }
+pre .cm { color: #8fa383; } pre .kw { color: #f0a97b; } pre .str { color: #a9d68f; } pre .val { color: #8fc2e8; }
+
+.notice { border: 0; border-left: 4px solid; border-radius: 12px; padding: .85rem 1.1rem; }
+.notice.note { border-color: #6f8f55; }
+.notice.tip  { border-color: #4e6a3b; }
+.notice.warn { border-color: #c28a2f; }
+[data-theme="dark"] .notice.note { border-color: #5f7d47; } [data-theme="dark"] .notice.tip { border-color: #7fa65f; } [data-theme="dark"] .notice.warn { border-color: #c28a2f; }
+
+.tbl-wrap { border: 1px solid var(--border-light); border-radius: 14px; background: var(--surface); }
+.tbl-wrap table, .tbl-wrap .wikitable { margin: 0; }
+table, .wikitable { font-size: .92rem; }
+thead tr { background: var(--bg); }
+th { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--border-light); }
+tr:hover td { background: transparent; }
+
+.step::before { width: 26px; height: 26px; font-family: var(--font-head); font-size: .8rem; font-weight: 700; margin-top: 0; }
+.step-body { font-size: .98rem; }
+.file-tree { border: 0; border-radius: 12px; background: var(--code-bg); color: #e3ecd9; }
+.ft-d { color: #a9d68f; } .ft-c { color: #8fa383; }
+
+.acc { border-radius: 14px; border-color: var(--border-light); }
+.acc-head { background: var(--bg); padding: 12px 16px; }
+.acc-htitle { font-family: var(--font-head); font-size: .95rem; }
+.acc-body { font-size: .95rem; }
+
+.tag { border-radius: 999px; padding: 1px 10px; font-weight: 600; }
+.tag.blue, .tag.teal { color: var(--link); background: var(--notice-note); border-color: transparent; }
+.tag.green { color: #2f6b34; background: var(--notice-tip); border-color: transparent; }
+.tag.amber { color: #8a5d0a; background: var(--notice-warn); border-color: transparent; }
+.tag.purple { color: var(--text-soft); background: var(--bg); border-color: var(--border-light); }
+[data-theme="dark"] .tag.green { color: #8fd694; } [data-theme="dark"] .tag.amber { color: #e0b252; }
+
+.thumb, .thumb-full { border-radius: 14px; border-color: var(--border-light); padding: 6px; background: var(--bg); }
+.thumb img, .thumb-full img { border-radius: 9px; }
+.dd { border-radius: 14px; border-color: var(--border-light); }
+.page-nav, .page-categories { border-top-color: var(--border-light); }
+
+/* ---- HomeTempleOS page and notices (hometempleos.js) */
+.mm-note, .ht-note { border-radius: 12px; }
+
+@media (max-width: 900px) {
+  :root { --sidebar-w: 230px; }
+  .page-body { padding: 1.6rem 1.2rem 3rem; }
+}
+@media (max-width: 640px) {
+  #mw-sidebar { display: block; position: static; width: 100%; height: auto; max-height: 46vh; border-right: 0; border-bottom: 1px solid var(--border-light); }
+  .mw-page-container { flex-direction: column; }
+}

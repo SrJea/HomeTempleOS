@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Build the HomeTempleOS website (GitHub Pages) into <out>:
 
-    /                 index, server, nas, desktop, apps, guias, descargas
-                      (site/web/pages/*.html inside the shared layout below)
+    /                 index, server, nas, desktop, apps, guias, descargas (Spanish;
+                      site/web/pages/*.html inside the shared layout below)
+    /en/              the same pages in English (site/web/pages/en/, strings and
+                      data in site/i18n.py)
     /wiki/            the wiki: MkDocs Material (site/mkdocs.yml) when mkdocs is
                       installed, else the stdlib renderer wiki/build-wiki.py
+    /en/wiki/         the English wiki (wiki-en/*.md over wiki/'s images, site/mkdocs-en.yml)
     /jellyfin/        the Jellyfin guide (apps/jellyfindocs) + HomeTempleOS adaptation
     /booklet/         the user booklet (docs/booklet), when its PDF has been built
 
@@ -23,7 +26,12 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import i18n  # noqa: E402
+from i18n import T  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(REPO, "site", "web")
@@ -235,16 +243,56 @@ HIGHLIGHTS = {   # keyed by git tag
     ],
 }
 
-MONTHS = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+MONTHS = None  # month names live in i18n.T (per language)
 
 
-def fdate(iso):
+def fdate(iso, lang="es"):
     d = datetime.datetime.fromisoformat(iso.replace("Z", "+00:00"))
-    return f"{d.day} de {MONTHS[d.month - 1]} de {d.year}"
+    t = T[lang]
+    return t["date"].format(d=d.day, m=t["month"][d.month - 1], y=d.year)
 
 
-def fgb(n):
-    return f"{n / 1e9:.1f}".replace(".", ",") + " GB"
+def fgb(n, lang="es"):
+    return f"{n / 1e9:.1f}".replace(".", T[lang]["gb_dec"]) + " GB"
+
+
+def fmb(n, lang="es"):
+    return str(round(n / 1e6, 1)).replace(".", T[lang]["gb_dec"]) + " MB"
+
+
+# ----------------------------------------------------- data in the requested language
+
+def editions(lang):
+    if lang == "es":
+        return EDITIONS
+    return {k: {**EDITIONS[k], **i18n.EDITIONS_EN[k]} for k in EDITIONS}
+
+
+def categories(lang):
+    if lang == "es":
+        return CATEGORIES
+    return [(cid, *i18n.CATEGORIES_EN[cid]) for cid, _, _ in CATEGORIES]
+
+
+def apps(lang):
+    if lang == "es":
+        return APPS
+    return [{**a, **i18n.APPS_EN[a["id"]]} for a in APPS]
+
+
+def highlights(lang):
+    return HIGHLIGHTS if lang == "es" else i18n.HIGHLIGHTS_EN
+
+
+def guides(lang):
+    if lang == "es":
+        return GUIDES
+    return [(group, [(p, *vals) for p, vals in pages.items()]) for group, pages in i18n.GUIDES_EN]
+
+
+def base(lang):
+    """Prefix to reach the site root (shared assets, wiki-less resources) from a page."""
+    return "../" if lang == "en" else ""
 
 
 # --------------------------------------------------------------------------- releases
@@ -293,58 +341,63 @@ def edition_files(rel, ed):
     return parts, sha, sum(a["size"] for a in parts)
 
 
-def render_downloads(rels, v):
+def render_downloads(rels, v, lang):
+    t = T[lang]
     latest = rels[0] if rels else None
     cards = []
-    for ed, meta in EDITIONS.items():
+    for ed, meta in editions(lang).items():
         ver = v.get(f"HOMETEMPLEOS_VERSION_{ed.upper()}", "")
         files = ""
         if latest:
             parts, sha, total = edition_files(latest, ed)
             if parts:
                 n = len(parts)
-                ver_line = f"Versión {E(asset_version(latest, ed) or rel_version(latest))} · {fgb(total)}" + (f" en {n} partes" if n > 1 else "")
-                items = "".join(f'<li><a href="{E(a["url"])}">{E(a["name"])}</a><span>{fgb(a["size"])}</span></li>' for a in parts)
+                ver_line = (f"{t['version']} {E(asset_version(latest, ed) or rel_version(latest))} · {fgb(total, lang)}"
+                            + (" " + t["inparts"].format(n=n) if n > 1 else ""))
+                items = "".join(f'<li><a href="{E(a["url"])}">{E(a["name"])}</a><span>{fgb(a["size"], lang)}</span></li>' for a in parts)
                 if sha:
-                    items += f'<li><a href="{E(sha["url"])}">Suma SHA-256</a><span>comprobación</span></li>'
+                    items += f'<li><a href="{E(sha["url"])}">{t["sha"]}</a><span>{t["check"]}</span></li>'
                 files = f'<ul class="dl-files">{items}</ul>'
         if not files:
-            ver_line = f"Versión {E(ver)}"
-            files = f'<ul class="dl-files"><li><a href="{GH}/releases/latest">Archivos en GitHub</a><span>ISO y SHA-256</span></li></ul>'
+            ver_line = f"{t['version']} {E(ver)}"
+            files = f'<ul class="dl-files"><li><a href="{GH}/releases/latest">{t["gh_files"]}</a><span>{t["iso_sha"]}</span></li></ul>'
         feat = " featured" if ed == "server" else ""
         cards.append(f'''<article class="dl-card{feat}" id="{ed}" data-ed="{ed}">
         <p class="kicker">{E(meta["tag"])}</p><h3>{E(meta["name"])}</h3>
         <p class="ver" data-dl-ver>{ver_line}</p><p class="muted">{E(meta["blurb"])}</p>
         <div data-dl-files>{files}</div>
-        <a class="btn btn-secondary" href="{meta["page"]}">Conocer {E(meta["name"])}</a></article>''')
+        <a class="btn btn-secondary" href="{meta["page"]}">{t["explore"].format(name=E(meta["name"]))}</a></article>''')
     return "\n".join(cards)
 
 
-def render_tracker(rels, v):
+def render_tracker(rels, v, lang):
+    t = T[lang]
+    hls = highlights(lang)
     if not rels:
         ver = v["HOMETEMPLEOS_PLATFORM_VERSION"]
-        hl = "".join(f"<li>{E(h)}</li>" for h in HIGHLIGHTS.get("v" + ver, []))
-        return (f'<li class="rel latest"><div class="rel-head"><h3>HomeTempleOS {E(ver)}</h3><span class="pill">Actual</span></div>'
-                f'<div class="rel-body">{"<h4>Novedades</h4><ul>" + hl + "</ul>" if hl else ""}'
-                f'<a href="{GH}/releases">Ver las publicaciones en GitHub →</a></div></li>')
+        hl = "".join(f"<li>{E(h)}</li>" for h in hls.get("v" + ver, []))
+        return (f'<li class="rel latest"><div class="rel-head"><h3>HomeTempleOS {E(ver)}</h3><span class="pill">{t["latest"]}</span></div>'
+                f'<div class="rel-body">{"<h4>" + t["news"] + "</h4><ul>" + hl + "</ul>" if hl else ""}'
+                f'<a href="{GH}/releases">{t["see_releases"]}</a></div></li>')
     out = []
     for i, r in enumerate(rels):
-        hl = HIGHLIGHTS.get(r["tag_name"]) or HIGHLIGHTS.get("v" + rel_version(r))
-        notes = ("<h4>Novedades</h4><ul>" + "".join(f"<li>{E(h)}</li>" for h in hl) + "</ul>") if hl else ""
+        hl = hls.get(r["tag_name"]) or hls.get("v" + rel_version(r))
+        notes = (f"<h4>{t['news']}</h4><ul>" + "".join(f"<li>{E(h)}</li>" for h in hl) + "</ul>") if hl else ""
         assets = []
-        for ed, meta in EDITIONS.items():
+        for ed, meta in editions(lang).items():
             parts, _, total = edition_files(r, ed)
             if parts:
-                assets.append(f'<div><b>{E(meta["name"])}</b><span>{fgb(total)}'
-                              + (f" · {len(parts)} partes" if len(parts) > 1 else "") + "</span></div>")
+                assets.append(f'<div><b>{E(meta["name"])}</b><span>{fgb(total, lang)}'
+                              + (f" · {len(parts)} {t['part_word']}" if len(parts) > 1 else "") + "</span></div>")
         pdf = next((a for a in r["assets"] if a["name"].endswith(".pdf")), None)
         if pdf:
-            assets.append(f'<div><b><a href="{E(pdf["url"])}">Guía de uso</a></b><span>PDF · {fgb(pdf["size"]) if pdf["size"] > 5e8 else str(round(pdf["size"] / 1e6, 1)).replace(".", ",") + " MB"}</span></div>')
-        badge = '<span class="pill">Actual</span>' if i == 0 else ('<span class="pill grey">Prueba</span>' if r.get("prerelease") else "")
+            size = fgb(pdf["size"], lang) if pdf["size"] > 5e8 else fmb(pdf["size"], lang)
+            assets.append(f'<div><b><a href="{E(pdf["url"])}">{t["guide_pdf"]}</a></b><span>PDF · {size}</span></div>')
+        badge = f'<span class="pill">{t["latest"]}</span>' if i == 0 else (f'<span class="pill grey">{t["prerelease"]}</span>' if r.get("prerelease") else "")
         out.append(f'''<li class="rel{' latest' if i == 0 else ''}"><div class="rel-head"><h3>{E(r.get("name") or r["tag_name"])}</h3>{badge}
-          <time datetime="{E(r["published_at"] or "")}">{fdate(r["published_at"]) if r.get("published_at") else ""}</time></div>
+          <time datetime="{E(r["published_at"] or "")}">{fdate(r["published_at"], lang) if r.get("published_at") else ""}</time></div>
           <div class="rel-body">{notes}<div class="rel-assets">{"".join(assets)}</div>
-          <a href="{E(r["html_url"])}">Notas técnicas y archivos en GitHub →</a></div></li>''')
+          <a href="{E(r["html_url"])}">{t["tech_notes"]}</a></div></li>''')
     return "\n".join(out)
 
 
@@ -354,54 +407,55 @@ def letter(a):
     return a.get("letter") or a["name"][0]
 
 
-def app_chips(a):
-    eds = "".join(f'<span class="chip ed">{EDITIONS[e]["name"]}</span>' for e in a["eds"])
-    port = f'<span class="chip">puerto {a["port"]}</span>' if a["port"] else ""
+def app_chips(a, lang):
+    eds = "".join(f'<span class="chip ed">{editions(lang)[e]["name"]}</span>' for e in a["eds"])
+    port = f'<span class="chip">{T[lang]["port"]} {a["port"]}</span>' if a["port"] else ""
     return eds + port
 
 
-def render_catalog():
-    idx = "".join(f'<a href="#{a["id"]}">{E(a["name"])}</a>' for a in APPS)
-    out = [f'<nav class="app-index" aria-label="Apps">{idx}</nav>']
-    for cid, title, sub in CATEGORIES:
-        apps = [a for a in APPS if a["cat"] == cid]
+def render_catalog(lang):
+    t = T[lang]
+    all_apps = apps(lang)
+    idx = "".join(f'<a href="#{a["id"]}">{E(a["name"])}</a>' for a in all_apps)
+    out = [f'<nav class="app-index" aria-label="{t["apps_aria"]}">{idx}</nav>']
+    for cid, title, sub in categories(lang):
         cards = []
-        for a in apps:
-            links = [f'<a href="{WIKI}{a["guide"]}.html">Guía →</a>']
+        for a in (x for x in all_apps if x["cat"] == cid):
+            links = [f'<a href="{WIKI}{a["guide"]}.html">{t["guide_link"]}</a>']
             if a["web"]:
-                links.append(f'<a href="{E(a["web"])}" rel="noopener">Web oficial ↗</a>')
+                links.append(f'<a href="{E(a["web"])}" rel="noopener">{t["official"]}</a>')
             feats = "".join(f"<li>{E(f)}</li>" for f in a["feats"])
             cards.append(f'''<article class="app" id="{a["id"]}"><span class="ic" style="--c:{a["c"]}">{E(letter(a))}</span>
-              <div><h3>{E(a["name"])}</h3><div class="meta">{app_chips(a)}</div>
+              <div><h3>{E(a["name"])}</h3><div class="meta">{app_chips(a, lang)}</div>
               <p>{E(a["desc"])}</p><ul>{feats}</ul><div class="links">{"".join(links)}</div></div></article>''')
         out.append(f'<div class="cat"><h2>{E(title)}</h2><p>{E(sub)}</p><div class="apps-list two">{"".join(cards)}</div></div>')
     return "\n".join(out)
 
 
-def render_edition_apps(ed):
-    items = [a for a in APPS if ed in a["eds"]]
+def render_edition_apps(ed, lang):
+    items = [a for a in apps(lang) if ed in a["eds"]]
     return '<div class="apps-list two">' + "".join(
         f'<a class="mini" href="apps.html#{a["id"]}"><span class="ic" style="--c:{a["c"]}">{E(letter(a))}</span>'
         f'<div><b>{E(a["name"])}</b><span>{E(a["short"])}</span></div></a>' for a in items) + "</div>"
 
 
-def render_guides(has_booklet):
-    out = []
+def render_guides(has_booklet, lang):
+    t = T[lang]
+    b = base(lang)
+    wiki_dir = "wiki-en" if lang == "en" else "wiki"
     feat = []
     if has_booklet:
-        feat.append('<a class="guide feature-guide" href="booklet/HomeTempleOS-guia.pdf"><span class="type">PDF · 24 páginas</span>'
-                    '<h3>Guía de uso</h3><p>El folleto que acompaña a cada equipo: primeros pasos, ejemplos y consejos, para leer o imprimir.</p>'
-                    '<span class="go">Descargar →</span></a>')
-    feat.append('<a class="guide feature-guide" href="jellyfin/"><span class="type">Guía completa</span><h3>Guía de Jellyfin</h3>'
-                '<p>Bibliotecas, usuarios, transcodificación y apps para la tele y el móvil, en español y adaptada a HomeTempleOS.</p>'
-                '<span class="go">Abrir →</span></a>')
-    feat.append(f'<a class="guide feature-guide" href="{WIKI}"><span class="type">Wiki</span><h3>Wiki de HomeTempleOS</h3>'
-                '<p>Toda la documentación, con buscador. La misma wiki viene dentro de cada equipo.</p><span class="go">Abrir →</span></a>')
-    out.append(f'<div class="guide-group"><h2>Destacadas</h2><div class="grid3">{"".join(feat)}</div></div>')
-    for group, pages in GUIDES:
-        cards = "".join(f'<a class="guide" href="{WIKI}{p}.html"><span class="type">{E(t)}</span><h3>{E(n)}</h3><p>{E(d)}</p>'
-                        f'<span class="go">Leer →</span></a>'
-                        for p, n, d, t in pages if os.path.isfile(os.path.join(REPO, "wiki", p + ".md")))
+        feat.append(f'<a class="guide feature-guide" href="{b}booklet/HomeTempleOS-guia.pdf"><span class="type">{t["pdf_type"]}</span>'
+                    f'<h3>{t["pdf_title"]}</h3><p>{t["pdf_text"]}</p><span class="go">{t["download"]}</span></a>')
+    feat.append(f'<a class="guide feature-guide" href="{b}jellyfin/"><span class="type">{t["jf_type"]}</span><h3>{t["jf_title"]}</h3>'
+                f'<p>{t["jf_text"]}</p><span class="go">{t["open"]}</span></a>')
+    feat.append(f'<a class="guide feature-guide" href="{WIKI}"><span class="type">{t["wiki_type"]}</span><h3>{t["wiki_title"]}</h3>'
+                f'<p>{t["wiki_text"]}</p><span class="go">{t["open"]}</span></a>')
+    out = [f'<div class="guide-group"><h2>{t["featured"]}</h2><div class="grid3">{"".join(feat)}</div></div>']
+    for group, pgs in guides(lang):
+        cards = "".join(f'<a class="guide" href="{WIKI}{p}.html"><span class="type">{E(ty)}</span><h3>{E(n)}</h3><p>{E(d)}</p>'
+                        f'<span class="go">{t["read"]}</span></a>'
+                        for p, n, d, ty in pgs if os.path.isfile(os.path.join(REPO, wiki_dir, p + ".md")))
         out.append(f'<div class="guide-group"><h2>{E(group)}</h2><div class="grid3">{cards}</div></div>')
     return "\n".join(out)
 
@@ -418,18 +472,25 @@ PAGES = [  # file, <title>, description, nav key
     ("guias.html", "Guías · HomeTempleOS", "Guías para instalar, usar y mantener HomeTempleOS.", "guias"),
     ("descargas.html", "Descargas · HomeTempleOS", "Descarga HomeTempleOS Server, NAS y Desktop y sigue cada versión publicada.", "descargas"),
 ]
-NAV = [("server", "server.html", "Server"), ("nas", "nas.html", "NAS"), ("desktop", "desktop.html", "Desktop"),
-       ("apps", "apps.html", "Apps"), ("guias", "guias.html", "Guías")]
 
 
-def layout(body, title, desc, key, has_booklet):
+def layout(body, title, desc, key, has_booklet, lang, fname):
+    t = T[lang]
+    b = base(lang)
     cur = ' aria-current="page"'
-    nav = "".join(f'<a href="{href}"{cur if k == key else ""}>{label}</a>' for k, href, label in NAV)
-    dl_cur = ' aria-current="page"' if key == "descargas" else ""
-    booklet_li = '<li><a href="booklet/HomeTempleOS-guia.pdf">Guía de uso (PDF)</a></li>' if has_booklet else ""
+    nav = "".join(f'<a href="{href}"{cur if k == key else ""}>{label}</a>' for k, href, label in t["nav"])
+    dl_cur = cur if key == "descargas" else ""
+    booklet_li = f'<li><a href="{b}booklet/HomeTempleOS-guia.pdf">{t["f_booklet"]}</a></li>' if has_booklet else ""
     year = datetime.date.today().year
+    # the same page in the other language
+    if lang == "es":
+        other = "en/" if fname == "index.html" else f"en/{fname}"
+        alts = f'<link rel="alternate" hreflang="en" href="{other}"><link rel="alternate" hreflang="es" href="{fname}">'
+    else:
+        other = "../" if fname == "index.html" else f"../{fname}"
+        alts = f'<link rel="alternate" hreflang="es" href="{other}"><link rel="alternate" hreflang="en" href="{fname}">'
     return f"""<!doctype html>
-<html lang="es">
+<html lang="{t["html"]}" data-root="{b}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -439,21 +500,22 @@ def layout(body, title, desc, key, has_booklet):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc)}">
-<meta property="og:image" content="img/og.jpg">
-<link rel="icon" href="logo.png">
-<link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css">
-<script src="site.js" defer></script>
+<meta property="og:image" content="{b}img/og.jpg">
+{alts}
+<link rel="icon" href="{b}logo.png">
+<link rel="stylesheet" href="{b}fonts/fonts.css">
+<link rel="stylesheet" href="{b}style.css">
+<script src="{b}site.js" defer></script>
 </head>
 <body>
-<a class="sr" href="#main">Saltar al contenido</a>
-<nav class="top" aria-label="Principal">
+<a class="sr" href="#main">{t["skip"]}</a>
+<nav class="top" aria-label="{t["main_nav"]}">
   <div class="wrap nav">
-    <a class="brand" href="index.html"><img src="logo.png" alt="" width="30" height="30">HomeTempleOS</a>
-    <button class="burger" type="button" aria-label="Menú" aria-expanded="false" aria-controls="menu">
+    <a class="brand" href="index.html"><img src="{b}logo.png" alt="" width="30" height="30">HomeTempleOS</a>
+    <button class="burger" type="button" aria-label="{t["menu"]}" aria-expanded="false" aria-controls="menu">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
     </button>
-    <div class="menu" id="menu">{nav}<a class="cta-nav" href="descargas.html"{dl_cur}>Descargas</a></div>
+    <div class="menu" id="menu">{nav}<a class="lang" href="{other}" hreflang="{t["other"]}" lang="{t["other"]}" title="{t["other_title"]}">{t["other_label"]}</a><a class="cta-nav" href="descargas.html"{dl_cur}>{t["nav_downloads"]}</a></div>
   </div>
 </nav>
 <main id="main">
@@ -462,17 +524,17 @@ def layout(body, title, desc, key, has_booklet):
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div class="about"><img class="wm" src="wordmark.png" alt="HomeTempleOS" height="20">
-        <p>El sistema de los servidores reacondicionados de HomeLab Temple. Tus series, tus datos, tu servidor.</p></div>
-      <div><h4>Ediciones</h4><ul><li><a href="server.html">Server</a></li><li><a href="nas.html">NAS</a></li>
+      <div class="about"><img class="wm" src="{b}wordmark.png" alt="HomeTempleOS" height="20">
+        <p>{t["f_about"]}</p></div>
+      <div><h4>{t["f_editions"]}</h4><ul><li><a href="server.html">Server</a></li><li><a href="nas.html">NAS</a></li>
         <li><a href="desktop.html">Desktop</a></li><li><a href="apps.html">Apps</a></li></ul></div>
-      <div><h4>Recursos</h4><ul><li><a href="guias.html">Guías</a></li><li><a href="{WIKI}">Wiki</a></li>{booklet_li}
-        <li><a href="jellyfin/">Guía de Jellyfin</a></li></ul></div>
-      <div><h4>Proyecto</h4><ul><li><a href="descargas.html">Descargas</a></li><li><a href="descargas.html#versiones">Versiones</a></li>
-        <li><a href="{GH}">Código en GitHub</a></li><li><a href="{WIKI}Garantia-y-soporte.html">Garantía y soporte</a></li></ul></div>
+      <div><h4>{t["f_resources"]}</h4><ul><li><a href="guias.html">{t["f_guides"]}</a></li><li><a href="{WIKI}">{t["f_wiki"]}</a></li>{booklet_li}
+        <li><a href="{b}jellyfin/">{t["f_jellyfin"]}</a></li></ul></div>
+      <div><h4>{t["f_project"]}</h4><ul><li><a href="descargas.html">{t["f_downloads"]}</a></li><li><a href="descargas.html#versiones">{t["f_versions"]}</a></li>
+        <li><a href="{GH}">{t["f_code"]}</a></li><li><a href="{WIKI}Garantia-y-soporte.html">{t["f_warranty"]}</a></li></ul></div>
     </div>
-    <div class="legal"><span>© {year} HomeLab Temple · HomeTempleOS es software libre basado en Debian</span>
-      <a href="{WIKI}Legal.html">Aviso legal</a></div>
+    <div class="legal"><span>{t["copyright"].format(year=year)}</span>
+      <a href="{WIKI}Legal.html">{t["f_legal"]}</a></div>
   </div>
 </footer>
 </body>
@@ -513,6 +575,7 @@ def fonts(out):
 
 def brand(out):
     src = os.path.join(REPO, "branding", "src")
+    os.makedirs(os.path.join(out, "img"), exist_ok=True)
     for name in ("wordmark.png", "wordmark-light.png"):
         shutil.copyfile(os.path.join(src, name), os.path.join(out, name))
     dst = os.path.join(out, "logo.png")
@@ -537,13 +600,38 @@ def images(out):
         shutil.copyfile(os.path.join(REPO, "wiki", "img", f), os.path.join(dst, f))
 
 
+def mkdocs_build(config, dst):
+    env = dict(os.environ, NO_MKDOCS_2_WARNING="1")
+    return subprocess.run(["mkdocs", "build", "-q", "-f", config, "-d", dst], env=env).returncode == 0
+
+
 def wiki(v, out, logo):
+    """/wiki/ (Spanish) and /en/wiki/ (English). Offline fallback: Spanish only."""
     dst = os.path.join(out, "wiki")
     if shutil.which("mkdocs"):
-        r = subprocess.run(["mkdocs", "build", "-q", "-f", os.path.join(REPO, "site", "mkdocs.yml"), "-d", dst])
-        if r.returncode == 0:
+        ok = mkdocs_build(os.path.join(REPO, "site", "mkdocs.yml"), dst)
+        en_src = os.path.join(REPO, "wiki-en")
+        if ok and os.path.isdir(en_src):
+            tmp = tempfile.mkdtemp(prefix="wiki-en-")
+            try:
+                docs = os.path.join(tmp, "docs")   # wiki/ assets (images, css, js) under the English pages
+                shutil.copytree(os.path.join(REPO, "wiki"), docs,
+                                ignore=shutil.ignore_patterns("*.md", "__pycache__", "build-wiki.py"))
+                # English pages, plus any English version of an image (wiki-en/img/...)
+                shutil.copytree(en_src, docs, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+                cfg = open(os.path.join(REPO, "site", "mkdocs-en.yml"), encoding="utf-8").read().replace("__DOCS_DIR__", docs)
+                cfg_path = os.path.join(tmp, "mkdocs-en.yml")
+                open(cfg_path, "w", encoding="utf-8").write(cfg)
+                os.makedirs(os.path.join(out, "en"), exist_ok=True)
+                if not mkdocs_build(cfg_path, os.path.join(out, "en", "wiki")):
+                    sys.exit("mkdocs (English wiki) failed")
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+        if ok:
             return
         print("mkdocs failed, falling back to wiki/build-wiki.py", file=sys.stderr)
+    else:
+        print("mkdocs not installed: the English wiki is not built", file=sys.stderr)
     subprocess.run([sys.executable, os.path.join(REPO, "wiki", "build-wiki.py"), dst,
                     "--version", v["HOMETEMPLEOS_PLATFORM_VERSION"], "--edition", "web",
                     "--logo", logo], check=True)
@@ -555,12 +643,21 @@ def jellyfin(out):
         return
     dst = os.path.join(out, "jellyfin")
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns("UPSTREAM", "README.md", ".gitignore", ".git"))
-    os.makedirs(os.path.join(dst, "hometempleos"), exist_ok=True)
-    shutil.copyfile(os.path.join(REPO, "apps", "jellyfindocs-hometempleos", "hometempleos.js"),
-                    os.path.join(dst, "hometempleos", "hometempleos.js"))
+    ht = os.path.join(dst, "hometempleos")
+    os.makedirs(ht, exist_ok=True)
+    adapt = os.path.join(REPO, "apps", "jellyfindocs-hometempleos")
+    for f in ("hometempleos.js", "theme.css"):
+        shutil.copyfile(os.path.join(adapt, f), os.path.join(ht, f))
+    shutil.copyfile(os.path.join(out, "logo.png"), os.path.join(ht, "logo.png"))
+    for f in os.listdir(os.path.join(out, "fonts")):
+        if f.endswith((".woff2", ".ttf")):
+            shutil.copyfile(os.path.join(out, "fonts", f), os.path.join(ht, f))
     idx = os.path.join(dst, "index.html")
     s = open(idx, encoding="utf-8").read()
     s = s.replace("</body>", '<script src="hometempleos/hometempleos.js"></script>\n</body>', 1)
+    s = s.replace("</head>", '<link rel="stylesheet" href="hometempleos/theme.css">\n</head>', 1)
+    # follow the system dark mode until the reader picks a theme
+    s = s.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<script>try{if(!localStorage.getItem("wikiTheme")&&matchMedia("(prefers-color-scheme: dark)").matches)localStorage.setItem("wikiTheme","dark")}catch(e){}</script>', 1)
     open(idx, "w", encoding="utf-8").write(s)
 
 
@@ -578,32 +675,39 @@ def pages(v, out, has_booklet, rels):
         v = dict(v, HOMETEMPLEOS_PLATFORM_VERSION=rel_version(rels[0]))
         for ed in EDITIONS:
             v[f"HOMETEMPLEOS_VERSION_{ed.upper()}"] = asset_version(rels[0], ed) or v[f"HOMETEMPLEOS_VERSION_{ed.upper()}"]
-    subs = {
-        "{{GH}}": GH, "{{WIKI}}": WIKI,
-        "{{VERSION}}": v["HOMETEMPLEOS_PLATFORM_VERSION"],
-        "{{V_SERVER}}": v.get("HOMETEMPLEOS_VERSION_SERVER", ""),
-        "{{V_NAS}}": v.get("HOMETEMPLEOS_VERSION_NAS", ""),
-        "{{V_DESKTOP}}": v.get("HOMETEMPLEOS_VERSION_DESKTOP", ""),
-        "{{APPS:server}}": render_edition_apps("server"),
-        "{{APPS:nas}}": render_edition_apps("nas"),
-        "{{APP_CATALOG}}": render_catalog(),
-        "{{GUIDES}}": render_guides(has_booklet),
-        "{{DOWNLOADS}}": render_downloads(rels, v),
-        "{{TRACKER}}": render_tracker(rels, v),
-    }
-    for f, title, desc, key in PAGES:
-        body = open(os.path.join(WEB, "pages", f), encoding="utf-8").read()
-        if not has_booklet:
-            body = re.sub(r"<!--booklet-->.*?<!--/booklet-->", "", body, flags=re.S)
-        for k, val in subs.items():
-            body = body.replace(k, val)
-        left = re.findall(r"\{\{[A-Z_:a-z]+\}\}", body)
-        if left:
-            sys.exit(f"{f}: unknown placeholders {left}")
-        open(os.path.join(out, f), "w", encoding="utf-8").write(layout(body, title, desc, key, has_booklet))
+    for lang in i18n.LANGS:
+        outdir = out if lang == "es" else os.path.join(out, "en")
+        srcdir = os.path.join(WEB, "pages") if lang == "es" else os.path.join(WEB, "pages", "en")
+        os.makedirs(outdir, exist_ok=True)
+        subs = {
+            "{{GH}}": GH, "{{WIKI}}": WIKI,
+            "{{VERSION}}": v["HOMETEMPLEOS_PLATFORM_VERSION"],
+            "{{V_SERVER}}": v.get("HOMETEMPLEOS_VERSION_SERVER", ""),
+            "{{V_NAS}}": v.get("HOMETEMPLEOS_VERSION_NAS", ""),
+            "{{V_DESKTOP}}": v.get("HOMETEMPLEOS_VERSION_DESKTOP", ""),
+            "{{APPS:server}}": render_edition_apps("server", lang),
+            "{{APPS:nas}}": render_edition_apps("nas", lang),
+            "{{APP_CATALOG}}": render_catalog(lang),
+            "{{GUIDES}}": render_guides(has_booklet, lang),
+            "{{DOWNLOADS}}": render_downloads(rels, v, lang),
+            "{{TRACKER}}": render_tracker(rels, v, lang),
+        }
+        meta_pages = PAGES if lang == "es" else i18n.PAGES_EN
+        for f, title, desc, key in meta_pages:
+            body = open(os.path.join(srcdir, f), encoding="utf-8").read()
+            if not has_booklet:
+                body = re.sub(r"<!--booklet-->.*?<!--/booklet-->", "", body, flags=re.S)
+            for k, val in subs.items():
+                body = body.replace(k, val)
+            if lang == "en":   # shared assets and the Spanish-only resources live one level up
+                body = re.sub(r'(src|href)="(img/|booklet/|jellyfin/|logo\.png|wordmark)', r'\1="../\2', body)
+            left = re.findall(r"\{\{[A-Z_:a-z]+\}\}", body)
+            if left:
+                sys.exit(f"{lang}/{f}: unknown placeholders {left}")
+            open(os.path.join(outdir, f), "w", encoding="utf-8").write(layout(body, title, desc, key, has_booklet, lang, f))
     # release data for site.js (it refreshes it live from the GitHub API)
-    meta = {"repo": GH_REPO, "gh": GH, "highlights": HIGHLIGHTS,
-            "editions": {k: {"name": m["name"], "tag": m["tag"], "page": m["page"], "blurb": m["blurb"]} for k, m in EDITIONS.items()},
+    meta = {"repo": GH_REPO, "gh": GH, "highlights": {"es": HIGHLIGHTS, "en": i18n.HIGHLIGHTS_EN},
+            "editions": {k: {"name": m["name"]} for k, m in EDITIONS.items()},
             "releases": rels}
     open(os.path.join(out, "releases.json"), "w", encoding="utf-8").write(json.dumps(meta, ensure_ascii=False))
 

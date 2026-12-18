@@ -16,13 +16,27 @@
     if (e.key === "Escape" && menu?.classList.contains("open")) { menu.classList.remove("open"); burger.setAttribute("aria-expanded", false); }
   });
 
+  // ---- language (pages are generated per language: <html lang>, <html data-root>)
+  const LANG = document.documentElement.lang === "en" ? "en" : "es";
+  const ROOT = document.documentElement.dataset.root || "";
+  const TX = {
+    es: { locale: "es-ES", version: "Versión", inparts: (n) => `en ${n} partes`, parts: "partes", sha: "Suma SHA-256", check: "comprobación",
+      latest: "Actual", pre: "Prueba", news: "Novedades", guide: "Guía de uso", tech: "Notas técnicas y archivos en GitHub →",
+      live: (t) => `En directo desde GitHub · comprobado a las ${t}`, ribbonDate: (w) => `Versión actual de Server, NAS y Desktop, publicada el ${w}.`,
+      ribbon: "Versión actual de Server, NAS y Desktop." },
+    en: { locale: "en-GB", version: "Version", inparts: (n) => `in ${n} parts`, parts: "parts", sha: "SHA-256 checksum", check: "verification",
+      latest: "Latest", pre: "Pre-release", news: "What's new", guide: "User guide", tech: "Technical notes and files on GitHub →",
+      live: (t) => `Live from GitHub · checked at ${t}`, ribbonDate: (w) => `Current version of Server, NAS and Desktop, released on ${w}.`,
+      ribbon: "Current version of Server, NAS and Desktop." },
+  }[LANG];
+
   // ---- release data
   const needs = $("#tracker") || $("[data-dl-files]") || $("[data-ver]") || $("#ribbonTitle");
   if (!needs) return;
 
-  const gb = (n) => (n / 1e9).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " GB";
-  const mb = (n) => (n / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " MB";
-  const date = (s) => new Date(s).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+  const gb = (n) => (n / 1e9).toLocaleString(TX.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " GB";
+  const mb = (n) => (n / 1e6).toLocaleString(TX.locale, { maximumFractionDigits: 1 }) + " MB";
+  const date = (s) => new Date(s).toLocaleDateString(TX.locale, { day: "numeric", month: "long", year: "numeric" });
   const filesOf = (rel, ed) => {
     const re = new RegExp(`^hometempleos-${ed}-.*\\.iso(\\.part\\d+)?$`);
     const parts = rel.assets.filter((a) => re.test(a.name)).sort((a, b) => a.name.localeCompare(b.name));
@@ -47,28 +61,29 @@
     for (const card of $$(".dl-card[data-ed]")) {
       const { parts, sha, total } = filesOf(latest, card.dataset.ed);
       if (!parts.length) continue;
-      $("[data-dl-ver]", card).textContent = `Versión ${edVer(latest, card.dataset.ed) || ver} · ${gb(total)}${parts.length > 1 ? ` en ${parts.length} partes` : ""}`;
+      $("[data-dl-ver]", card).textContent = `${TX.version} ${edVer(latest, card.dataset.ed) || ver} · ${gb(total)}${parts.length > 1 ? " " + TX.inparts(parts.length) : ""}`;
       $("[data-dl-files]", card).innerHTML = `<ul class="dl-files">${parts.map((a) =>
         `<li><a href="${esc(a.url)}">${esc(a.name)}</a><span>${gb(a.size)}</span></li>`).join("")}${sha
-        ? `<li><a href="${esc(sha.url)}">Suma SHA-256</a><span>comprobación</span></li>` : ""}</ul>`;
+        ? `<li><a href="${esc(sha.url)}">${TX.sha}</a><span>${TX.check}</span></li>` : ""}</ul>`;
     }
 
     // tracker
     const tr = $("#tracker");
     if (tr) {
       tr.innerHTML = rels.map((r, i) => {
-        const hl = meta.highlights?.[r.tag_name] || meta.highlights?.["v" + relVer(r)];
+        const hls = meta.highlights?.[LANG] || {};
+        const hl = hls[r.tag_name] || hls["v" + relVer(r)];
         const assets = Object.entries(meta.editions).map(([ed, m]) => {
           const { parts, total } = filesOf(r, ed);
-          return parts.length ? `<div><b>${esc(m.name)}</b><span>${gb(total)}${parts.length > 1 ? ` · ${parts.length} partes` : ""}</span></div>` : "";
+          return parts.length ? `<div><b>${esc(m.name)}</b><span>${gb(total)}${parts.length > 1 ? ` · ${parts.length} ${TX.parts}` : ""}</span></div>` : "";
         }).join("");
         const pdf = r.assets.find((a) => /\.pdf$/.test(a.name));
-        const badge = i === 0 ? '<span class="pill">Actual</span>' : r.prerelease ? '<span class="pill grey">Prueba</span>' : "";
+        const badge = i === 0 ? `<span class="pill">${TX.latest}</span>` : r.prerelease ? `<span class="pill grey">${TX.pre}</span>` : "";
         return `<li class="rel${i === 0 ? " latest" : ""}"><div class="rel-head"><h3>${esc(r.name || r.tag_name)}</h3>${badge}
           <time datetime="${esc(r.published_at)}">${r.published_at ? date(r.published_at) : ""}</time></div>
-          <div class="rel-body">${hl ? `<h4>Novedades</h4><ul>${hl.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-          <div class="rel-assets">${assets}${pdf ? `<div><b><a href="${esc(pdf.url)}">Guía de uso</a></b><span>PDF · ${mb(pdf.size)}</span></div>` : ""}</div>
-          <a href="${esc(r.html_url)}">Notas técnicas y archivos en GitHub →</a></div></li>`;
+          <div class="rel-body">${hl ? `<h4>${TX.news}</h4><ul>${hl.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+          <div class="rel-assets">${assets}${pdf ? `<div><b><a href="${esc(pdf.url)}">${TX.guide}</a></b><span>PDF · ${mb(pdf.size)}</span></div>` : ""}</div>
+          <a href="${esc(r.html_url)}">${TX.tech}</a></div></li>`;
       }).join("");
     }
 
@@ -81,16 +96,16 @@
     if ($("#relEyebrow")) $("#relEyebrow").textContent = `HomeTempleOS ${ver}`;
     if ($("#ribbonTitle")) {
       $("#ribbonTitle").textContent = `HomeTempleOS ${ver}`;
-      $("#ribbonText").textContent = when ? `Versión actual de Server, NAS y Desktop, publicada el ${when}.` : "Versión actual de Server, NAS y Desktop.";
+      $("#ribbonText").textContent = when ? TX.ribbonDate(when) : TX.ribbon;
     }
     const st = $("#liveStatus");
     if (st && live) {
       st.classList.add("live");
-      st.textContent = `En directo desde GitHub · comprobado a las ${new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
+      st.textContent = TX.live(new Date().toLocaleTimeString(TX.locale, { hour: "2-digit", minute: "2-digit" }));
     }
   }
 
-  fetch("releases.json").then((r) => (r.ok ? r.json() : Promise.reject()))
+  fetch(ROOT + "releases.json").then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((meta) => {
       if (meta.releases?.length) render(meta, meta.releases, false);
       return fetch(`https://api.github.com/repos/${meta.repo}/releases?per_page=30`, { headers: { Accept: "application/vnd.github+json" } })

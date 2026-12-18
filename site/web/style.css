@@ -314,3 +314,6 @@ ol.steps { list-style: none; padding: 0; margin: 0; }
 .grid2 > .window { align-self: center; }
 .ink a.btn-light, .hero a.btn-light { color: var(--dark); }
 .ink a.btn-ghost, .hero a.btn-ghost { color: #fff; }
+.menu a.lang { font-size: 13px; font-weight: 700; letter-spacing: .06em; border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; margin-left: 6px; color: var(--muted); }
+.menu a.lang:hover { border-color: var(--green); color: var(--fg); }
+@media (max-width: 920px) { .menu a.lang { margin: 6px 0 0; text-align: center; } }

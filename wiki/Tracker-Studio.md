@@ -15,19 +15,19 @@ Proyecto: [SrJea/tracker-studio](https://github.com/SrJea/tracker-studio).
 
 | Edición | Cómo |
 |---|---|
-| desktop | menú *HomeTempleOS → Tag & Library → Tracker Studio*; se abre en el navegador (`http://localhost:4747`) |
-| media | app del servidor (puerto 4747), activada; contraseña en *Ajustes* |
-| companion | apagada; *Conectar → Tracker Studio* enlaza con el de otro equipo |
-| nas, device | no viene |
+| Desktop | menú *HomeTempleOS → Tag & Library → Tracker Studio*; se abre en el navegador (`http://localhost:4747`) |
+| Server | app del servidor (puerto 4747), activada; contraseña en *Ajustes* |
+| Server (*Jellyfin en otro equipo*) | apagada; *Conectar → Tracker Studio* enlaza con el de otro equipo |
+| NAS | no viene |
 
 En el escritorio, los datos están en `~/.local/share/hometempleos/tracker-studio`.
 
 ## Usarlo desde otro equipo
 
-En el escritorio el editor solo acepta el propio equipo. Para usarlo desde la
-companion u otro PC: menú *Tracker Studio: abrir a la red* (pide una contraseña y
+En el escritorio el editor solo acepta el propio equipo. Para usarlo desde un
+servidor u otro PC: menú *Tracker Studio: abrir a la red* (pide una contraseña y
 lo arranca al iniciar sesión). *Tracker Studio: solo este equipo* lo vuelve a cerrar.
-En el servidor media ya está abierto con contraseña (usuario: cualquiera).
+En el servidor (edición Server) ya está abierto con contraseña (usuario: cualquiera).
 
 ## Biblioteca para Jellyfin
 

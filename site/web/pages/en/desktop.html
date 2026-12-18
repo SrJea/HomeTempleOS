@@ -1,0 +1,120 @@
+<header class="hero hero-ed">
+  <div class="wrap grid2 wide-right">
+    <div>
+      <p class="kicker">Desktop edition · free</p>
+      <h1>A desktop for preserving what matters.</h1>
+      <p class="lead">A macOS-style environment with the tools to digitise discs and tapes,
+        organise your music, rescue phones and open old software. Free to download and install.</p>
+      <div class="btns">
+        <a class="btn btn-light" href="descargas.html#desktop">Download Desktop</a>
+        <a class="btn btn-ghost" href="#herramientas">See the tools</a>
+      </div>
+      <p class="facts-inline"><span>Version <b data-ver="desktop">{{V_DESKTOP}}</b></span><span>From <b>4 GB</b> of memory</span><span><b>Try it</b> without installing</span></p>
+    </div>
+    <figure class="window">
+      <div class="bar"><i></i><i></i><i></i><span>Desktop layout</span></div>
+      <img src="img/escritorio.png" width="1200" height="700" alt="Layout of the HomeTempleOS desktop: menu bar at the top, windows with buttons on the left and a dock at the bottom">
+    </figure>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">The desktop</p>
+      <h2>If you have used a Mac, you already know how to use it</h2>
+      <p class="sub">Underneath it is XFCE on Debian 13, a light desktop that runs well on machines several years old.</p>
+    </div>
+    <div class="grid4">
+      <div class="card"><h3>Menu bar</h3><p>At the top: the menu with all the apps and settings, network, sound, battery and clock.</p></div>
+      <div class="card"><h3>Dock</h3><p>At the bottom: files, browser, terminal, your main app, the wiki and settings.</p></div>
+      <div class="card"><h3>Windows</h3><p>Close, minimise and maximise on the left. Drag to an edge for half the screen.</p></div>
+      <div class="card"><h3>Appearance</h3><p>WhiteSur theme with green icons and the Inter typeface. Everything can be changed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="herramientas">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Tools</p>
+      <h2>Everything to digitise and preserve</h2>
+      <p class="sub">The first time you log in you choose what you use the machine for: HomeTempleOS puts your main app in the dock
+        and offers you the extra programs for those uses.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Task</th><th>Tools</th></tr></thead>
+        <tbody>
+          <tr><td>Exact audio CD</td><td>whipper, cyanrip (with AccurateRip)</td></tr>
+          <tr><td>DVD and Blu-ray</td><td>MakeMKV (optional), dvdbackup, HandBrake</td></tr>
+          <tr><td>Damaged discs</td><td>ddrescue, ddrescueview, dvdisaster</td></tr>
+          <tr><td>VHS, Hi8 and DV tapes</td><td>OBS, vrecord, dvgrab, dvrescue</td></tr>
+          <tr><td>Quality control</td><td>QCTools, MediaConch, Sonic Visualiser, Spek</td></tr>
+          <tr><td>Music</td><td>Picard (MusicBrainz), beets, puddletag, Tracker Studio</td></tr>
+          <tr><td>Books and documents</td><td>Calibre, OCRmyPDF, gscan2pdf, PDF Arranger</td></tr>
+          <tr><td>Websites and videos</td><td>yt-dlp, wget (WARC), HTTrack</td></tr>
+          <tr><td>iPhone, iPad and iPod</td><td>device backup and data, Legacy iOS Kit, SkankPhone emulator</td></tr>
+          <tr><td>Android</td><td>adb, APK extraction, scrcpy, Android Toolkit</td></tr>
+          <tr><td>Consensual forensics</td><td>MVT</td></tr>
+          <tr><td>Virtual machines</td><td>virt-manager with QEMU/KVM</td></tr>
+          <tr><td>Old software</td><td>innoextract, unshield, unar, CD image converters, Greaseweazle, FluxEngine</td></tr>
+          <tr><td>Integrity</td><td>hashdeep, bagit, GtkHash</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:28px"><a href="{{WIKI}}Escritorio-archivist.html">Desktop: media →</a> &nbsp;·&nbsp;
+      <a href="{{WIKI}}Escritorio-device.html">Desktop: phones and software →</a> &nbsp;·&nbsp;
+      <a href="{{WIKI}}Flujos-de-preservacion.html">Preservation workflows →</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap grid2">
+    <div>
+      <p class="kicker">Installation</p>
+      <h2>Try it before you install</h2>
+      <p class="sub">Boot from the USB stick and use it without touching the disk. When you decide, the installer
+        guides you in a few steps, with the erase-disk option already ticked.</p>
+      <ol class="steps" style="margin-top:32px;grid-template-columns:1fr">
+        <li class="step"><h3>Write the USB stick</h3><p>With Ventoy, balenaEtcher or Rufus, from the Desktop ISO.</p></li>
+        <li class="step"><h3>Boot and try</h3><p>Choose the USB stick on startup. A welcome window appears: <em>Keep trying</em> or <em>Install HomeTempleOS</em>.</p></li>
+        <li class="step"><h3>Install</h3><p>Language, time zone, disk and your user. While it installs, it tells you the essentials.</p></li>
+      </ol>
+    </div>
+    <figure class="window">
+      <div class="bar"><i></i><i></i><i></i><span>Install HomeTempleOS</span></div>
+      <img src="img/instalador-diapositiva.png" width="800" height="440" loading="lazy" alt="Slide from the HomeTempleOS installer">
+    </figure>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap grid2">
+    <div>
+      <p class="kicker">Requirements</p>
+      <h2>For home and office machines</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <tbody>
+          <tr><td>Processor</td><td>64-bit (amd64)</td></tr>
+          <tr><td>Memory</td><td>4 GB; 8 GB recommended</td></tr>
+          <tr><td>Disk</td><td>64 GB</td></tr>
+          <tr><td>Boot</td><td>BIOS or UEFI; if it does not boot with Secure Boot, turn it off</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="ink cta-band">
+  <div class="wrap mid">
+    <h2>HomeTempleOS Desktop</h2>
+    <p style="color:#b9c7ad">Version <span data-ver="desktop">{{V_DESKTOP}}</span> · free</p>
+    <div class="btns">
+      <a class="btn btn-light" href="descargas.html#desktop">Download Desktop</a>
+      <a class="btn btn-ghost" href="{{WIKI}}Escritorio.html">Desktop guide</a>
+    </div>
+  </div>
+</section>

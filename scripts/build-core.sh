@@ -170,8 +170,13 @@ if [ "$HOMETEMPLEOS_STACK" != nas ] && [ -f "$REPO_DIR/apps/jellyfindocs/index.h
     # page and per-page notices, loaded after the guide's own pages; the vendored
     # guide itself stays untouched
     mkdir -p "$JD/hometempleos"
-    cp "$REPO_DIR/apps/jellyfindocs-hometempleos/hometempleos.js" "$JD/hometempleos/"
+    cp "$REPO_DIR/apps/jellyfindocs-hometempleos/hometempleos.js" \
+       "$REPO_DIR/apps/jellyfindocs-hometempleos/theme.css" "$JD/hometempleos/"
+    cp "$REPO_DIR"/branding/fonts/*-VF.ttf "$JD/hometempleos/"
+    cp "$REPO_DIR/branding/src/icon-1024.png" "$JD/hometempleos/logo.png"
     sed -i 's#</body>#<script src="hometempleos/hometempleos.js"></script>\n</body>#' "$JD/index.html"
+    # the website look, and follow the system dark mode until the reader picks a theme
+    sed -i 's#</head>#<link rel="stylesheet" href="hometempleos/theme.css">\n</head>#; s#<meta charset="UTF-8">#&\n<script>try{if(!localStorage.getItem("wikiTheme")\&\&matchMedia("(prefers-color-scheme: dark)").matches)localStorage.setItem("wikiTheme","dark")}catch(e){}</script>#' "$JD/index.html"
 fi
 if [ "$FLAVOR" = server ]; then
     OPT="$WORK/config/includes.chroot/opt/hometempleos"

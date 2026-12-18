@@ -1,0 +1,108 @@
+# English web wiki (GitHub Pages, /en/wiki/): wiki-en/*.md over wiki/'s images and
+# styles. site/build-site.py assembles the docs folder and replaces __DOCS_DIR__.
+site_name: HomeTempleOS wiki
+site_description: Official HomeTempleOS documentation, the system of HomeLab Temple's machines.
+site_author: HomeLab Temple
+site_url: https://srjea.github.io/HomeTempleOS/en/wiki/
+repo_url: https://github.com/SrJea/HomeTempleOS
+repo_name: SrJea/HomeTempleOS
+edit_uri: edit/main/wiki-en/
+docs_dir: __DOCS_DIR__
+# same page URLs as the offline wiki (Page.html), which other pages link to
+use_directory_urls: false
+copyright: HomeTempleOS · HomeLab Temple · open source (MIT)
+
+theme:
+  name: material
+  language: en
+  logo: img/icono.png
+  favicon: img/icono.png
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Light mode }
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+extra_javascript:
+  - stylesheets/lang.js
+
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight
+
+plugins:
+  - search:
+      lang: en
+
+not_in_nav: |
+  /stylesheets/*
+
+nav:
+  - Home:
+      - README.md
+      - First steps: Primeros-pasos.md
+      - Editions: Ediciones.md
+      - Installation: Instalacion.md
+      - Setup assistant: Asistente.md
+  - Servers:
+      - Setup page: Servidor-configuracion.md
+      - Shows, films and music: Servidor-media.md
+      - Television (IPTV): IPTV.md
+      - Photos, files and backups: Servidor-nas.md
+      - "Home: cloud, automation and AI": Hogar.md
+      - Jellyfin on another machine: Jellyfin-en-otro-equipo.md
+      - Telegram bot: Telegram.md
+  - Desktops:
+      - The desktop: Escritorio.md
+      - "Desktop: media": Escritorio-archivist.md
+      - "Desktop: phones and software": Escritorio-device.md
+      - Tracker Studio: Tracker-Studio.md
+      - Bookmarks: Marcadores.md
+  - Looking after your machine:
+      - Security and maintenance: Seguridad-y-mantenimiento.md
+      - Preservation workflows: Flujos-de-preservacion.md
+      - Troubleshooting: Problemas-frecuentes.md
+      - Warranty and support: Garantia-y-soporte.md
+      - Legal notice: Legal.md
+  - Reference:
+      - Versions: Versiones.md
+      - Glossary: Glosario.md
+      - Building the ISOs: Compilar.md
+
+extra:
+  generator: false
+  homepage: ../
+  # language selector; stylesheets/lang.js points each link at the same page
+  alternate:
+    - name: Español
+      link: /wiki/
+      lang: es
+    - name: English
+      link: /en/wiki/
+      lang: en

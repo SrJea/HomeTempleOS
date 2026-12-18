@@ -252,6 +252,16 @@
         '<div class="page-body" id="content-hometempleos"></div>';
       ref.parentNode.insertBefore(page, ref);
     }
+    // way back to the HomeTempleOS site / setup page (look: theme.css)
+    var side = document.getElementById("mw-sidebar");
+    if (side && !side.querySelector(".ht-back")) {
+      var back = document.createElement("a");
+      back.className = "ht-back";
+      back.href = ctx.onServer ? ctx.setup + "/" : ctx.onWeb ? "../" : "#hometempleos";
+      back.innerHTML = '<img src="hometempleos/logo.png" alt="" onerror="this.remove()">' +
+        (ctx.onServer ? "Página de configuración" : "HomeTempleOS");
+      if (back.getAttribute("href") !== "#hometempleos") side.insertBefore(back, side.firstChild);
+    }
     var first = document.querySelector("#mw-sidebar .sidebar-section");
     if (first && !document.querySelector('.sidebar-link[data-page="hometempleos"]')) {
       var sec = document.createElement("div");
