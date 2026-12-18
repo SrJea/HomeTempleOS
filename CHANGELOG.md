@@ -43,6 +43,12 @@
   into the new system; the BIOS and UEFI package sets are now cached in the
   image at build time (hook `0580`) and `meimeios-bootloader-config` installs
   from them, using the network only as a fallback.
+- **website rebuilt** as a product site: home, one page per edition (Server, NAS,
+  Desktop), an app catalogue (what each app does, edition, port, guide, official
+  site), a guides hub and a downloads page with a **release tracker** fed by the
+  GitHub API (baked at build time, refreshed live in the browser; versions follow
+  the published release). Self-hosted WOFF2 fonts, new panel screenshots
+  (`site/web/img`). The `pages` workflow also runs when a release is published.
 - **website** (GitHub Pages): `site/build-site.py` builds a landing page
   (editions, versions, downloads) plus the wiki at `/wiki/` and the Jellyfin guide
   at `/jellyfin/` (web mode: links to the web wiki); the `pages` workflow pushes it
